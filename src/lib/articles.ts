@@ -15,6 +15,11 @@ export { formatDate, formatDateTime } from './format';
 
 const ARTICLES_DIR = path.join(process.cwd(), 'content', 'articles');
 
+// Parsed stories are kept in memory, keyed by file change time. Without this,
+// every page refresh turned all stories from Markdown into HTML again, which
+// used most of the server CPU.
+const parsedCache = new Map<string, { mtimeMs: number; article: Article }>();
+
 function ensureDir() {
   if (!fs.existsSync(ARTICLES_DIR)) {
     try {
@@ -53,6 +58,10 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
   const filePath = path.join(ARTICLES_DIR, `${slug}.md`);
   if (!fs.existsSync(filePath)) return null;
 
+  const mtimeMs = fs.statSync(filePath).mtimeMs;
+  const cached = parsedCache.get(slug);
+  if (cached && cached.mtimeMs === mtimeMs) return cached.article;
+
   const raw = fs.readFileSync(filePath, 'utf8');
   const { data, content } = matter(raw);
 
@@ -62,7 +71,7 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
   const html = processed.toString();
   const rt = readingTime(content);
 
-  return {
+  const article: Article = {
     slug,
     title: data.title ?? 'Untitled',
     excerpt: data.excerpt ?? content.slice(0, 180).replace(/\s+/g, ' ').trim() + '…',
@@ -98,6 +107,8 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
     readingTime: rt.text,
     readingMinutes: Math.max(1, Math.round(rt.minutes)),
   };
+  parsedCache.set(slug, { mtimeMs, article });
+  return article;
 }
 
 export async function getAllArticles(): Promise<Article[]> {
