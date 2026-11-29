@@ -15,7 +15,7 @@ image: /uploads/3840px-cop31_-_protests_08.jpg
 imageAlt: 'Protesters hold a "Failure" banner at the COP31 climate summit in
   Antalya, Turkiye, November 2026. Photo: Xuthoria / Wikimedia Commons (CC BY-SA
   4.0)'
-featured: true
+featured: false
 breaking: false
 tags:
   - COP31 ClimateChange FossilFuels Antalya UNClimate COP32
