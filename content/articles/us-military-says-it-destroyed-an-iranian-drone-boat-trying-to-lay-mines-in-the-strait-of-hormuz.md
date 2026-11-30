@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/us-navy-strait-of-hormuz-patrol.jpg
 imageAlt: "A US Navy sailor stands watch on the guided-missile destroyer USS Paul Hamilton during a transit of the Strait of Hormuz, 8 May 2023. Photo: US Navy / Mass Communication Specialist 2nd Class Elliot Schaudt / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - StraitOfHormuz IranWar CENTCOM IRGC MiddleEast
 signal:
