@@ -174,9 +174,13 @@ export async function getTopStories(limit = 3): Promise<Article[]> {
 export async function getTickerItems(): Promise<{ items: Article[]; isBreaking: boolean }> {
   const all = await getAllArticles();
   const breaking = all.filter((a) => a.breaking);
-  return breaking.length
-    ? { items: breaking, isBreaking: true }
-    : { items: all.slice(0, 5), isBreaking: false };
+  const breakingSlugs = new Set(breaking.map((a) => a.slug));
+  const latest = all.filter((a) => !breakingSlugs.has(a.slug)).slice(0, Math.max(6, 8 - breaking.length));
+  const combined = [...breaking, ...latest].slice(0, 8);
+  return {
+    items: combined,
+    isBreaking: breaking.length > 0,
+  };
 }
 
 export async function getBreakingHeadlines(): Promise<Article[]> {
