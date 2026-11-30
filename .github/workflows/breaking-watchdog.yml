@@ -52,7 +52,11 @@ jobs:
           git config user.email "news@signal24.info"
           if [ -n "$(git status --porcelain content/ public/uploads/)" ]; then
             git add content/ public/uploads/
-            git commit -m "[watchdog] Add verified breaking news draft / update"
+            if [ -n "$(git status --porcelain content/articles/)" ]; then
+              git commit -m "[watchdog] Auto-publish verified breaking news story"
+            else
+              git commit -m "[watchdog] Add pending breaking news draft [skip ci]"
+            fi
             git push origin HEAD:main
           else
             echo "No new breaking news files to commit."

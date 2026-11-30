@@ -86,7 +86,7 @@ export async function searchWikimediaImages(query, { preferOfficialPd = true, li
   apiUrl.searchParams.set('gsrlimit', String(limit));
   apiUrl.searchParams.set('prop', 'imageinfo');
   apiUrl.searchParams.set('iiprop', 'url|dimensions|extmetadata|timestamp|mime');
-  apiUrl.searchParams.set('iiurlwidth', '1920');
+  apiUrl.searchParams.set('iiurlwidth', '1600');
   apiUrl.searchParams.set('format', 'json');
 
   const res = await fetch(apiUrl, { headers: { 'User-Agent': USER_AGENT } });

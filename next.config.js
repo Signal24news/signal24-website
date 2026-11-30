@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
+    // Images in /public/uploads/ are already sized to 1600px and compressed,
+    // so serving them directly from the Vercel CDN edge avoids burning the
+    // Hobby plan's 1,000-image optimization limit.
+    unoptimized: true,
     remotePatterns: [
       { protocol: 'https', hostname: '**' },
     ],

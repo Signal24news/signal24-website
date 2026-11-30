@@ -5,7 +5,7 @@ import { getAuthors } from '@/lib/authors';
 import { TOPICS } from '@/lib/topics';
 
 // Rebuilt every 10 minutes so scheduled stories are listed once they go live.
-export const revalidate = 600;
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getAllArticles();

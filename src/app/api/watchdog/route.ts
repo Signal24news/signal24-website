@@ -39,8 +39,8 @@ function htmlPage(title: string, badgeColor: string, badgeText: string, message:
   });
 }
 
-async function githubRequest(path: string, token: string, init: RequestInit = {}) {
-  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+async function githubApi(endpoint: string, token: string, init: RequestInit = {}) {
+  return fetch(`https://api.github.com/repos/${REPO}/${endpoint}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -49,7 +49,54 @@ async function githubRequest(path: string, token: string, init: RequestInit = {}
       ...(init.headers || {}),
     },
   });
-  return res;
+}
+
+/**
+ * Commits multiple file additions/deletions in a SINGLE atomic Git commit on
+ * `main` so Vercel runs only 1 build when an article is approved (and 0 builds
+ * when a draft is held with `[skip ci]`).
+ */
+async function commitSingleTreeChange(
+  token: string,
+  message: string,
+  treeItems: { path: string; mode: '100644'; type: 'blob'; content?: string; sha?: string | null }[],
+) {
+  const refRes = await githubApi(`git/ref/heads/${BRANCH}`, token);
+  if (!refRes.ok) throw new Error(`Failed to read branch ref (${refRes.status})`);
+  const refData = await refRes.json();
+  const latestCommitSha = refData.object.sha;
+
+  const commitRes = await githubApi(`git/commits/${latestCommitSha}`, token);
+  if (!commitRes.ok) throw new Error(`Failed to read latest commit (${commitRes.status})`);
+  const commitData = await commitRes.json();
+  const baseTreeSha = commitData.tree.sha;
+
+  const treeRes = await githubApi('git/trees', token, {
+    method: 'POST',
+    body: JSON.stringify({
+      base_tree: baseTreeSha,
+      tree: treeItems,
+    }),
+  });
+  if (!treeRes.ok) throw new Error(`Failed to create Git tree (${treeRes.status}): ${await treeRes.text()}`);
+  const treeData = await treeRes.json();
+
+  const newCommitRes = await githubApi('git/commits', token, {
+    method: 'POST',
+    body: JSON.stringify({
+      message,
+      tree: treeData.sha,
+      parents: [latestCommitSha],
+    }),
+  });
+  if (!newCommitRes.ok) throw new Error(`Failed to create commit (${newCommitRes.status})`);
+  const newCommitData = await newCommitRes.json();
+
+  const updateRefRes = await githubApi(`git/refs/heads/${BRANCH}`, token, {
+    method: 'PATCH',
+    body: JSON.stringify({ sha: newCommitData.sha }),
+  });
+  if (!updateRefRes.ok) throw new Error(`Failed to update branch ref (${updateRefRes.status})`);
 }
 
 /**
@@ -96,7 +143,7 @@ export async function GET(request: Request) {
   const draftPath = `content/drafts/${slug}.md`;
   const livePath = `content/articles/${slug}.md`;
 
-  const draftRes = await githubRequest(`${draftPath}?ref=${BRANCH}`, ghToken);
+  const draftRes = await githubApi(`contents/${draftPath}?ref=${BRANCH}`, ghToken);
   if (!draftRes.ok) {
     return htmlPage(
       'Draft Already Processed or Not Found',
@@ -112,59 +159,38 @@ export async function GET(request: Request) {
   const markdown = Buffer.from(rawBase64, 'base64').toString('utf8');
 
   if (action === 'approve') {
-    // 1. Write to content/articles/<slug>.md with scheduled cleared
     const liveMarkdown = markdown.replace(/^scheduled:\s*.*$/m, 'scheduled: ""');
-    const createRes = await githubRequest(livePath, ghToken, {
-      method: 'PUT',
-      body: JSON.stringify({
-        message: `[watchdog] Approve & publish ${slug}`,
-        content: Buffer.from(liveMarkdown, 'utf8').toString('base64'),
-        branch: BRANCH,
-      }),
-    });
-
-    if (!createRes.ok) {
-      const errText = await createRes.text();
-      return htmlPage('Failed to Publish Draft', '#DC2626', 'GitHub Error', `GitHub API error: ${errText.slice(0, 240)}`);
+    try {
+      await commitSingleTreeChange(ghToken, `[watchdog] Approve & publish ${slug}`, [
+        { path: livePath, mode: '100644', type: 'blob', content: liveMarkdown },
+        { path: draftPath, mode: '100644', type: 'blob', sha: null },
+      ]);
+    } catch (err: any) {
+      return htmlPage('Failed to Publish Draft', '#DC2626', 'GitHub Error', String(err?.message || err));
     }
 
-    // 2. Remove from content/drafts/<slug>.md
-    await githubRequest(draftPath, ghToken, {
-      method: 'DELETE',
-      body: JSON.stringify({
-        message: `[watchdog] Remove approved draft ${slug}`,
-        sha: draftJson.sha,
-        branch: BRANCH,
-      }),
-    });
-
     return htmlPage(
-      'Story Approved & Published',
+      'Story Approved & Published (1 Build)',
       '#16A34A',
       'Approved · Live',
-      `The breaking story "${slug}" has been moved to content/articles/ and committed to ${BRANCH}. Vercel is now deploying it live.`,
+      `The breaking story "${slug}" has been moved to content/articles/ in a single atomic commit. Vercel is now deploying it live.`,
       `https://signal24.info/article/${slug}`,
     );
   }
 
-  // action === 'hold'
-  const delRes = await githubRequest(draftPath, ghToken, {
-    method: 'DELETE',
-    body: JSON.stringify({
-      message: `[watchdog] Hold/discard draft ${slug}`,
-      sha: draftJson.sha,
-      branch: BRANCH,
-    }),
-  });
-
-  if (!delRes.ok) {
-    return htmlPage('Failed to Hold Draft', '#DC2626', 'Error', 'Could not remove the draft file from GitHub.');
+  // action === 'hold' — include [skip ci] so holding a draft uses 0 Vercel build minutes
+  try {
+    await commitSingleTreeChange(ghToken, `[watchdog] Hold/discard draft ${slug} [skip ci]`, [
+      { path: draftPath, mode: '100644', type: 'blob', sha: null },
+    ]);
+  } catch (err: any) {
+    return htmlPage('Failed to Hold Draft', '#DC2626', 'Error', String(err?.message || err));
   }
 
   return htmlPage(
     'Story Held & Removed from Queue',
     '#D97706',
     'Held',
-    `The draft "${slug}" has been held and removed from the pending breaking news queue.`,
+    `The draft "${slug}" has been held and removed from the queue (0 Vercel builds triggered).`,
   );
 }
