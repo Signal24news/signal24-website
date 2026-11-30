@@ -89,7 +89,12 @@ const STOPWORDS = new Set([
   'amid', 'says', 'said', 'will', 'what', 'when', 'where', 'how', 'why', 'more',
   'than', 'have', 'has', 'been', 'were', 'was', 'are', 'but', 'not', 'its', 'his',
   'her', 'their', 'about', 'could', 'would', 'new', 'first', 'news', 'report',
+  'killed', 'kills', 'attack', 'attacks', 'dead', 'dies', 'injured', 'woman', 'man',
+  'people', 'official', 'officials', 'police', 'year', 'years', 'still', 'back',
 ]);
+
+const MAJOR_BREAKING_RE =
+  /\b(war|iran|hormuz|israel|gaza|ukraine|russia|trump|putin|xi|netanyahu|strike|missile|nuclear|earthquake|tsunami|coup|election|parliament|summit|opec|sanctions|blockade|nato|ceasefire|pentagon|centcom|tariff|crisis|crash)\b/i;
 
 function decodeXml(str = '') {
   return String(str)
@@ -165,13 +170,16 @@ function classifyDesk(text = '', fallback = 'world') {
 }
 
 function extractImageQuery(title = '') {
-  const cleaned = title
-    .replace(/['"“”‘’:?]/g, '')
+  // Prioritize capitalized proper nouns (places, leaders, organizations) + concrete subject nouns
+  const words = title
+    .replace(/['"“”‘’:?,.]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length > 2 && !STOPWORDS.has(w.toLowerCase()))
-    .slice(0, 4)
-    .join(' ');
-  return cleaned || 'world news';
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w.toLowerCase()));
+
+  const proper = words.filter((w, i) => i > 0 && /^[A-Z]/.test(w));
+  const specificNouns = words.filter((w) => !proper.includes(w));
+  const combined = [...proper, ...specificNouns].slice(0, 4).join(' ');
+  return combined || 'world news';
 }
 
 function extractTags(title = '', desk = 'world') {
@@ -307,7 +315,7 @@ async function sendApprovalEmail({ slug, title, desk, excerpt, signal, sources, 
   return false;
 }
 
-function buildDraftMarkdown({ title, excerpt, desk, image, imageAlt, tags, signal, sources }) {
+function buildDraftMarkdown({ title, excerpt, desk, image, imageAlt, tags, signal, sources, isMajorBreaking }) {
   const nowIso = new Date().toISOString();
   const primary = sources[0];
   const secondary = sources[1] || sources[0];
@@ -325,8 +333,8 @@ function buildDraftMarkdown({ title, excerpt, desk, image, imageAlt, tags, signa
     'author: Saad Ali',
     `image: ${image}`,
     `imageAlt: ${JSON.stringify(imageAlt)}`,
-    'featured: false',
-    'breaking: true',
+    `featured: ${isMajorBreaking ? 'true' : 'false'}`,
+    `breaking: ${isMajorBreaking ? 'true' : 'false'}`,
     'tags:',
     `  - ${tags.join(' ')}`,
     'signal:',
@@ -340,12 +348,17 @@ function buildDraftMarkdown({ title, excerpt, desk, image, imageAlt, tags, signa
     .map((s) => `- [${s.sourceName}: ${s.title}](${s.link})`)
     .join('\n');
 
+  const secondNote =
+    sources.length > 1
+      ? `Corroborating coverage from [${secondary.sourceName}](${secondary.link}) confirmed the initial details as authorities and international news desks tracked developments.`
+      : `Initial reporting from [${primary.sourceName}](${primary.link}) outlined the developing situation as officials and regional desks monitored further updates.`;
+
   const body = `
 ${signal.whatHappened} [${primary.sourceName} reported](${primary.link}).
 
 ## What we know so far
 
-${primary.description || signal.whatHappened} Corroborating coverage from [${secondary.sourceName}](${secondary.link}) confirmed the initial reports as authorities and news desks tracked developments.
+${primary.description || signal.whatHappened} ${secondNote}
 
 ## Why it matters
 
@@ -361,7 +374,34 @@ ${sourceList}
   return `${fm}\n${body}\n`;
 }
 
+/**
+ * Automatically lifts `breaking: true` from any existing articles in
+ * `content/articles/` that are older than 4.5 hours, or from all older
+ * articles whenever a new major breaking story is published.
+ */
+function expireOldBreakingTags({ clearAll = false } = {}) {
+  if (!fs.existsSync(ARTICLES_DIR)) return;
+  const maxAgeMs = 4.5 * 60 * 60 * 1000;
+  const now = Date.now();
+  for (const f of fs.readdirSync(ARTICLES_DIR)) {
+    if (!f.endsWith('.md')) continue;
+    const p = path.join(ARTICLES_DIR, f);
+    const raw = fs.readFileSync(p, 'utf8');
+    if (!/^breaking:\s*true\s*$/m.test(raw)) continue;
+    const { data } = matter(raw);
+    const ageMs = now - new Date(data.date || 0).getTime();
+    if (clearAll || ageMs > maxAgeMs) {
+      const updated = raw.replace(/^breaking:\s*true\s*$/m, 'breaking: false');
+      fs.writeFileSync(p, updated, 'utf8');
+      console.log(`[watchdog] Lifted breaking tag on older story: ${f}`);
+    }
+  }
+}
+
 export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1 } = {}) {
+  if (!dryRun) {
+    expireOldBreakingTags({ clearAll: false });
+  }
   console.log(`[watchdog] Scanning ${FEEDS.length} breaking news & Google Trends feeds...`);
   const feedResults = await Promise.all(
     FEEDS.map(async (f) => {
@@ -381,7 +421,7 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
 
   const existing = loadExistingArticles();
 
-  // Cluster items by shared keywords so we find stories reported across multiple feeds
+  // Cluster items by >= 3 shared specific entity/topic tokens so unrelated stories never merge
   const clusters = [];
   for (const item of allItems) {
     const tokens = tokenize(`${item.title} ${item.description}`);
@@ -393,7 +433,7 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
 
     let matchedCluster = null;
     for (const c of clusters) {
-      if (overlapScore(tokens, c.tokens) >= 2) {
+      if (overlapScore(tokens, c.tokens) >= 3) {
         matchedCluster = c;
         break;
       }
@@ -413,9 +453,10 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
     }
   }
 
-  // Sort clusters by number of corroborating sources, then tier-1 status
+  // Prioritize major geopolitical/war/economic stories and multi-source stories
   clusters.sort(
     (a, b) =>
+      Number(MAJOR_BREAKING_RE.test(b.lead.title)) - Number(MAJOR_BREAKING_RE.test(a.lead.title)) ||
       b.sources.length - a.sources.length ||
       Number(b.lead.tier1) - Number(a.lead.tier1),
   );
@@ -431,6 +472,7 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
   for (const cluster of picked) {
     const lead = cluster.lead;
     const desk = classifyDesk(`${lead.title} ${lead.description}`, lead.defaultDesk);
+    const isMajorBreaking = MAJOR_BREAKING_RE.test(`${lead.title} ${lead.description}`);
     const slug = lead.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
@@ -482,6 +524,7 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
       tags,
       signal,
       sources: cluster.sources.slice(0, 4),
+      isMajorBreaking,
     });
 
     const isTier1Verified =
@@ -490,6 +533,9 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
     const shouldAutoPublish = Boolean(autoPublish && isTier1Verified);
 
     if (!dryRun) {
+      if (shouldAutoPublish && isMajorBreaking) {
+        expireOldBreakingTags({ clearAll: true });
+      }
       const targetDir = shouldAutoPublish ? ARTICLES_DIR : DRAFTS_DIR;
       if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
       const targetPath = path.join(targetDir, `${slug}.md`);
@@ -499,7 +545,7 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
       // Run pre-publish quality linter to verify zero errors
       execSync('npm run lint:articles', { stdio: 'inherit' });
     } else {
-      console.log(`[watchdog] (dry-run) Prepared candidate story: "${lead.title}" [${desk}] (${cluster.sources.length} source(s))`);
+      console.log(`[watchdog] (dry-run) Prepared candidate story: "${lead.title}" [${desk}] (${cluster.sources.length} source(s), majorBreaking=${isMajorBreaking})`);
     }
 
     await sendApprovalEmail({

@@ -87,7 +87,9 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
     image: data.image ?? '/og-default.png',
     imageAlt: data.imageAlt ?? data.title,
     featured: Boolean(data.featured),
-    breaking: Boolean(data.breaking),
+    breaking:
+      Boolean(data.breaking) &&
+      Date.now() - new Date(scheduled ?? (data.date || Date.now())).getTime() <= 4.5 * 60 * 60 * 1000,
     // Tags typed as one line ("Tag1 Tag2" or "Tag1, Tag2") are split into separate tags.
     tags: (Array.isArray(data.tags) ? data.tags : data.tags ? [data.tags] : [])
       .flatMap((t: unknown) => String(t).split(/[\s,]+/))
@@ -116,9 +118,27 @@ export async function getAllArticles(): Promise<Article[]> {
   const slugs = getArticleSlugs();
   const articles = await Promise.all(slugs.map((s) => getArticleBySlug(s)));
   const now = Date.now();
-  return articles
+  const sorted = articles
     .filter((a): a is Article => a !== null && isLive(a, now))
     .sort((a, b) => +new Date(b.date) - +new Date(a.date));
+
+  // Editorial Rule:
+  // 1. A "Breaking" tag lasts at most 4.5 hours (4 to 5 hours max).
+  // 2. When a newer breaking story is published, older stories automatically
+  //    drop their "Breaking" badge so only the latest breaking story carries it.
+  const BREAKING_MAX_AGE_MS = 4.5 * 60 * 60 * 1000;
+  let activeBreakingAssigned = false;
+
+  return sorted.map((a) => {
+    if (!a.breaking) return a;
+    const ageMs = now - new Date(a.date).getTime();
+    const isFresh = ageMs <= BREAKING_MAX_AGE_MS;
+    if (isFresh && !activeBreakingAssigned) {
+      activeBreakingAssigned = true;
+      return a;
+    }
+    return { ...a, breaking: false };
+  });
 }
 
 export async function getArticlesByCategory(category: CategorySlug): Promise<Article[]> {

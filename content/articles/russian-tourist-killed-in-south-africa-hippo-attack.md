@@ -1,39 +1,38 @@
 ---
-title: "Russian tourist killed in South Africa hippo attack"
+title: "Russian tourist killed in South Africa hippo attack while walking at night in St Lucia"
 scheduled: ""
-excerpt: "The woman's husband witnessed the attack but he was unharmed, an official tells the."
+excerpt: "A 42-year-old Russian doctor died after encountering a hippopotamus believed to be guarding its calf in the KwaZulu-Natal coastal town of St Lucia, conservation officials said."
 category: world
 storyType: news
 date: 2026-11-30T15:38:35.895Z
 updated: ""
 corrections: []
 author: Saad Ali
-image: /uploads/watchdog-russian-tourist-killed-in-south-africa-h.jpg
-imageAlt: "On March 16, 2023, the Moderate Resolution Imaging Spectroradiometer (MODIS) on NASA’s Aqua satellite acquired a true-color image highlighting the sediment-rich Albemarle-Pamlico S. Photo: MODIS Land Rapid Response Team, NASA GSFC / Wikimedia Commons (public domain)"
+image: /uploads/hippopotamus-st-lucia-south-africa.jpg
+imageAlt: "Hippopotamuses on the banks of the St Lucia Estuary in iSimangaliso Wetland Park, KwaZulu-Natal, South Africa, in 2010. Photo: Garibgazi / Wikimedia Commons (public domain)"
 featured: false
-breaking: true
+breaking: false
 tags:
-  - WorldNews Russian South Africa
+  - SouthAfrica Wildlife KwaZuluNatal WorldNews
 signal:
-  whatHappened: "The woman's husband witnessed the attack but he was unharmed, an official tells the BBC."
-  whyItMatters: "The development is drawing rapid international attention across the world desk, with multiple outlets tracking the fallout."
-  whatsNext: "Officials and wire agencies are expected to release further updates and reaction in the coming hours."
+  whatHappened: A 42-year-old Russian tourist, a doctor visiting South Africa's KwaZulu-Natal province, died after being attacked by a hippopotamus while walking back to her accommodation in St Lucia on Saturday night.
+  whyItMatters: The St Lucia estuary in iSimangaliso Wetland Park is home to one of South Africa's largest hippo populations, where the animals often roam town streets after dark to graze. Officials believe the hippo was protecting a calf.
+  whatsNext: South African police have opened an inquest into the death as park officials renew warnings for visitors to avoid walking outdoors at night and to keep a safe distance from wildlife.
 ---
-The woman's husband witnessed the attack but he was unharmed, an official tells the BBC. [BBC World reported](https://www.bbc.co.uk/news/articles/c6qj5wedydrzo?at_medium=RSS&at_campaign=rss).
+A 42-year-old Russian tourist has died after she was attacked by a hippopotamus while walking back to her accommodation in the coastal town of St Lucia in South Africa's KwaZulu-Natal province, conservation officials said, [BBC News reported](https://www.bbc.co.uk/news/articles/c6qj5wedydrzo).
 
-## What we know so far
+The woman, a doctor, was walking with her husband on Saturday night when the pair encountered the animal roaming through the town, according to KwaZulu-Natal's conservation authority, Ezemvelo KZN Wildlife. Her husband witnessed the attack and was unharmed, spokesperson Musa Mntambo told the BBC. Authorities did not release the victim's name out of respect for her family.
 
-The woman's husband witnessed the attack but he was unharmed, an official tells the BBC. Corroborating coverage from [BBC Middle East](https://www.bbc.co.uk/news/articles/cmd718zydz9qo?at_medium=RSS&at_campaign=rss) confirmed the initial reports as authorities and news desks tracked developments.
+## Why hippos roam the streets of St Lucia
 
-## Why it matters
+St Lucia sits inside the [iSimangaliso Wetland Park](https://isimangaliso.com/), a UNESCO World Heritage site whose estuary and surrounding wetlands support one of the largest hippopotamus populations in South Africa. After sunset, hippos regularly leave the water and walk through the town's streets and gardens to graze on grass.
 
-The development is drawing rapid international attention across the world desk, with multiple outlets tracking the fallout.
+Sibusiso Bukhosini, chief executive of iSimangaliso Wetland Park, said preliminary reports indicate the hippo that charged the couple was accompanied by its calf, [according to BBC News](https://www.bbc.co.uk/news/articles/c6qj5wedydrzo).
 
-## Sources and next steps
+"Hippos are very dangerous, especially at night," Bukhosini said, urging visitors to stay alert and keep a safe distance whenever they encounter wildlife. Female hippos are fiercely protective of their young and can charge at speeds of up to 30 km/h (19 mph) on land if they feel cornered or cut off from water.
 
-Officials and wire agencies are expected to release further updates and reaction in the coming hours.
+## Rare fatal attacks in the town
 
-- [BBC World: Russian tourist killed in South Africa hippo attack](https://www.bbc.co.uk/news/articles/c6qj5wedydrzo?at_medium=RSS&at_campaign=rss)
-- [BBC Middle East: Israeli strike kills senior Hamas security official and family in Gaza City](https://www.bbc.co.uk/news/articles/cmd718zydz9qo?at_medium=RSS&at_campaign=rss)
-- [BBC Business: DWP deploys 600 extra staff with services still offline after cyber attack](https://www.bbc.co.uk/news/articles/cxvg275y9de8o?at_medium=RSS&at_campaign=rss)
-- [Al Jazeera: Security shake-up in Iran hints at consolidation of power by supreme leader](https://www.aljazeera.com/news/2026/11/30/security-shake-up-in-iran-hint-at-consolidation-of-power-by-supreme-leader?traffic_source=rss)
+Despite the large number of hippos living alongside residents and tourists in St Lucia, fatal encounters inside the town remain rare. Mntambo said he was aware of only one other fatal hippo attack in the tourist town over the past seven years.
+
+Across Africa as a whole, however, hippopotamuses—the continent's second-largest land mammal after the elephant—are estimated to kill around 500 people each year. South African police have opened a formal inquest into Saturday's death.
