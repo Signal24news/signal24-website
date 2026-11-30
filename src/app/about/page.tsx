@@ -102,8 +102,13 @@ export default function AboutPage() {
             No political party, government or advertiser tells us what to cover or how.
           </Point>
           <Point title="We are open about AI.">
-            We use AI tools to help with research and drafting. A person edits, checks and
-            approves every story before it goes live, and AI-generated images are labelled.
+            We use AI tools to help with research, translation, summarising long documents, and
+            editing and structuring our stories. A person checks every fact against the original
+            sources, then edits and approves every story before it goes live, and that person&apos;s
+            name is on it. Contributing writers and interns write their own drafts and may use AI
+            for research and translation only, not to write the story. We do not use AI to create
+            fake photos of real events, and any AI-generated illustration is labelled in the
+            caption.
           </Point>
         </ul>
         <p className="mt-5 text-sm">

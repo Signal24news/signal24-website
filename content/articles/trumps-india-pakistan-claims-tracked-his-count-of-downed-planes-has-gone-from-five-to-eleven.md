@@ -7,6 +7,7 @@ excerpt: >
   The number has more than doubled, and he has never said whose planes they
   were.
 category: fact-check
+storyType: fact-check
 date: 2026-10-24T18:24:00.000+05:00
 author: Saad Ali
 image: /uploads/trump-planes-claims-signal24.png
@@ -17,6 +18,9 @@ featured: false
 breaking: false
 tags:
   - DonaldTrump IndiaPakistan FactCheck ClaimTracker
+claimReviewed: "Eleven planes were shot down during the May 2025 India-Pakistan conflict and US tariff threats ended the fighting."
+claimAuthor: "Donald Trump"
+claimVerdict: "Unproven"
 signal:
   whatHappened: >
     Since July 2025, Donald Trump has repeatedly said that planes were shot down

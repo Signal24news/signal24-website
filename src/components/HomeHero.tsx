@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Article } from "@/lib/types";
+import { stripPhotoCredit } from "@/lib/format";
 import { TimeAgo } from "./TimeAgo";
 import { CATEGORIES } from "@/lib/constants";
 
@@ -82,7 +83,7 @@ export function HomeHero({
             <div className="relative aspect-[16/10] overflow-hidden rounded bg-neutral-100 dark:bg-neutral-800">
               <Image
                 src={lead.image}
-                alt={lead.imageAlt ?? lead.title}
+                alt={stripPhotoCredit(lead.imageAlt, lead.title)}
                 fill
                 priority
                 sizes="(min-width: 1024px) 640px, 100vw"
@@ -129,7 +130,7 @@ export function HomeHero({
                   <div className="relative h-[84px] w-[120px] shrink-0 overflow-hidden rounded bg-neutral-100 md:aspect-[16/9] md:h-auto md:w-full dark:bg-neutral-800">
                     <Image
                       src={a.image}
-                      alt={a.imageAlt ?? a.title}
+                      alt={stripPhotoCredit(a.imageAlt, a.title)}
                       fill
                       sizes="(min-width: 1024px) 300px, (min-width: 768px) 50vw, 100vw"
                       className="object-cover object-[50%_20%] transition duration-500 group-hover:scale-[1.03]"

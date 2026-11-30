@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Article } from '@/lib/types';
+import { stripPhotoCredit } from '@/lib/format';
 import { TimeAgo } from './TimeAgo';
 import { CATEGORIES } from '@/lib/constants';
 
@@ -62,7 +63,7 @@ function Tile({ article, size }: { article: Article; size: 'lead' | 'half' | 'si
       >
         <Image
           src={article.image}
-          alt={article.imageAlt ?? article.title}
+          alt={stripPhotoCredit(article.imageAlt, article.title)}
           fill
           sizes={big ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw'}
           className="object-cover object-[50%_20%] transition duration-500 group-hover:scale-[1.03]"

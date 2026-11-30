@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Article } from '@/lib/types';
+import { stripPhotoCredit } from '@/lib/format';
 import { Byline, Kicker } from './HomeHero';
 
 type Category = { slug: string; name: string };
@@ -50,7 +51,7 @@ function Thumb({ article, sizes, className = '' }: { article: Article; sizes: st
     <div className={`relative overflow-hidden rounded bg-neutral-100 dark:bg-neutral-800 ${className}`}>
       <Image
         src={article.image}
-        alt={article.imageAlt ?? article.title}
+        alt={stripPhotoCredit(article.imageAlt, article.title)}
         fill
         sizes={sizes}
         className="object-cover object-[50%_20%] transition duration-500 group-hover:scale-[1.03]"
@@ -59,8 +60,40 @@ function Thumb({ article, sizes, className = '' }: { article: Article; sizes: st
   );
 }
 
-/** Card with picture on top, used in grid rows. */
-export function StoryCard({ article, dark = false }: { article: Article; dark?: boolean }) {
+/**
+ * Card with picture on top (or compact horizontal row on mobile when
+ * mobileRow is enabled so the DOM never duplicates mobile/desktop cards).
+ */
+export function StoryCard({
+  article,
+  dark = false,
+  mobileRow = false,
+}: {
+  article: Article;
+  dark?: boolean;
+  mobileRow?: boolean;
+}) {
+  if (mobileRow && !dark) {
+    return (
+      <article className="group border-b border-neutral-200 py-3.5 last:border-0 sm:border-0 sm:py-0 dark:border-neutral-800">
+        <Link href={`/article/${article.slug}`} className="flex gap-4 sm:block">
+          <Thumb
+            article={article}
+            sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 112px"
+            className="h-[68px] w-[104px] shrink-0 sm:aspect-[16/10] sm:h-auto sm:w-full"
+          />
+          <div className="min-w-0 flex-1">
+            <Kicker article={article} className="hidden sm:mt-3 sm:flex" />
+            <h3 className="clamp-3 text-[15px] font-bold leading-snug text-neutral-900 group-hover:text-brand-600 sm:mt-1.5 sm:text-[17px] sm:font-extrabold sm:text-neutral-950 dark:text-neutral-100 dark:group-hover:text-brand-300 sm:dark:text-white">
+              {article.title}
+            </h3>
+            <Byline article={article} className="mt-1 text-xs sm:mt-2 sm:text-[13px]" />
+          </div>
+        </Link>
+      </article>
+    );
+  }
+
   return (
     <article className="group">
       <Link href={`/article/${article.slug}`} className="block">
@@ -127,23 +160,11 @@ export function HomeSection({
             articles.length >= 4 ? 'lg:grid-cols-4' : articles.length === 3 ? 'lg:grid-cols-3' : ''
           }`}
         >
-          {articles.slice(0, 4).map((a, i) =>
-            i === 0 ? (
-              <div key={a.slug} className="pb-2 sm:pb-0">
-                <StoryCard article={a} />
-              </div>
-            ) : (
-              <div key={a.slug}>
-                {/* Phones: compact row, so the page does not get too long */}
-                <div className="sm:hidden">
-                  <StoryRow article={a} />
-                </div>
-                <div className="hidden sm:block">
-                  <StoryCard article={a} />
-                </div>
-              </div>
-            ),
-          )}
+          {articles.slice(0, 4).map((a, i) => (
+            <div key={a.slug} className={i === 0 ? 'pb-2 sm:pb-0' : undefined}>
+              <StoryCard article={a} mobileRow={i > 0} />
+            </div>
+          ))}
         </div>
       </section>
     );

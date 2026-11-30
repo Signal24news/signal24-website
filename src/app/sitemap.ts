@@ -29,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE.url}/privacy-policy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${SITE.url}/terms`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${SITE.url}/internship`, changeFrequency: 'weekly', priority: 0.6 },
+    { url: `${SITE.url}/verify`, changeFrequency: 'monthly', priority: 0.3 },
     ...getAuthors().map((a) => {
       const theirs = articles.filter((x) => x.author.trim().toLowerCase() === a.name.toLowerCase());
       return {

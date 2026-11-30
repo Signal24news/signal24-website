@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Article } from '@/lib/types';
+import { stripPhotoCredit } from '@/lib/format';
 import { TimeAgo } from './TimeAgo';
 import { CATEGORIES } from '@/lib/constants';
 
@@ -8,6 +9,7 @@ type Variant = 'default' | 'compact' | 'list';
 
 export function ArticleCard({ article, variant = 'default' }: { article: Article; variant?: Variant }) {
   const cat = CATEGORIES.find((c) => c.slug === article.category)?.name ?? article.category;
+  const alt = stripPhotoCredit(article.imageAlt, article.title);
 
   if (variant === 'list') {
     return (
@@ -18,7 +20,7 @@ export function ArticleCard({ article, variant = 'default' }: { article: Article
         <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-md">
           <Image
             src={article.image}
-            alt={article.imageAlt ?? article.title}
+            alt={alt}
             fill
             sizes="120px"
             className="object-cover object-[50%_20%] transition group-hover:scale-105"
@@ -47,7 +49,7 @@ export function ArticleCard({ article, variant = 'default' }: { article: Article
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800">
         <Image
           src={article.image}
-          alt={article.imageAlt ?? article.title}
+          alt={alt}
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover object-[50%_20%] transition duration-500 group-hover:scale-105"

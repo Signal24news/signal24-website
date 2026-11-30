@@ -112,6 +112,9 @@ collections:
           - { label: "What happened", name: "whatHappened", widget: "text", required: false }
           - { label: "Why it matters", name: "whyItMatters", widget: "text", required: false }
           - { label: "What's next", name: "whatsNext", widget: "text", required: false }
+      - { label: "Fact Check: Claim reviewed (optional)", name: "claimReviewed", widget: "string", required: false, hint: "For Fact Check stories only: the exact viral claim being checked (used for Google ClaimReview schema)." }
+      - { label: "Fact Check: Claim author / source (optional)", name: "claimAuthor", widget: "string", required: false, hint: "For Fact Check stories only: who made or shared the claim, e.g. 'Social media posts' or a public figure." }
+      - { label: "Fact Check: Verdict (optional)", name: "claimVerdict", widget: "select", required: false, options: ["False", "Misleading", "Unproven", "Mostly True", "True"], hint: "For Fact Check stories only: verdict shown in Google Fact Check rich results." }
       - { label: "Body", name: "body", widget: "markdown" }
 
   - name: "authors"

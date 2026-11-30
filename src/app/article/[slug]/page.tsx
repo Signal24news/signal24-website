@@ -13,6 +13,7 @@ import { ArticleCard } from '@/components/ArticleCard';
 import { ShareButtons } from '@/components/ShareButtons';
 import { CATEGORIES, SITE } from '@/lib/constants';
 import { findAuthor } from '@/lib/authors';
+import { stripPhotoCredit } from '@/lib/format';
 import { SignalBox } from '@/components/SignalBox';
 import { PreferredSource } from '@/components/PreferredSource';
 import { LocalTime } from '@/components/LocalTime';
@@ -24,6 +25,16 @@ import { STORY_TYPES } from '@/lib/types';
 
 function absolute(src: string) {
   return src.startsWith('http') ? src : `${SITE.url}${src}`;
+}
+
+function verdictRatingValue(verdict?: string): number {
+  const v = (verdict ?? '').toLowerCase();
+  if (v.includes('false') || v.includes('fake') || v.includes('pants on fire')) return 1;
+  if (v.includes('misleading') || v.includes('mostly false')) return 2;
+  if (v.includes('half') || v.includes('mixed') || v.includes('unproven') || v.includes('unverified')) return 3;
+  if (v.includes('mostly true')) return 4;
+  if (v.includes('true')) return 5;
+  return 1;
 }
 
 // Scheduled stories are not built ahead; they render on their first visit after going live.
@@ -42,6 +53,8 @@ export async function generateMetadata(
   const article = await getArticleBySlug(params.slug);
   if (!article || !isLive(article)) return {};
   const url = `${SITE.url}/article/${article.slug}`;
+  const cleanAlt = stripPhotoCredit(article.imageAlt, article.title);
+  const absImage = absolute(article.image);
   return {
     title: article.title,
     description: article.excerpt,
@@ -56,6 +69,20 @@ export async function generateMetadata(
           : undefined,
       },
     ],
+    robots: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+        'max-video-preview': -1,
+      },
+    },
     openGraph: {
       type: 'article',
       url,
@@ -66,13 +93,13 @@ export async function generateMetadata(
       section: CATEGORIES.find((c) => c.slug === article.category)?.name,
       tags: article.tags,
       authors: [findAuthor(article.author)?.name ?? article.author],
-      images: [{ url: article.image, width: 1200, height: 630, alt: article.imageAlt ?? article.title }],
+      images: [{ url: absImage, width: 1600, height: 900, alt: cleanAlt }],
     },
     twitter: {
       card: 'summary_large_image',
       title: article.title,
       description: article.excerpt,
-      images: [article.image],
+      images: [absImage],
     },
   };
 }
@@ -92,39 +119,99 @@ export default async function ArticlePage({ params }: { params: { slug: string }
     .filter((d): d is string => Boolean(d))
     .sort()
     .pop();
+  const modifiedIso = lastChange && lastChange > article.date ? lastChange : article.date;
 
-  const jsonLd = {
+  const publisherOrg = {
+    '@type': 'NewsMediaOrganization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: { '@type': 'ImageObject', url: SITE.logo, width: 512, height: 512 },
+  };
+
+  const newsArticleJsonLd = {
     '@context': 'https://schema.org',
     '@type': type.schema,
+    '@id': `${url}#article`,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    url,
     headline: article.title,
-    image: [absolute(article.image)],
+    description: article.excerpt,
+    image: [
+      {
+        '@type': 'ImageObject',
+        url: absolute(article.image),
+        width: 1600,
+        height: 900,
+        caption: article.imageAlt ?? article.title,
+      },
+    ],
+    thumbnailUrl: absolute(article.image),
     datePublished: article.date,
-    dateModified: lastChange && lastChange > article.date ? lastChange : article.date,
+    dateModified: modifiedIso,
     author: [
       author
-        ? { '@type': 'Person', name: author.name, url: `${SITE.url}/author/${author.slug}`, jobTitle: author.role }
+        ? {
+            '@type': 'Person',
+            name: author.name,
+            url: `${SITE.url}/author/${author.slug}`,
+            jobTitle: author.role,
+          }
         : { '@type': 'Person', name: article.author },
     ],
-    publisher: {
-      '@type': 'Organization',
-      name: SITE.name,
-      url: SITE.url,
-      logo: { '@type': 'ImageObject', url: SITE.logo, width: 512, height: 512 },
-    },
-    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    publisher: publisherOrg,
     isAccessibleForFree: true,
     inLanguage: 'en',
     keywords: article.tags?.join(', ') || undefined,
-    description: article.excerpt,
     articleSection: catName,
   };
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: catName, item: `${SITE.url}/category/${article.category}` },
+      { '@type': 'ListItem', position: 3, name: article.title, item: url },
+    ],
+  };
+
+  const isFactCheck = article.category === 'fact-check' || article.storyType === 'fact-check';
+  const claimReviewJsonLd =
+    isFactCheck && article.claimReviewed
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'ClaimReview',
+          url,
+          datePublished: article.date,
+          claimReviewed: article.claimReviewed,
+          author: publisherOrg,
+          itemReviewed: {
+            '@type': 'Claim',
+            author: {
+              '@type': 'Organization',
+              name: article.claimAuthor ?? 'Public claim',
+            },
+          },
+          reviewRating: {
+            '@type': 'Rating',
+            ratingValue: verdictRatingValue(article.claimVerdict),
+            bestRating: 5,
+            worstRating: 1,
+            alternateName: article.claimVerdict ?? 'False',
+          },
+        }
+      : null;
+
+  const jsonLdPayload = claimReviewJsonLd
+    ? [newsArticleJsonLd, breadcrumbJsonLd, claimReviewJsonLd]
+    : [newsArticleJsonLd, breadcrumbJsonLd];
 
   return (
     <article id="story" className="pb-16">
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdPayload) }}
       />
 
       <header className="mx-auto max-w-3xl px-4 pt-8 md:pt-12">
@@ -220,7 +307,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900">
           <Image
             src={article.image}
-            alt={article.imageAlt ?? article.title}
+            alt={stripPhotoCredit(article.imageAlt, article.title)}
             fill
             sizes="(min-width: 1024px) 1024px, 100vw"
             className="object-cover object-[50%_20%]"

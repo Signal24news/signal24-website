@@ -8,3 +8,5 @@ out/
 .vercel
 next-env.d.ts
 .turbo
+src/lib/schedule-map.json
+

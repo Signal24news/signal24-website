@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Article } from '@/lib/types';
-import { formatDate } from '@/lib/format';
+import { formatDate, stripPhotoCredit } from '@/lib/format';
 import { CATEGORIES } from '@/lib/constants';
 
 export function HeroStory({ article }: { article: Article }) {
@@ -13,7 +13,7 @@ export function HeroStory({ article }: { article: Article }) {
         <div className="relative aspect-[16/10] md:aspect-auto md:h-full">
           <Image
             src={article.image}
-            alt={article.imageAlt ?? article.title}
+            alt={stripPhotoCredit(article.imageAlt, article.title)}
             fill
             sizes="(min-width: 768px) 50vw, 100vw"
             className="object-cover object-[50%_20%] transition duration-500 group-hover:scale-[1.03]"

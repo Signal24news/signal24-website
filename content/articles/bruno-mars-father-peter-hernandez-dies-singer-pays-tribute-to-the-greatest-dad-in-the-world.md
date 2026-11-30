@@ -12,13 +12,11 @@ updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/bruno_mars_b-w.jpg
-imageAlt: BrunoMars PeterHernandez BrunoMarsFather Music Hawaii
+imageAlt: "Bruno Mars performs in Houston, Texas, in 2010. Photo: Brothers Le / Wikimedia Commons (CC BY 2.0)"
 featured: false
 breaking: false
 tags:
-  - Bruno Mars performs in Houston
-  - Texas
-  - "in 2010. Photo: Brothers Le / Wikimedia Commons (CC BY 2.0)"
+  - BrunoMars PeterHernandez BrunoMarsFather Music Hawaii
 signal:
   whatHappened: Bruno Mars announced on Thursday, 19 November, that his father,
     Peter Hernandez, has died. Several outlets reported his age as 74.

@@ -21,3 +21,19 @@ export function formatDateTime(iso: string): string {
   });
   return `${s} PKT`;
 }
+
+/**
+ * Strips trailing "Photo: ...", "Image: ...", "Map: ...", or "Graphic: ..."
+ * credit lines from imageAlt so card thumbnails and screen-reader alt text stay
+ * concise and never render truncated "Photo: Name /" strings, while full
+ * article pages keep the complete credit inside <figcaption>.
+ */
+export function stripPhotoCredit(alt?: string, fallback = ''): string {
+  if (!alt) return fallback;
+  const cleaned = alt
+    .replace(/\s+/g, ' ')
+    .replace(/\s*\b(Photo|Image|Map|Graphic):\s.*$/i, '')
+    .trim();
+  return cleaned || fallback;
+}
+

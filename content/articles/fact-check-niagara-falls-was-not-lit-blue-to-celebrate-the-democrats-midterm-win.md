@@ -18,6 +18,9 @@ featured: true
 breaking: false
 tags:
   - FactCheck NiagaraFalls Midterms2026 Misinformation ViralClaim
+claimReviewed: "Canada lit Niagara Falls blue to celebrate the Democrats winning control of Congress in the 2026 US midterm elections."
+claimAuthor: "Social media posts on X, Facebook and Threads"
+claimVerdict: "False"
 signal:
   whatHappened: Posts on X, Facebook and Threads shared a photo of Niagara Falls
     lit in blue, claiming Canada did it to celebrate the Democrats winning

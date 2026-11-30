@@ -248,7 +248,11 @@ export default function InternshipPage() {
               </li>
               <li className="flex gap-3 text-neutral-700 dark:text-neutral-300">
                 <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
-                <span>Original writing only. AI tools may be used for research, not for writing your drafts.</span>
+                <span>
+                  Original writing only. AI tools may be used for research and translation, not for
+                  writing your drafts, and every fact is checked against original sources before
+                  editor approval.
+                </span>
               </li>
               <li className="flex gap-3 text-neutral-700 dark:text-neutral-300">
                 <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />

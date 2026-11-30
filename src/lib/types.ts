@@ -19,6 +19,10 @@ export type Article = {
   signal?: SignalBox;
   /** News, Analysis, Explainer, Fact Check or Opinion (CMS field "Story type"). */
   storyType: StoryType;
+  /** Optional ClaimReview fields for fact-check articles. */
+  claimReviewed?: string;
+  claimAuthor?: string;
+  claimVerdict?: string;
   /** Corrections and clarifications added after publishing. */
   corrections: Correction[];
   body: string;

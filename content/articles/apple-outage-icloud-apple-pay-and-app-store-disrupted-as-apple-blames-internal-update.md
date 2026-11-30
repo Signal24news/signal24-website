@@ -12,7 +12,7 @@ updated: ""
 corrections: []
 author: Maira Maqsood
 image: /uploads/3840px-apple_store_-_fifth_avenue_-7181848534-.jpg
-imageAlt: "Apple's Fifth Avenue store in New York City, [YEAR]. Photo: Jorge
+imageAlt: "Apple's Fifth Avenue store in New York City, 2010. Photo: Jorge
   Lascar / Wikimedia Commons (CC BY 2.0)"
 featured: true
 breaking: false

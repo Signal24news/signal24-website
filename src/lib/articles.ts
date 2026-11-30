@@ -102,6 +102,7 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
           }
         : undefined,
     storyType: parseStoryType(data.storyType, data.category),
+    ...parseClaimReview(data, content),
     corrections: parseCorrections(data.corrections),
     body: html,
     readingTime: rt.text,
@@ -184,6 +185,35 @@ function parseStoryType(value: unknown, category: unknown): StoryType {
   return 'news';
 }
 
+function parseClaimReview(
+  data: Record<string, any>,
+  rawContent: string,
+): Pick<Article, 'claimReviewed' | 'claimAuthor' | 'claimVerdict'> {
+  const isFactCheck = data.category === 'fact-check' || data.storyType === 'fact-check';
+  if (!isFactCheck) return {};
+
+  const verdictMatch = rawContent.match(/\*\*VERDICT:\s*([A-Z\s-]+?)\.\*\*/i);
+  const inferredVerdict = verdictMatch ? verdictMatch[1].trim() : undefined;
+
+  const claimReviewed =
+    (typeof data.claimReviewed === 'string' && data.claimReviewed.trim()) ||
+    (typeof data.signal?.whatHappened === 'string' && data.signal.whatHappened.trim()) ||
+    (typeof data.excerpt === 'string' && data.excerpt.trim()) ||
+    undefined;
+
+  const claimVerdict =
+    (typeof data.claimVerdict === 'string' && data.claimVerdict.trim()) ||
+    inferredVerdict ||
+    (typeof data.signal?.whyItMatters === 'string' && /\bfalse\b/i.test(data.signal.whyItMatters)
+      ? 'False'
+      : 'Unverified');
+
+  const claimAuthor =
+    (typeof data.claimAuthor === 'string' && data.claimAuthor.trim()) || 'Public claim';
+
+  return { claimReviewed, claimAuthor, claimVerdict };
+}
+
 function parseCorrections(value: unknown): Correction[] {
   if (!Array.isArray(value)) return [];
   return value
@@ -196,3 +226,4 @@ function parseCorrections(value: unknown): Correction[] {
     }))
     .sort((a, b) => +new Date(a.date) - +new Date(b.date)) as Correction[];
 }
+
