@@ -10,6 +10,7 @@
     "lint:articles": "node scripts/lint-articles.mjs",
     "fetch:image": "node scripts/fetch-news-image.mjs",
     "watchdog": "node scripts/breaking-watchdog.mjs",
+    "intern:desk": "node scripts/intern-desk-watchdog.mjs",
     "postbuild": "node scripts/indexnow.mjs"
   },
   "dependencies": {

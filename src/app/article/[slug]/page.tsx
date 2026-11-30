@@ -20,6 +20,7 @@ import { LocalTime } from '@/components/LocalTime';
 import { ListenButton } from '@/components/ListenButton';
 import { SourcesBox } from '@/components/SourcesBox';
 import { RelatedCoverage } from '@/components/RelatedCoverage';
+import { FactCheckVerdictCard } from '@/components/FactCheckVerdictCard';
 import { CorrectionBanner, CorrectionList } from '@/components/CorrectionNotes';
 import { extractSources } from '@/lib/sources';
 import { STORY_TYPES } from '@/lib/types';
@@ -341,6 +342,14 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         <div className="mb-6">
           <ListenButton targetId="story" />
         </div>
+        {isFactCheck && (
+          <FactCheckVerdictCard
+            claimReviewed={article.claimReviewed}
+            claimAuthor={article.claimAuthor}
+            claimVerdict={article.claimVerdict}
+            summary={article.signal?.whyItMatters}
+          />
+        )}
         <SignalBox signal={article.signal} />
         <div
           data-listen
