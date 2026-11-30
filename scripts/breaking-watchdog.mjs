@@ -421,11 +421,12 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
 
   const existing = loadExistingArticles();
 
-  // Cluster items by >= 3 shared specific entity/topic tokens so unrelated stories never merge
+  // Cluster items by title token overlap + shared proper noun so unrelated stories never merge
   const clusters = [];
   for (const item of allItems) {
+    const titleTokens = tokenize(item.title);
     const tokens = tokenize(`${item.title} ${item.description}`);
-    if (tokens.length < 3) continue;
+    if (titleTokens.length < 2 || tokens.length < 3) continue;
 
     // Skip if already covered on Signal 24
     const alreadyCovered = existing.some((ex) => overlapScore(tokens, ex.tokens) >= 3);
@@ -433,7 +434,10 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
 
     let matchedCluster = null;
     for (const c of clusters) {
-      if (overlapScore(tokens, c.tokens) >= 3) {
+      if (
+        overlapScore(titleTokens, c.titleTokens) >= 2 &&
+        overlapScore(tokens, c.tokens) >= 4
+      ) {
         matchedCluster = c;
         break;
       }
@@ -443,11 +447,11 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
       if (!matchedCluster.sources.some((s) => s.sourceName === item.sourceName)) {
         matchedCluster.sources.push(item);
       }
-      matchedCluster.tokens = [...new Set([...matchedCluster.tokens, ...tokens])];
     } else {
       clusters.push({
         lead: item,
         sources: [item],
+        titleTokens,
         tokens,
       });
     }
