@@ -259,19 +259,27 @@ async function sendApprovalEmail({ slug, title, desk, excerpt, signal, sources, 
 
   const resendKey = process.env.RESEND_API_KEY;
   if (resendKey) {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: process.env.WATCHDOG_FROM_EMAIL || 'Signal 24 Watchdog <watchdog@signal24.info>',
-        to: [NOTIFY_EMAIL],
-        subject,
-        html,
-      }),
-    });
+    const primaryFrom = process.env.WATCHDOG_FROM_EMAIL || 'Signal 24 Watchdog <watchdog@signal24.info>';
+    const sendViaResend = async (fromAddr) =>
+      fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: fromAddr,
+          to: [NOTIFY_EMAIL],
+          subject,
+          html,
+        }),
+      });
+
+    let res = await sendViaResend(primaryFrom);
+    if (!res.ok && primaryFrom.includes('signal24.info')) {
+      console.log('[watchdog] Custom domain not yet verified in Resend; retrying with onboarding@resend.dev...');
+      res = await sendViaResend('Signal 24 Watchdog <onboarding@resend.dev>');
+    }
     if (res.ok) {
       console.log(`[watchdog] Approval email sent to ${NOTIFY_EMAIL} via Resend.`);
       return true;
