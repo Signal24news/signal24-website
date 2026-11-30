@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getAllArticles } from '@/lib/articles';
 import { CATEGORIES, SITE } from '@/lib/constants';
 import { getAuthors } from '@/lib/authors';
+import { TOPICS } from '@/lib/topics';
 
 // Rebuilt every 10 minutes so scheduled stories are listed once they go live.
 export const revalidate = 600;
@@ -41,6 +42,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   ];
 
+  const topicUrls: MetadataRoute.Sitemap = TOPICS.map((t) => {
+    const matching = articles.filter((a) => t.matches(a));
+    return {
+      url: `${SITE.url}/topic/${t.slug}`,
+      lastModified: matching.length ? lastOf(matching[0]) : newest,
+      changeFrequency: 'hourly' as const,
+      priority: 0.9,
+    };
+  });
+
   const categoryUrls: MetadataRoute.Sitemap = CATEGORIES.map((c) => ({
     url: `${SITE.url}/category/${c.slug}`,
     lastModified: newestIn(c.slug),
@@ -56,5 +67,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     images: [a.image.startsWith('http') ? a.image : `${SITE.url}${a.image}`],
   }));
 
-  return [...staticUrls, ...categoryUrls, ...articleUrls];
+  return [...staticUrls, ...topicUrls, ...categoryUrls, ...articleUrls];
 }

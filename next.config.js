@@ -31,6 +31,7 @@ const nextConfig = {
       // Pages that refresh every 10 minutes (scheduled stories) read these at runtime.
       '/': ['./content/articles/**/*', './content/authors/**/*', './content/settings/**/*'],
       '/article/[slug]': ['./content/articles/**/*', './content/authors/**/*', './content/settings/**/*'],
+      '/topic/[slug]': ['./content/articles/**/*', './content/settings/**/*'],
       '/category/[slug]': ['./content/articles/**/*', './content/settings/**/*'],
       '/author/[slug]': ['./content/articles/**/*', './content/authors/**/*', './content/settings/**/*'],
       '/corrections': ['./content/articles/**/*', './content/settings/**/*'],

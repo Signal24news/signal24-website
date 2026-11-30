@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "lint:articles": "node scripts/lint-articles.mjs",
+    "fetch:image": "node scripts/fetch-news-image.mjs",
+    "watchdog": "node scripts/breaking-watchdog.mjs",
     "postbuild": "node scripts/indexnow.mjs"
   },
   "dependencies": {

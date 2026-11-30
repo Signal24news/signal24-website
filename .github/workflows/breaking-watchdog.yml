@@ -1,0 +1,59 @@
+name: 15-Minute Breaking News Watchdog
+
+on:
+  schedule:
+    # Runs every 15 minutes around the clock
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      auto_publish:
+        description: 'Auto-publish Tier-1 multi-source verified updates directly to main'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: write
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run 15-Minute Breaking News Watchdog
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          WATCHDOG_SECRET: ${{ secrets.WATCHDOG_SECRET }}
+          WATCHDOG_NOTIFY_EMAIL: 'news@signal24.info'
+          WATCHDOG_AUTO_PUBLISH: ${{ github.event.inputs.auto_publish || vars.WATCHDOG_AUTO_PUBLISH || 'false' }}
+          NEXT_PUBLIC_SITE_URL: 'https://signal24.info'
+        run: node scripts/breaking-watchdog.mjs --max=1
+
+      - name: Validate all articles with lint:articles
+        run: npm run lint:articles
+
+      - name: Commit & push new draft or auto-published story
+        run: |
+          git config user.name "Signal 24 Watchdog"
+          git config user.email "news@signal24.info"
+          if [ -n "$(git status --porcelain content/ public/uploads/)" ]; then
+            git add content/ public/uploads/
+            git commit -m "[watchdog] Add verified breaking news draft / update"
+            git push origin HEAD:main
+          else
+            echo "No new breaking news files to commit."
+          fi

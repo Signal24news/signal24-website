@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/Header';
+import { DevelopingFocusBar } from '@/components/DevelopingFocusBar';
 import { Footer } from '@/components/Footer';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { SubscribePopup } from '@/components/SubscribePopup';
@@ -147,6 +148,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <ThemeProvider>
           <Header />
+          <DevelopingFocusBar />
           <main>{children}</main>
           <Footer />
           <SubscribePopup delayMs={5000} />

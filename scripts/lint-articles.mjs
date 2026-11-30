@@ -12,6 +12,7 @@ import path from 'path';
 import matter from 'gray-matter';
 
 const ARTICLES_DIR = path.join(process.cwd(), 'content', 'articles');
+const DRAFTS_DIR = path.join(process.cwd(), 'content', 'drafts');
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
 const AUTHORS_DIR = path.join(process.cwd(), 'content', 'authors');
 
@@ -121,9 +122,16 @@ function loadValidAuthors() {
 }
 
 const validAuthors = loadValidAuthors();
-const files = fs.existsSync(ARTICLES_DIR)
-  ? fs.readdirSync(ARTICLES_DIR).filter((f) => f.endsWith('.md')).sort()
-  : [];
+const targets = [];
+for (const [label, dir] of [
+  ['articles', ARTICLES_DIR],
+  ['drafts', DRAFTS_DIR],
+]) {
+  if (!fs.existsSync(dir)) continue;
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {
+    targets.push({ label: label === 'drafts' ? `drafts/${f}` : f, fullPath: path.join(dir, f) });
+  }
+}
 
 let errors = 0;
 
@@ -137,8 +145,7 @@ const CREDIT_RE = /\b(Photo|Image|Map|Graphic):\s+\S+/i;
 const LICENSE_RE =
   /(Wikimedia Commons|public domain|CC BY|CC0|Creative Commons|Signal 24|Kremlin\.ru|US Navy|US Air Force|NASA)/i;
 
-for (const file of files) {
-  const fullPath = path.join(ARTICLES_DIR, file);
+for (const { label: file, fullPath } of targets) {
   const raw = fs.readFileSync(fullPath, 'utf8');
   const { data, content } = matter(raw);
 
@@ -225,10 +232,10 @@ for (const file of files) {
 }
 
 if (errors > 0) {
-  console.error(`\n[lint:articles] FAILED with ${errors} error(s) across ${files.length} articles.`);
+  console.error(`\n[lint:articles] FAILED with ${errors} error(s) across ${targets.length} articles/drafts.`);
   process.exit(1);
 } else {
   console.log(
-    `✓ [lint:articles] All ${files.length} articles passed Signal Box, Wikimedia/PD photo credit, >=1200px hero image, and placeholder checks (0 errors).`,
+    `✓ [lint:articles] All ${targets.length} articles passed Signal Box, Wikimedia/PD photo credit, >=1200px hero image, and placeholder checks (0 errors).`,
   );
 }
