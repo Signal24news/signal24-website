@@ -59,7 +59,10 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/',
     types: {
-      'application/rss+xml': '/rss.xml',
+      'application/rss+xml': [
+        { url: '/rss.xml', title: `${SITE.name} RSS Feed` },
+        { url: '/feed.xml', title: `${SITE.name} Feed` },
+      ],
     },
   },
   icons: {

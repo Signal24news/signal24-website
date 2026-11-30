@@ -7,9 +7,9 @@ excerpt: Iran's foreign minister met Qatari mediators in New York as Tehran
 category: middle-east
 date: 2026-09-29T15:38:00.000+05:00
 author: Saad Ali
-image: https://www.nasa.gov/wp-content/uploads/2023/03/iss063e002679.jpg
+image: /uploads/iss063e002679.jpg
 imageAlt: "The Strait of Hormuz and the northern tip of Oman, seen from the
-  International Space Station in April 2020. Photo: NASA"
+  International Space Station in April 2020. Photo: NASA (public domain)"
 featured: true
 breaking: false
 tags:

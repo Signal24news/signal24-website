@@ -35,6 +35,7 @@ const nextConfig = {
       '/author/[slug]': ['./content/articles/**/*', './content/authors/**/*', './content/settings/**/*'],
       '/corrections': ['./content/articles/**/*', './content/settings/**/*'],
       '/rss.xml': ['./content/articles/**/*', './content/settings/**/*'],
+      '/feed.xml': ['./content/articles/**/*', './content/settings/**/*'],
       '/sitemap.xml': ['./content/articles/**/*', './content/authors/**/*'],
       '/news-sitemap.xml': ['./content/articles/**/*'],
     },

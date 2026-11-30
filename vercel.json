@@ -6,7 +6,7 @@
   ],
   "headers": [
     {
-      "source": "/rss.xml",
+      "source": "/(rss|feed).xml",
       "headers": [
         { "key": "Content-Type", "value": "application/rss+xml; charset=utf-8" }
       ]

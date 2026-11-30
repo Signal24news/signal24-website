@@ -28,6 +28,7 @@ export async function GET() {
     .slice(0, 1000)
     .map((a) => {
       const imgUrl = a.image.startsWith('http') ? a.image : `${SITE.url}${a.image}`;
+      const kw = a.tags && a.tags.length > 0 ? `\n      <news:keywords>${esc(a.tags.join(', '))}</news:keywords>` : '';
       return `  <url>
     <loc>${SITE.url}/article/${a.slug}</loc>
     <lastmod>${a.updated ?? a.date}</lastmod>
@@ -37,7 +38,7 @@ export async function GET() {
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>${a.date}</news:publication_date>
-      <news:title>${esc(a.title)}</news:title>
+      <news:title>${esc(a.title)}</news:title>${kw}
     </news:news>
     <image:image>
       <image:loc>${esc(imgUrl)}</image:loc>

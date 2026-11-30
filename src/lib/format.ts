@@ -32,7 +32,7 @@ export function stripPhotoCredit(alt?: string, fallback = ''): string {
   if (!alt) return fallback;
   const cleaned = alt
     .replace(/\s+/g, ' ')
-    .replace(/\s*\b(Photo|Image|Map|Graphic):\s.*$/i, '')
+    .replace(/\s*\b(Photo|Image|Map|Graphic):\s*.*$/i, '')
     .trim();
   return cleaned || fallback;
 }

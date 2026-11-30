@@ -167,9 +167,19 @@ export async function getBreakingHeadlines(): Promise<Article[]> {
 
 export async function getRelatedArticles(article: Article, limit = 3): Promise<Article[]> {
   const all = await getAllArticles();
+  const tagSet = new Set((article.tags ?? []).map((t) => t.toLowerCase()));
   return all
-    .filter((a) => a.slug !== article.slug && a.category === article.category)
-    .slice(0, limit);
+    .filter((a) => a.slug !== article.slug)
+    .map((a) => {
+      const sharedTags = (a.tags ?? []).filter((t) => tagSet.has(t.toLowerCase())).length;
+      const sameCategory = a.category === article.category ? 1 : 0;
+      const score = sharedTags * 3 + sameCategory * 2;
+      return { article: a, score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || +new Date(b.article.date) - +new Date(a.article.date))
+    .slice(0, limit)
+    .map((x) => x.article);
 }
 
 export async function getArticlesByAuthorName(name: string): Promise<Article[]> {

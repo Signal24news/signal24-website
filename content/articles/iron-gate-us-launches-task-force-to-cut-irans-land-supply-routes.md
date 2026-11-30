@@ -10,9 +10,7 @@ updated: ""
 corrections: []
 author: Andaleb Youns
 image: /uploads/3840px-bandar-e_anzali_harbor_-42292861565-.jpg
-imageAlt: In Gilan province, Iran, by the Caspian Sea, year 2018.
-  Photo:Blondinrikard Fröberg from Göteborg, Sweden / Wikimedia Commons Creative
-  Commons Attribution 2.0 Generic license.
+imageAlt: "Bandar-e Anzali harbor in Gilan province, Iran, by the Caspian Sea, in 2018. Photo: Blondinrikard Fröberg / Wikimedia Commons (CC BY 2.0)"
 featured: true
 breaking: false
 tags:

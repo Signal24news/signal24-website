@@ -19,6 +19,7 @@ import { PreferredSource } from '@/components/PreferredSource';
 import { LocalTime } from '@/components/LocalTime';
 import { ListenButton } from '@/components/ListenButton';
 import { SourcesBox } from '@/components/SourcesBox';
+import { RelatedCoverage } from '@/components/RelatedCoverage';
 import { CorrectionBanner, CorrectionList } from '@/components/CorrectionNotes';
 import { extractSources } from '@/lib/sources';
 import { STORY_TYPES } from '@/lib/types';
@@ -152,11 +153,20 @@ export default async function ArticlePage({ params }: { params: { slug: string }
       author
         ? {
             '@type': 'Person',
+            '@id': `${SITE.url}/author/${author.slug}#person`,
             name: author.name,
             url: `${SITE.url}/author/${author.slug}`,
             jobTitle: author.role,
+            description: author.shortBio,
+            image: absolute(author.image),
+            worksFor: { '@type': 'NewsMediaOrganization', name: SITE.name, url: SITE.url },
+            sameAs: author.linkedin ? [author.linkedin] : undefined,
           }
-        : { '@type': 'Person', name: article.author },
+        : {
+            '@type': 'Person',
+            name: article.author,
+            worksFor: { '@type': 'NewsMediaOrganization', name: SITE.name, url: SITE.url },
+          },
     ],
     publisher: publisherOrg,
     isAccessibleForFree: true,
@@ -341,6 +351,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
 
         <CorrectionList corrections={article.corrections} />
         <SourcesBox sources={sources} />
+        <RelatedCoverage articles={related} categorySlug={article.category} />
 
         {article.tags && article.tags.length > 0 && (
           <div className="mt-10 flex flex-wrap gap-2">
@@ -389,7 +400,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
       {related.length > 0 && (
         <section aria-labelledby="related" className="mx-auto mt-16 max-w-7xl px-4">
           <h2 id="related" className="mb-6 text-xl font-extrabold tracking-tight md:text-2xl">
-            Related stories
+            More related coverage on Signal 24
           </h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((a) => (
