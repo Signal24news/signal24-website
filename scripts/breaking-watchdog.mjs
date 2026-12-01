@@ -496,26 +496,31 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
     };
 
     const imgQuery = extractImageQuery(lead.title);
-    let imgMeta = {
-      image: '/uploads/3840px-wien_opec_zentrale.jpg',
-      imageAlt:
-        'The headquarters of the Organization of the Petroleum Exporting Countries (OPEC) in Vienna, Austria, in October 2021. Photo: C.Stadler/Bwag / Wikimedia Commons (CC BY-SA 4.0)',
-    };
+    const fallbackQuery = extractTags(lead.title, desk).slice(1, 3).join(' ');
+    let imgMeta = null;
 
-    try {
-      const fetched = await fetchNewsImage(imgQuery, {
-        source: 'auto',
-        slug: `watchdog-${slug.slice(0, 40)}`,
-        dryRun,
-      });
-      if (fetched && fetched.imageAlt) {
-        imgMeta = {
-          image: fetched.image || '/uploads/3840px-wien_opec_zentrale.jpg',
-          imageAlt: fetched.imageAlt,
-        };
+    for (const q of [imgQuery, fallbackQuery].filter((x) => x && x.trim().length >= 3)) {
+      try {
+        const fetched = await fetchNewsImage(q, {
+          source: 'auto',
+          slug: `watchdog-${slug.slice(0, 40)}`,
+          dryRun,
+        });
+        if (fetched && fetched.image && fetched.imageAlt) {
+          imgMeta = {
+            image: fetched.image,
+            imageAlt: fetched.imageAlt,
+          };
+          break;
+        }
+      } catch {
+        // try next fallback query
       }
-    } catch {
-      // Fallback to verified high-res archival photo if query has no direct match
+    }
+
+    if (!imgMeta) {
+      console.log(`[watchdog] Skipping "${lead.title}" (no verified matching PD/Wikimedia photo found; refusing unrelated fallback).`);
+      continue;
     }
 
     const tags = extractTags(lead.title, desk);
