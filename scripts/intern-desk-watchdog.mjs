@@ -76,7 +76,7 @@ function hasCli(cmd) {
  */
 async function readSheetRange(range) {
   if (hasCli('gsheets')) {
-    const out = execFileSync('gsheets', ['readonly', 'read', SHEET_ID, range, '--json'], {
+    const out = execFileSync('gsheets', ['readonly', 'read-links', SHEET_ID, range, '--json'], {
       encoding: 'utf8',
     });
     return JSON.parse(out);

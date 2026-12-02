@@ -2,8 +2,8 @@ name: 15-Minute Breaking News Watchdog
 
 on:
   schedule:
-    # Runs every 15 minutes around the clock
-    - cron: '*/15 * * * *'
+    # Hourly native backup (GitHub throttles sub-hourly schedules; use /api/watchdog-trigger for 20-30 min cadence)
+    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       auto_publish:
