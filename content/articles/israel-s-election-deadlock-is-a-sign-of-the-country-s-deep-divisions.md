@@ -1,6 +1,6 @@
 ---
 title: "Israel's election deadlock is a sign of the country's deep divisions"
-scheduled: ""
+scheduled: "2026-12-03T16:07:02.883Z"
 excerpt: "The election was a celebration of democracy in some ways - but it has left Israel with no clear path to a new government, writes James."
 category: middle-east
 storyType: news
@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-israel-s-election-deadlock-is-a-sign-of.jpg
 imageAlt: "Photo of the aereal Ropeway leading to Masada in Israel , in 2008. Photo: Berthold Werner / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - MiddleEast Israel
 signal:
