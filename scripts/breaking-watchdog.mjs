@@ -91,6 +91,9 @@ const STOPWORDS = new Set([
   'her', 'their', 'about', 'could', 'would', 'new', 'first', 'news', 'report',
   'killed', 'kills', 'attack', 'attacks', 'dead', 'dies', 'injured', 'woman', 'man',
   'people', 'official', 'officials', 'police', 'year', 'years', 'still', 'back',
+  'wave', 'strike', 'strikes', 'deadly', 'chaos', 'causes', 'civilians', 'reportedly',
+  'covert', 'latest', 'updates', 'breaking', 'global', 'world', 'forces', 'troops',
+  'warns', 'warning', 'urges', 'calls', 'amid', 'conflict', 'crisis', 'military',
 ]);
 
 const MAJOR_BREAKING_RE =
@@ -421,10 +424,18 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
 
   const existing = loadExistingArticles();
 
-  // Cluster items by title token overlap + shared proper noun so unrelated stories never merge
+  // Cluster items by title token overlap + shared capitalized entity so unrelated countries never merge
+  const extractProperNouns = (str = '') =>
+    String(str)
+      .replace(/[^A-Za-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w, idx) => idx > 0 && /^[A-Z][a-z]{2,}/.test(w) && !STOPWORDS.has(w.toLowerCase()))
+      .map((w) => w.toLowerCase());
+
   const clusters = [];
   for (const item of allItems) {
     const titleTokens = tokenize(item.title);
+    const properNouns = extractProperNouns(item.title);
     const tokens = tokenize(`${item.title} ${item.description}`);
     if (titleTokens.length < 2 || tokens.length < 3) continue;
 
@@ -434,7 +445,12 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
 
     let matchedCluster = null;
     for (const c of clusters) {
+      const hasSharedEntity =
+        properNouns.length > 0 &&
+        c.properNouns.length > 0 &&
+        overlapScore(properNouns, c.properNouns) >= 1;
       if (
+        hasSharedEntity &&
         overlapScore(titleTokens, c.titleTokens) >= 2 &&
         overlapScore(tokens, c.tokens) >= 4
       ) {
@@ -452,6 +468,7 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
         lead: item,
         sources: [item],
         titleTokens,
+        properNouns,
         tokens,
       });
     }
