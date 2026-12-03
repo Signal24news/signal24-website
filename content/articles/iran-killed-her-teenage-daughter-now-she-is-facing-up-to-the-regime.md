@@ -1,6 +1,6 @@
 ---
 title: "Iran killed her teenage daughter - now she is facing up to the regime"
-scheduled: ""
+scheduled: "2026-12-03T15:25:48.176Z"
 excerpt: "Samira's 16-year-old daughter Sevda was shot dead as they took part in mass protests in."
 category: middle-east
 storyType: news
@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-iran-killed-her-teenage-daughter-now-she.jpg
 imageAlt: "Demonstration against the Islamic Republic of Iran next to NDK in Sofia, in 2026. Photo: DemieK07 / Wikimedia Commons (CC BY-SA 4.0)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - MiddleEast Iran
 signal:
