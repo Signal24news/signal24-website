@@ -18,6 +18,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: breaking-watchdog
+  cancel-in-progress: false
+
 jobs:
   watchdog:
     runs-on: ubuntu-latest
@@ -57,6 +61,7 @@ jobs:
             else
               git commit -m "[watchdog] Add pending breaking news draft [skip ci]"
             fi
+            git pull --rebase origin main
             git push origin HEAD:main
           else
             echo "No new breaking news files to commit."
