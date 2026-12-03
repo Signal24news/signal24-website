@@ -1,37 +1,43 @@
 ---
 title: "Rubio warns Ukraine war risks spreading into other countries"
 scheduled: ""
-excerpt: "The US Secretary of State was speaking at a Nato summit in Brussels, as concern mounts among allies that hostile actions could be spreading on Nato."
+excerpt: "Speaking at a NATO foreign ministers meeting in Brussels, US Secretary of State Marco Rubio warned that Russia's war in Ukraine risks metastasising across Europe as allies debate Russian hybrid attacks and Poland's missile shootdown request."
 category: world
 storyType: news
 date: 2026-12-02T21:58:44.553Z
-updated: ""
+updated: "2026-12-03T09:14:00.000Z"
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-rubio-warns-ukraine-war-risks-spreading.jpg
-imageAlt: "Secretary Marco Rubio attends a G7 Ministers meeting on support for Ukraine in Cernay-la-Ville, France, March 27, 2026. In attendance are: (clockwise from front center) Ukraine's F. Photo: U.S. Department of State / Wikimedia Commons (public domain)"
+imageAlt: "US Secretary of State Marco Rubio attends a G7 ministers meeting on support for Ukraine in Cernay-la-Ville, France, on March 27, 2026. Photo: U.S. Department of State / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
-  - WorldNews Rubio Ukraine
+  - WorldNews MarcoRubio NATO Ukraine Russia
 signal:
-  whatHappened: "The US Secretary of State was speaking at a Nato summit in Brussels, as concern mounts among allies that hostile actions could be spreading on Nato territory."
-  whyItMatters: "The development is drawing rapid international attention across the world desk, with multiple outlets tracking the fallout."
-  whatsNext: "Officials and wire agencies are expected to release further updates and reaction in the coming hours."
+  whatHappened: "US Secretary of State Marco Rubio told NATO foreign ministers in Brussels on 2 December that Russia's nearly five-year war in Ukraine increasingly risks 'metastasising' into other countries across Europe."
+  whyItMatters: "Allies are confronting a surge in suspected Russian hybrid plots, airspace violations in Poland, Romania, and the Baltics, and sharp divisions over whether NATO should intercept Russian missiles over Ukrainian skies."
+  whatsNext: "NATO capitals are weighing stronger joint defences against sabotage and cyber operations while the UK imposed 17 new sanctions on Russian satellite firms and Poland pushes for tighter air defence backing."
 ---
-The US Secretary of State was speaking at a Nato summit in Brussels, as concern mounts among allies that hostile actions could be spreading on Nato territory. [BBC World reported](https://www.bbc.co.uk/news/articles/cqe85n2mmkg3o?at_medium=RSS&at_campaign=rss).
+US Secretary of State Marco Rubio has warned that Russia's war in Ukraine increasingly risks "metastasising" beyond Ukrainian borders, urging NATO allies to strengthen their defences against hybrid warfare during a meeting of alliance foreign ministers in Brussels.
 
-## What we know so far
+Speaking on Wednesday, 2 December, Rubio told reporters that the danger of the nearly five-year conflict spilling into other countries has grown in an "alarming" way, warning it could spread "in ways that are almost unimaginable in the dangers that it poses," [BBC News](https://www.bbc.co.uk/news/articles/cqe85n2mmkg3o) and [The Guardian reported](https://www.theguardian.com/world/2026/dec/02/russia-ukraine-war-nato-marco-rubio-europe).
 
-The US Secretary of State was speaking at a Nato summit in Brussels, as concern mounts among allies that hostile actions could be spreading on Nato territory. Corroborating coverage from [Al Jazeera](https://www.aljazeera.com/video/newsfeed/2026/12/2/rubio-russia-ukraine-war-could-spread-across-the-globe?traffic_source=rss) confirmed the initial details as authorities and international news desks tracked developments.
+## Hybrid attacks rattle European capitals
 
-## Why it matters
+The talks in Brussels unfolded amid mounting alarm across Denmark, Estonia, France, Germany, and Poland over a wave of sabotage, arson, cyberattacks, and airspace violations blamed on Moscow.
 
-The development is drawing rapid international attention across the world desk, with multiple outlets tracking the fallout.
+Recent incidents cited by European officials include Russian missiles and a drone landing inside Polish territory last month during European military drills, an explosive-packed drone discovered at Leipzig airport in Germany, a thwarted assassination plot in Denmark, and an attempted arson attack on an Estonian defence technology firm that prompted Tallinn's [six-month border shutdown with Russia](/article/estonia-s-border-shutdown-with-russia-poses-dilemma-for-families), [The Washington Post reported](https://www.washingtonpost.com/world/2026/12/02/rubio-warns-growing-risk-war-ukraine-spreading-other-countries/).
 
-## Sources and next steps
+European Union foreign policy chief Kaja Kallas urged allies to stop downplaying the campaign, saying so-called hybrid incidents should be called plainly what they are: "sabotage attacks, targeted killings, arsons and cyber attacks," [The National reported](https://www.thenationalnews.com/news/europe/2026/12/02/ukraine-war-risks-spreading-to-other-countries-warns-rubio/).
 
-Officials and wire agencies are expected to release further updates and reaction in the coming hours.
+Estonian Foreign Minister Margus Tsahkna warned that hesitation risks emboldening the Kremlin. "Russia is just playing with the fear of escalation, and unfortunately, we are not as united as we need to be," he told reporters in Brussels.
 
-- [BBC World: Rubio warns Ukraine war risks spreading into other countries](https://www.bbc.co.uk/news/articles/cqe85n2mmkg3o?at_medium=RSS&at_campaign=rss)
-- [Al Jazeera: Rubio: Russia-Ukraine war could spread across the globe](https://www.aljazeera.com/video/newsfeed/2026/12/2/rubio-russia-ukraine-war-could-spread-across-the-globe?traffic_source=rss)
+## Debate over Poland's missile shootdown proposal
+
+Ministers also debated a Polish proposal for NATO states to intercept Russian missiles and drones over Ukrainian airspace if they appear headed toward alliance territory. Several western European capitals, including Germany, opposed the plan over fears it could pull NATO directly into fighting with a nuclear-armed Russia.
+
+Rubio, however, signalled he did not oppose Poland acting in coordination with Kyiv if incoming projectiles threatened Polish territory. "If they want to shoot it down over Ukrainian airspace, I'd imagine they'd have to co-ordinate that with Ukraine, but I don't know why that would be controversial," [The Irish Times quoted him as saying](https://www.irishtimes.com/world/europe/2026/12/02/ukraine-war-risks-spreading-to-other-countries-warns-rubio/).
+
+Separately, the United Kingdom announced 17 new sanctions targeting companies involved in developing Russia's Rassvet satellite network, which British officials say supports Moscow's drone and missile operations, while Rubio urged NATO members to expand hybrid defence capabilities across every realm.
+
