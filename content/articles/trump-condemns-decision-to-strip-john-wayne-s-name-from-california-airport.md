@@ -1,6 +1,6 @@
 ---
 title: "Trump condemns decision to strip John Wayne's name from California airport"
-scheduled: ""
+scheduled: "2026-12-03T13:05:24.432Z"
 excerpt: "The president has criticised officials in Orange County for \"unfairly\" voting to rename John Wayne."
 category: world
 storyType: news
@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-trump-condemns-decision-to-strip-john-wa.jpg
 imageAlt: "President Donald J. Trump walks from the White House Monday evening, June 1, 2020, to St. John’s Episcopal Church, known as the church of Presidents’s, that was damaged by fire dur. Photo: The White House from Washington, DC / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - WorldNews Trump John Wayne California
 signal:
