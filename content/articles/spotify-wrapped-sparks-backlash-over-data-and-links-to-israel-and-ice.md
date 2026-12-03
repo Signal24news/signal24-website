@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-spotify-wrapped-sparks-backlash-over-dat.jpg
 imageAlt: "Chân dung nữ ca sĩ Phùng Khánh Linh tại sự kiện Spotify Wrapped 2025. Photo: Nguyenmy2302 / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - MiddleEast Spotify Wrapped Israel ICE
 signal:

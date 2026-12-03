@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-tragedy-rains-flood-tents-hospitals-in-g.jpg
 imageAlt: "November 30, 2025 November 4, 2025 Cyclonic Storm Ditwah made landfall on Sri Lanka’s eastern coast early on the morning of November 28, 2025, bringing with it torrential rain, dan. Photo: MODIS Land Rapid Response Team, NASA GSFC / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - MiddleEast Tragedy Rains Gaza Israeli
 signal:
