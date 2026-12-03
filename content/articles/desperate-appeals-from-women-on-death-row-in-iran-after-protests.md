@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-desperate-appeals-from-women-on-death-ro.jpg
 imageAlt: "Sculpted by Sam Philippe, 30 November 2020. Caption reads: With the birth of the State of Israel, over 850,000 Jews were forced from Arab Lands and Iran. The desperate refugees wer. Photo: Isaacmayer9 / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - MiddleEast Desperate Iran
 signal:
