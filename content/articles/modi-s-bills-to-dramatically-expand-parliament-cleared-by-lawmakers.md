@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-modi-s-bills-to-dramatically-expand-parl.jpg
 imageAlt: "Sansad Bhavan, India's Parliament building in New Delhi, 2014. Photo: Nikhilb239 / Wikimedia Commons (CC BY-SA 4.0)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - WorldNews
   - India
