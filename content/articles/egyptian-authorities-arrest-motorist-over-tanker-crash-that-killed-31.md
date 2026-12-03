@@ -1,6 +1,6 @@
 ---
 title: "Egyptian authorities arrest motorist over tanker crash that killed 31"
-scheduled: ""
+scheduled: "2026-12-03T14:57:09.293Z"
 excerpt: "Officials say the man confessed to travelling at speed and clipping the fuel truck as he was overtaking."
 category: middle-east
 storyType: news
@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-egyptian-authorities-arrest-motorist-ove.jpg
 imageAlt: "\"Egyptian camel transport passing over Olivet , 1918.\". Photo: American Colony Jerusalem / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - MiddleEast Egyptian
 signal:
