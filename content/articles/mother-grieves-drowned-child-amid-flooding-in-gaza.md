@@ -1,6 +1,6 @@
 ---
 title: "Mother grieves drowned child amid flooding in Gaza"
-scheduled: ""
+scheduled: "2026-12-03T17:41:18.618Z"
 excerpt: "A Palestinian child has drowned amid severe flooding in."
 category: middle-east
 storyType: news
@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-mother-grieves-drowned-child-amid-floodi.jpg
 imageAlt: "Rakhel Frenkel, whose 16-year-old, dual-national son, Naftali, was one of three boys kidnapped and killed allegedly by Palestinians, addresses reporters from an Israeli Defense For, in 2014. Photo: U.S. Department of State / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - MiddleEast Mother Gaza
 signal:
