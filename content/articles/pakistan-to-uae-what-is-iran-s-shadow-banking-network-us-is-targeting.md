@@ -1,6 +1,6 @@
 ---
 title: "Pakistan to UAE: What is Iran’s ‘shadow banking’ network US is targeting?"
-scheduled: ""
+scheduled: "2026-12-03T19:18:32.235Z"
 excerpt: "US curbs UAE branches of Pakistan's UBL, alleging facilitation of $775m in transactions linked to Iran’s shadow."
 category: middle-east
 storyType: news
@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-pakistan-to-uae-what-is-iran-s-shadow-ba.jpg
 imageAlt: "Embassy of Islamic Republic of Pakistan Abudhabi .. Out Side Area - UAE, in 2015. Photo: Rizwan Ullah Wazir / Wikimedia Commons (CC BY 3.0)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - MiddleEast Pakistan UAE Iran
 signal:
