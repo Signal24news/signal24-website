@@ -113,7 +113,7 @@ export async function GET(request: Request) {
   const secret = process.env.WATCHDOG_SECRET || process.env.GITHUB_CLIENT_SECRET || '';
   const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 
-  if (!slug || !['approve', 'hold'].includes(action)) {
+  if (!slug || !['approve', 'schedule2h', 'hold'].includes(action)) {
     return htmlPage('Invalid Request', '#DC2626', 'Error', 'Missing or invalid watchdog action or story slug.');
   }
 
@@ -158,9 +158,14 @@ export async function GET(request: Request) {
   const rawBase64 = String(draftJson.content || '').replace(/\n/g, '');
   const markdown = Buffer.from(rawBase64, 'base64').toString('utf8');
 
-  if (action === 'approve') {
-    const liveMarkdown = markdown.replace(/^scheduled:\s*.*$/m, 'scheduled: ""');
-    const isNewBreaking = /^breaking:\s*true\s*$/m.test(liveMarkdown);
+  if (action === 'approve' || action === 'schedule2h') {
+    const isScheduled = action === 'schedule2h';
+    const scheduledIso = isScheduled ? new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() : '';
+    let liveMarkdown = markdown.replace(/^scheduled:\s*.*$/m, `scheduled: "${scheduledIso}"`);
+    if (isScheduled) {
+      liveMarkdown = liveMarkdown.replace(/^breaking:\s*true\s*$/m, 'breaking: false');
+    }
+    const isNewBreaking = !isScheduled && /^breaking:\s*true\s*$/m.test(liveMarkdown);
     const treeUpdates: { path: string; mode: '100644'; type: 'blob'; content?: string; sha?: string | null }[] = [
       { path: livePath, mode: '100644', type: 'blob', content: liveMarkdown },
       { path: draftPath, mode: '100644', type: 'blob', sha: null },
@@ -194,9 +199,22 @@ export async function GET(request: Request) {
     }
 
     try {
-      await commitSingleTreeChange(ghToken, `[watchdog] Approve & publish ${slug}`, treeUpdates);
+      const msg = isScheduled
+        ? `[watchdog] Schedule ${slug} (+2h: ${scheduledIso})`
+        : `[watchdog] Approve & publish ${slug}`;
+      await commitSingleTreeChange(ghToken, msg, treeUpdates);
     } catch (err: any) {
       return htmlPage('Failed to Publish Draft', '#DC2626', 'GitHub Error', String(err?.message || err));
+    }
+
+    if (isScheduled) {
+      return htmlPage(
+        'Story Scheduled for +2 Hours',
+        '#2563EB',
+        'Scheduled · Auto-Publish',
+        `The story "${slug}" has been scheduled to go live automatically at ${scheduledIso} (2 hours from now). It stays hidden until then so stories space out naturally for Google News.`,
+        'https://signal24.info',
+      );
     }
 
     return htmlPage(

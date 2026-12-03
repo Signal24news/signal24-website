@@ -227,8 +227,10 @@ function signApprovalToken(slug, action) {
 
 async function sendApprovalEmail({ slug, title, desk, excerpt, signal, sources, image, imageAlt, autoPublished }) {
   const approveToken = signApprovalToken(slug, 'approve');
+  const schedule2hToken = signApprovalToken(slug, 'schedule2h');
   const holdToken = signApprovalToken(slug, 'hold');
   const approveUrl = `${SITE_URL}/api/watchdog?action=approve&slug=${encodeURIComponent(slug)}&token=${approveToken}`;
+  const schedule2hUrl = `${SITE_URL}/api/watchdog?action=schedule2h&slug=${encodeURIComponent(slug)}&token=${schedule2hToken}`;
   const holdUrl = `${SITE_URL}/api/watchdog?action=hold&slug=${encodeURIComponent(slug)}&token=${holdToken}`;
   const liveUrl = `${SITE_URL}/article/${slug}`;
 
@@ -262,8 +264,9 @@ async function sendApprovalEmail({ slug, title, desk, excerpt, signal, sources, 
       ${
         autoPublished
           ? `<a href="${liveUrl}" style="display:inline-block;background:#16A34A;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px;margin-right:10px;">View Live Story →</a>`
-          : `<a href="${approveUrl}" style="display:inline-block;background:#16A34A;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px;margin-right:10px;">✓ 1-Click Approve &amp; Publish</a>
-             <a href="${holdUrl}" style="display:inline-block;background:#DC2626;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px;">✕ Hold / Discard</a>`
+          : `<a href="${approveUrl}" style="display:inline-block;background:#16A34A;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-right:8px;margin-bottom:8px;">✓ Publish Now (Urgent)</a>
+             <a href="${schedule2hUrl}" style="display:inline-block;background:#2563EB;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-right:8px;margin-bottom:8px;">🕒 Schedule +2h</a>
+             <a href="${holdUrl}" style="display:inline-block;background:#DC2626;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-bottom:8px;">✕ Hold / Discard</a>`
       }
     </div>
   </div>`;

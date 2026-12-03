@@ -7,7 +7,7 @@ import { getAllArticles, getTickerItems, getTopStories } from '@/lib/articles';
 import { CATEGORIES, SITE, type CategorySlug } from '@/lib/constants';
 import type { Article } from '@/lib/types';
 
-export const revalidate = 21600;
+export const revalidate = 1800;
 
 /** Homepage sections, top to bottom. A section only shows once it has a story that is not already above it. */
 const SECTIONS: { slug: CategorySlug; variant: 'feature' | 'grid'; picks?: boolean }[] = [
