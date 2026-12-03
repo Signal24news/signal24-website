@@ -225,7 +225,27 @@ function signApprovalToken(slug, action) {
   return crypto.createHmac('sha256', secret).update(`${slug}:${action}`).digest('hex');
 }
 
-async function sendApprovalEmail({ slug, title, desk, excerpt, signal, sources, image, imageAlt, autoPublished }) {
+function formatWireAge(pubDateIso) {
+  const ts = new Date(pubDateIso || Date.now()).getTime();
+  const ageMins = Number.isNaN(ts) ? 1 : Math.max(1, Math.round((Date.now() - ts) / 60000));
+  if (ageMins < 60) return { ageMins, label: `${ageMins} min${ageMins === 1 ? '' : 's'} ago` };
+  const hrs = Math.floor(ageMins / 60);
+  const rem = ageMins % 60;
+  return { ageMins, label: rem > 0 ? `${hrs}h ${rem}m ago` : `${hrs}h ago` };
+}
+
+async function sendApprovalEmail({
+  slug,
+  title,
+  desk,
+  excerpt,
+  signal,
+  sources,
+  image,
+  imageAlt,
+  autoPublished,
+  isMajorBreaking = false,
+}) {
   const approveToken = signApprovalToken(slug, 'approve');
   const schedule2hToken = signApprovalToken(slug, 'schedule2h');
   const holdToken = signApprovalToken(slug, 'hold');
@@ -234,16 +254,43 @@ async function sendApprovalEmail({ slug, title, desk, excerpt, signal, sources, 
   const holdUrl = `${SITE_URL}/api/watchdog?action=hold&slug=${encodeURIComponent(slug)}&token=${holdToken}`;
   const liveUrl = `${SITE_URL}/article/${slug}`;
 
+  const newestSource = sources.reduce(
+    (latest, s) => (new Date(s.pubDate || 0).getTime() > new Date(latest.pubDate || 0).getTime() ? s : latest),
+    sources[0] || {},
+  );
+  const { ageMins, label: wireAgeLabel } = formatWireAge(newestSource.pubDate);
+  const isFresh = ageMins <= 120;
+  const hasTier1Multi = sources.length >= 2 && sources.some((s) => s.tier1);
+  const isUrgent = Boolean((isMajorBreaking && isFresh) || (hasTier1Multi && isFresh));
+
+  const urgencyBadgeBg = isUrgent ? '#DC2626' : '#2563EB';
+  const urgencyBadgeText = isUrgent
+    ? `🔴 URGENT BREAKING · ${newestSource.sourceName || 'Wire'} ${wireAgeLabel} · ${sources.length} source${sources.length === 1 ? '' : 's'}`
+    : `🔵 STANDARD NEWS · ${newestSource.sourceName || 'Wire'} ${wireAgeLabel} · ${sources.length} source${sources.length === 1 ? '' : 's'}`;
+  const recommendationText = isUrgent
+    ? 'Recommended: Click "Publish Now (Urgent)" (fresh major breaking story).'
+    : 'Recommended: Click "Schedule +2h" to keep natural Google News spacing (or Hold/Discard if not needed).';
+
   const subject = autoPublished
     ? `[Signal 24 Auto-Published] ${title}`
-    : `[Signal 24 Approval Needed] ${title}`;
+    : isUrgent
+      ? `🔴 [URGENT · Publish Now] ${title}`
+      : `🔵 [STANDARD · Schedule +2h] ${title}`;
 
   const html = `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:640px;margin:0 auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px;">
+    <div style="margin:0 0 12px;">
+      <span style="display:inline-block;background:${urgencyBadgeBg};color:#fff;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;">
+        ${urgencyBadgeText}
+      </span>
+    </div>
     <p style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.14em;color:#4467FE;margin:0 0 6px;">
-      Signal 24 · 15-Minute Breaking News Watchdog (${desk.toUpperCase()})
+      Signal 24 · Breaking News Watchdog (${desk.toUpperCase()})
     </p>
     <h1 style="font-size:22px;line-height:1.3;margin:0 0 12px;color:#0f0f0f;">${title}</h1>
+    <p style="font-size:13px;line-height:1.5;color:${isUrgent ? '#991B1B' : '#1E40AF'};background:${isUrgent ? '#FEF2F2' : '#EFF6FF'};border:1px solid ${isUrgent ? '#FECACA' : '#BFDBFE'};padding:10px 12px;border-radius:8px;margin:0 0 14px;font-weight:600;">
+      ${recommendationText}
+    </p>
     <p style="font-size:15px;line-height:1.6;color:#374151;margin:0 0 16px;">${excerpt}</p>
 
     <div style="background:#f8fafc;border-left:4px solid #4467FE;padding:14px 16px;border-radius:8px;margin-bottom:18px;">
@@ -587,6 +634,7 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
       image: imgMeta.image,
       imageAlt: imgMeta.imageAlt,
       autoPublished: shouldAutoPublish,
+      isMajorBreaking,
     });
 
     results.push({ slug, title: lead.title, desk, sources: cluster.sources.length, autoPublished: shouldAutoPublish });
