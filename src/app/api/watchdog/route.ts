@@ -165,38 +165,10 @@ export async function GET(request: Request) {
     if (isScheduled) {
       liveMarkdown = liveMarkdown.replace(/^breaking:\s*true\s*$/m, 'breaking: false');
     }
-    const isNewBreaking = !isScheduled && /^breaking:\s*true\s*$/m.test(liveMarkdown);
     const treeUpdates: { path: string; mode: '100644'; type: 'blob'; content?: string; sha?: string | null }[] = [
       { path: livePath, mode: '100644', type: 'blob', content: liveMarkdown },
       { path: draftPath, mode: '100644', type: 'blob', sha: null },
     ];
-
-    // If the newly approved story is breaking news, lift `breaking: true` from any older stories in the same commit.
-    if (isNewBreaking) {
-      try {
-        const listRes = await githubApi(`contents/content/articles?ref=${BRANCH}`, ghToken);
-        if (listRes.ok) {
-          const files = (await listRes.json()) as { name: string; path: string }[];
-          for (const f of files.slice(0, 120)) {
-            if (!f.name.endsWith('.md') || f.path === livePath) continue;
-            const itemRes = await githubApi(`contents/${f.path}?ref=${BRANCH}`, ghToken);
-            if (!itemRes.ok) continue;
-            const itemJson = await itemRes.json();
-            const itemMd = Buffer.from(String(itemJson.content || '').replace(/\n/g, ''), 'base64').toString('utf8');
-            if (/^breaking:\s*true\s*$/m.test(itemMd)) {
-              treeUpdates.push({
-                path: f.path,
-                mode: '100644',
-                type: 'blob',
-                content: itemMd.replace(/^breaking:\s*true\s*$/m, 'breaking: false'),
-              });
-            }
-          }
-        }
-      } catch {
-        // non-fatal; runtime 4.5h expiry in src/lib/articles.ts also enforces this
-      }
-    }
 
     try {
       const msg = isScheduled
@@ -204,6 +176,22 @@ export async function GET(request: Request) {
         : `[watchdog] Approve & publish ${slug}`;
       await commitSingleTreeChange(ghToken, msg, treeUpdates);
     } catch (err: any) {
+      // Mobile browsers & email clients sometimes prefetch or double-fire the link while the first commit is in flight.
+      // Check if the article already landed in content/articles/ before showing an error.
+      try {
+        const liveCheck = await githubApi(`contents/${livePath}?ref=${BRANCH}`, ghToken);
+        if (liveCheck.ok) {
+          return htmlPage(
+            isScheduled ? 'Story Already Scheduled (+2 Hours)' : 'Story Already Approved & Live',
+            isScheduled ? '#2563EB' : '#16A34A',
+            'Success',
+            `Good news: "${slug}" was already committed to Signal 24 (your browser sent a duplicate request while the first one finished).`,
+            isScheduled ? 'https://signal24.info' : `https://signal24.info/article/${slug}`,
+          );
+        }
+      } catch {
+        // fall through to error page
+      }
       return htmlPage('Failed to Publish Draft', '#DC2626', 'GitHub Error', String(err?.message || err));
     }
 

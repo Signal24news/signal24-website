@@ -287,9 +287,6 @@ export async function fetchNewsImage(
     candidates = [...wikimedia, ...nasa].sort((a, b) => b.score - a.score);
   } else {
     candidates = await searchWikimediaImages(query);
-    if (candidates.length === 0) {
-      candidates = await searchNasaImages(query);
-    }
   }
 
   if (!candidates.length) {
