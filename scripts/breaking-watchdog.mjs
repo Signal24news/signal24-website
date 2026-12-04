@@ -113,20 +113,41 @@ function decodeXml(str = '') {
     .trim();
 }
 
+const FLUFF_SKIP_RE =
+  /\b(quail|spotify wrapped|recipe|podcast|crossword|horoscope|celebrity|fashion|dating|movie review|book review|watch:|listen:|opinion:|letters:|how to |quiz:|influencer)\b/i;
+
+function cleanNewsUrl(rawUrl = '') {
+  try {
+    const u = new URL(rawUrl);
+    for (const k of [...u.searchParams.keys()]) {
+      if (/^(at_|utm_|cmp|ocid|ref|fbclid|gclid)/i.test(k)) u.searchParams.delete(k);
+    }
+    return u.toString();
+  } catch {
+    return rawUrl;
+  }
+}
+
 function parseRssItems(xml, feedMeta) {
   const items = [];
   const blocks = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+  const maxAgeMs = 12 * 60 * 60 * 1000;
+  const now = Date.now();
   for (const b of blocks.slice(0, 20)) {
     const title = decodeXml((b.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '');
-    const link = decodeXml((b.match(/<link[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || '');
+    const rawLink = decodeXml((b.match(/<link[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || '');
+    const link = cleanNewsUrl(rawLink);
     const desc = decodeXml((b.match(/<description[^>]*>([\s\S]*?)<\/description>/i) || [])[1] || '');
     const pubDate = decodeXml((b.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || '');
     if (!title || title.length < 12) continue;
+    if (FLUFF_SKIP_RE.test(title)) continue;
+    const parsedTs = pubDate && !Number.isNaN(new Date(pubDate).getTime()) ? new Date(pubDate).getTime() : now;
+    if (now - parsedTs > maxAgeMs) continue;
     items.push({
       title,
       link,
       description: desc,
-      pubDate: pubDate && !Number.isNaN(new Date(pubDate).getTime()) ? new Date(pubDate).toISOString() : new Date().toISOString(),
+      pubDate: new Date(parsedTs).toISOString(),
       sourceName: feedMeta.name,
       defaultDesk: feedMeta.desk,
       tier1: feedMeta.tier1,
@@ -299,8 +320,10 @@ async function sendApprovalEmail({
       <p style="margin:0;font-size:13px;"><strong>What's next:</strong> ${signal.whatsNext}</p>
     </div>
 
-    <p style="font-size:12px;color:#6b7280;margin:0 0 6px;"><strong>Image:</strong> ${image}</p>
-    <p style="font-size:12px;color:#6b7280;margin:0 0 16px;"><strong>Credit:</strong> ${imageAlt}</p>
+    <div style="margin:0 0 14px;">
+      <img src="https://raw.githubusercontent.com/Signal24news/signal24-website/main${image}" alt="Story preview" style="width:100%;max-height:280px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb;display:block;margin-bottom:6px;" />
+      <p style="font-size:12px;color:#6b7280;margin:0;"><strong>Photo Credit:</strong> ${imageAlt}</p>
+    </div>
 
     <p style="font-size:12px;color:#6b7280;margin:0 0 18px;">
       <strong>Corroborating sources (${sources.length}):</strong><br/>
@@ -451,9 +474,41 @@ function expireOldBreakingTags({ clearAll = false } = {}) {
   }
 }
 
+function cleanupStaleDrafts() {
+  if (!fs.existsSync(DRAFTS_DIR)) return;
+  const maxDraftAgeMs = 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
+  const referencedInLive = new Set();
+  if (fs.existsSync(ARTICLES_DIR)) {
+    for (const f of fs.readdirSync(ARTICLES_DIR)) {
+      if (!f.endsWith('.md')) continue;
+      const raw = fs.readFileSync(path.join(ARTICLES_DIR, f), 'utf8');
+      const m = raw.match(/^image:\s*['"]?\/uploads\/([^\s'"]+)/m);
+      if (m) referencedInLive.add(m[1]);
+    }
+  }
+  for (const f of fs.readdirSync(DRAFTS_DIR)) {
+    if (!f.endsWith('.md')) continue;
+    const p = path.join(DRAFTS_DIR, f);
+    const raw = fs.readFileSync(p, 'utf8');
+    const { data } = matter(raw);
+    const ts = new Date(data.date || fs.statSync(p).mtimeMs).getTime();
+    if (now - ts > maxDraftAgeMs) {
+      fs.unlinkSync(p);
+      const img = data.image && String(data.image).startsWith('/uploads/') ? path.basename(String(data.image)) : null;
+      if (img && img.startsWith('watchdog-') && !referencedInLive.has(img)) {
+        const imgPath = path.join(uploadsDir, img);
+        if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath);
+      }
+      console.log(`[watchdog] Cleaned stale draft (>24h): ${f}`);
+    }
+  }
+}
+
 export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1 } = {}) {
   if (!dryRun) {
-    expireOldBreakingTags({ clearAll: false });
+    cleanupStaleDrafts();
   }
   console.log(`[watchdog] Scanning ${FEEDS.length} breaking news & Google Trends feeds...`);
   const feedResults = await Promise.all(

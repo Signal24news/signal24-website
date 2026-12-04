@@ -41,6 +41,6 @@ Kazakhstan has also pressed for a higher capacity figure, while the war between 
 
 ## How the Iran war is shaping oil markets
 
-Separately on Sunday, the seven OPEC+ countries that make additional voluntary production adjustments—co-chaired by Saudi Arabia and Russian Deputy Prime Minister Alexander Novak—held a parallel videoconference to review global market conditions and reaffirm their commitment to market stability, [the Russian government said](http://government.ru/en/news/60593/).
+Separately on Sunday, the seven OPEC+ countries that make additional voluntary production adjustments, co-chaired by Saudi Arabia and Russian Deputy Prime Minister Alexander Novak, held a parallel videoconference to review global market conditions and reaffirm their commitment to market stability, [the Russian government said](http://government.ru/en/news/60593/).
 
 Benchmark Brent crude has traded near $95 a barrel amid ongoing shipping disruptions in the Strait of Hormuz, where the US military said it destroyed an Iranian drone boat attempting to lay sea mines over the weekend, [Oil & Gas Middle East noted](https://www.oilandgasmiddleeast.com/news/opec-defers-2027-quotas). By rolling existing targets into early 2027 and deferring the baseline dispute to March and June, OPEC+ avoided an open split while waiting to see whether Middle East exports stabilise.

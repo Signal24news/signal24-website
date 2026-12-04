@@ -33,7 +33,7 @@ Iran's Revolutionary Guards, by contrast, have repeatedly claimed that tankers u
 
 ## Iran warns of strikes on US data centres if war resumes
 
-On Monday, 30 November, senior Iranian security official Mohsen Rezaei warned that Tehran was prepared to break the US maritime blockade—which Iran calls an "act of war"—and would target US economic and digital infrastructure in the region if Washington or Israel resumed full-scale attacks, [Anadolu Agency reported](https://www.aa.com.tr/en/middle-east/iran-threatens-to-target-us-data-centers-in-middle-east-if-war-resumes/4142658).
+On Monday, 30 November, senior Iranian security official Mohsen Rezaei warned that Tehran was prepared to break the US maritime blockade, which Iran calls an "act of war", and would target US economic and digital infrastructure in the region if Washington or Israel resumed full-scale attacks, [Anadolu Agency reported](https://www.aa.com.tr/en/middle-east/iran-threatens-to-target-us-data-centers-in-middle-east-if-war-resumes/4142658).
 
 "The heart of the US economy is now right under our feet," Iranian media quoted Rezaei as saying, pointing to US-operated data centres in the Middle East and claiming that strikes on those facilities would trigger a severe financial shock in American capital markets, [according to Hürriyet Daily News](https://www.hurriyetdailynews.com/iran-threatens-to-target-us-data-centers-in-middle-east-230004).
 

@@ -35,4 +35,4 @@ Sibusiso Bukhosini, chief executive of iSimangaliso Wetland Park, said prelimina
 
 Despite the large number of hippos living alongside residents and tourists in St Lucia, fatal encounters inside the town remain rare. Mntambo said he was aware of only one other fatal hippo attack in the tourist town over the past seven years.
 
-Across Africa as a whole, however, hippopotamuses—the continent's second-largest land mammal after the elephant—are estimated to kill around 500 people each year. South African police have opened a formal inquest into Saturday's death.
+Across Africa as a whole, however, hippopotamuses, the continent's second-largest land mammal after the elephant, are estimated to kill around 500 people each year. South African police have opened a formal inquest into Saturday's death.

@@ -71,12 +71,20 @@ function sanitizeSlug(str = '') {
   );
 }
 
+const JUNK_IMAGE_RE =
+  /\b(map|diagram|chart|graph|logo|icon|coat of arms|emblem|seal|stamp|coin|medal|painting|drawing|illustration|engraving|sculpture|statue|caricature|cartoon|comic|bible|manuscript|book cover|title page|scan|reproduction|screenshot|poster|flyer|signature|ternary|plaque|stonewall|camel|historical|cemetery|gravestone|ropeway|satellite map)\b/i;
+
+const QUERY_STOPWORDS = new Set([
+  'the', 'and', 'for', 'with', 'from', 'that', 'this', 'after', 'over', 'into',
+  'says', 'said', 'news', 'world', 'new', 'over', 'amid', 'could', 'would', 'about',
+]);
+
 /**
  * Search Wikimedia Commons API for high-res (>= 1200px) PD/CC photographs,
- * scoring official US Gov / DoD / CENTCOM / NASA / USGS public domain and
- * recent uploads highest.
+ * prioritizing query relevance and modern news photography (>= 2012) while
+ * rejecting maps, diagrams, sculptures, archival scans, and unrelated files.
  */
-export async function searchWikimediaImages(query, { preferOfficialPd = true, limit = 15 } = {}) {
+export async function searchWikimediaImages(query, { preferOfficialPd = true, limit = 20 } = {}) {
   const gsrsearch = `filetype:bitmap ${query}`;
   const apiUrl = new URL('https://commons.wikimedia.org/w/api.php');
   apiUrl.searchParams.set('action', 'query');
@@ -86,13 +94,20 @@ export async function searchWikimediaImages(query, { preferOfficialPd = true, li
   apiUrl.searchParams.set('gsrlimit', String(limit));
   apiUrl.searchParams.set('prop', 'imageinfo');
   apiUrl.searchParams.set('iiprop', 'url|dimensions|extmetadata|timestamp|mime');
-  apiUrl.searchParams.set('iiurlwidth', '1600');
+  apiUrl.searchParams.set('iiurlwidth', '1280');
   apiUrl.searchParams.set('format', 'json');
 
   const res = await fetch(apiUrl, { headers: { 'User-Agent': USER_AGENT } });
   if (!res.ok) return [];
   const json = await res.json();
   const pages = Object.values(json?.query?.pages ?? {});
+
+  const queryTokens = String(query)
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !QUERY_STOPWORDS.has(w));
+  const minMatches = queryTokens.length >= 3 ? 2 : 1;
 
   const results = [];
   for (const page of pages) {
@@ -107,7 +122,7 @@ export async function searchWikimediaImages(query, { preferOfficialPd = true, li
     const origHeight = Number(ii.height || 0);
     if (origWidth < 1200) continue;
     // Prefer landscape aspect ratio for 16:9 hero slots
-    if (origHeight > origWidth) continue;
+    if (origHeight >= origWidth) continue;
 
     const ext = ii.extmetadata ?? {};
     const licenseShort = stripHtml(ext.LicenseShortName?.value ?? '');
@@ -130,15 +145,37 @@ export async function searchWikimediaImages(query, { preferOfficialPd = true, li
       .trim()
       .slice(0, 180);
 
+    const searchableText = `${page.title} ${cleanDesc}`.toLowerCase();
+    // Reject non-news junk (maps, diagrams, Bibles, sculptures, archival scans, etc.)
+    if (JUNK_IMAGE_RE.test(searchableText)) continue;
+
+    // Reject mostly non-ASCII/non-English descriptions to prevent random foreign celebrity mismatches
+    const asciiChars = cleanDesc.replace(/[^\x20-\x7E]/g, '').length;
+    if (cleanDesc.length > 20 && asciiChars / cleanDesc.length < 0.75) continue;
+
     const dateVal = stripHtml(ext.DateTimeOriginal?.value ?? ext.DateTime?.value ?? ii.timestamp ?? '');
     const year = extractYear(dateVal);
+    // Reject old archival/historical photos (pre-2012) for breaking news slots
+    if (Number(year) < 2012) continue;
+
+    // Require genuine lexical relevance between the query and the image title/description
+    let matchedTokens = 0;
+    for (const tok of new Set(queryTokens)) {
+      const re = new RegExp(`\\b${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
+      if (re.test(searchableText)) matchedTokens++;
+    }
+    if (queryTokens.length > 0 && matchedTokens < minMatches) continue;
 
     const isOfficialPd =
       license === 'public domain' ||
       OFFICIAL_PD_KEYWORDS.test(`${rawAuthor} ${usageTerms} ${rawDesc} ${licenseShort}`);
 
-    const recencyScore = Math.max(0, Number(year) - 2015);
-    const score = (preferOfficialPd && isOfficialPd ? 25 : 0) + (license === 'public domain' ? 15 : 10) + recencyScore;
+    const recencyScore = Math.max(0, Number(year) - 2012) * 2;
+    const score =
+      matchedTokens * 40 +
+      recencyScore +
+      (preferOfficialPd && isOfficialPd ? 10 : 0) +
+      (license === 'public domain' ? 5 : 4);
 
     const descWithYear = /\b(19\d{2}|20\d{2})\b/.test(cleanDesc)
       ? cleanDesc.replace(/\.$/, '')
