@@ -1,6 +1,6 @@
 ---
 title: "Number of billionaires hits record high, report says"
-scheduled: ""
+scheduled: "2026-12-04T04:34:42.587Z"
 excerpt: "The combined wealth of the world's billionaires now totals almost $20tn, according to Swiss bank."
 category: business
 storyType: news
