@@ -1,6 +1,6 @@
 ---
 title: "China seeks to regulate relationships between humans and robots"
-scheduled: ""
+scheduled: "2026-12-04T03:48:07.288Z"
 excerpt: "The proposed rules aim to stop people falling in love with robots and curb \"excessive emotional."
 category: world
 storyType: news
