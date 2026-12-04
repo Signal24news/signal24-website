@@ -9,7 +9,7 @@ updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-indonesian-police-report-at-least-62-peo.jpg
-imageAlt: "Papua Tengah, Ibu Kota Nabire, in 2022. Photo: Dansdan45 / Wikimedia Commons (CC BY-SA 4.0)"
+imageAlt: "View of Jayapura City in Papua, Indonesia, February 2020. Photo: Dimas H / Wikimedia Commons (CC BY-SA 4.0)"
 featured: false
 breaking: false
 tags:
@@ -40,8 +40,5 @@ Prior to the major riots, the Indonesian military reported a separate clash on M
 Humanitarian concerns continue to grow as local infrastructure sustains heavy damage and thousands of displaced individuals seek shelter away from the conflict zones. Officials are currently focused on emergency relief operations for the displaced population while maintaining heightened security protocols across the major population centers in the eastern region.
 
 ## Sources
-* [Al Jazeera](https://www.aljazeera.com/news/2026/12/4/indonesian-police-report-at-least-62-people-killed-in-papua-unrest)
-* [The Guardian World](https://www.theguardian.com/world/2026/dec/04/riots-papua-independence-movement-indonesia)
-* [AP News](https://news.google.com/rss/articles/CBMiswFBVV95cUxObEVOWWJfMU1CbU0wdnZmU3NiTnBEeU9mQURLM0g0Q3NLLWNtWGZodS1aOFlHeXZydEc0S19FOTNpOUFzbXBydUtwYjM1aXpVMzNaYmkxMFhhbW9wTUlNalU4T2xtS0duNHJ3Z1N1WVFoM2tJUllPLWVqVkRvLXNUYmZMaExoVGtTYVVsaTMwd1JPTnNxeFhURWtzUVV0ZUJhaUZndDZGNXpFVnZNZTR3ZWk5SQ?oc=5)
-* [France 24](https://news.google.com/rss/articles/CBMixgFBVV95cUxPUHI1N1FOWHBGUU9GSFZUbjAwcDI1cDJnZWlnRDdfQlBuYnhVSWtPUTF0VW9BNUZ2U3VHVWN6a0p0WTBLbkZ0WmpxSU5HTVdnWjk3SWFWV2xoUV9OUXdyQ3lFLUoxX0pfVG81bk03RnBiS2FwT0ZpMzNkNnVzQUhjR2ROMmlfOXRBaWlIM01BdFA5b3E5U3JyX2tSaVdiMVUwRDRhVmNCUXBOaTM0Um8wS2FpY1Rrd1RmUW1pMVZwOWZqRWRxeHc?oc=5)
-* [U.S. News & World Report](https://news.google.com/rss/articles/CBMirwFBVV95cUxPUm9KaGRaekF6RUJVT2M2RGlXTFhrYmVMTVREZkUyaGotWUFhRFNDYnl6ejNzaHdsWElCQng3VG9uR3RFSU11em4tZXJlQl9uLVNlSVRIZHB0NXE2MGxxX0tUa1BTNVVSV2JGUkE2a0txLWtHbTI3ZTd6S040c1ZockkyWmV3cFlaaXc2VjdmcmFhTGJVZnpqYWRlU1JQMFZDYXFZdEtqZDNBSE1hSXFv?oc=5)
+- [Al Jazeera: Indonesian police report at least 62 people killed in Papua unrest](https://www.aljazeera.com/news/2026/12/4/indonesian-police-report-at-least-62-people-killed-in-papua-unrest)
+- [The Guardian: Riots in Papua independence movement across Indonesia](https://www.theguardian.com/world/2026/dec/04/riots-papua-independence-movement-indonesia)
