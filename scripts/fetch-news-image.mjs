@@ -102,12 +102,13 @@ export async function searchWikimediaImages(query, { preferOfficialPd = true, li
   const json = await res.json();
   const pages = Object.values(json?.query?.pages ?? {});
 
-  const queryTokens = String(query)
+  const stripAccents = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const queryTokens = stripAccents(query)
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
     .filter((w) => w.length >= 3 && !QUERY_STOPWORDS.has(w));
-  const minMatches = queryTokens.length >= 3 ? 2 : 1;
+  const minMatches = 1;
 
   const results = [];
   for (const page of pages) {
@@ -145,7 +146,7 @@ export async function searchWikimediaImages(query, { preferOfficialPd = true, li
       .trim()
       .slice(0, 180);
 
-    const searchableText = `${page.title} ${cleanDesc}`.toLowerCase();
+    const searchableText = stripAccents(`${page.title} ${cleanDesc}`).toLowerCase();
     // Reject non-news junk (maps, diagrams, Bibles, sculptures, archival scans, etc.)
     if (JUNK_IMAGE_RE.test(searchableText)) continue;
 
@@ -331,7 +332,10 @@ export async function fetchNewsImage(
   }
 
   if (dryRun) {
-    return candidates[0];
+    return {
+      ...candidates[0],
+      image: `/uploads/${sanitizeSlug(slug || query)}.jpg`,
+    };
   }
 
   if (!fs.existsSync(UPLOADS_DIR)) {

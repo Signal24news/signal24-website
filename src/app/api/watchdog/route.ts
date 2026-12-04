@@ -205,11 +205,12 @@ export async function GET(request: Request) {
       );
     }
 
+    const isBreakingStory = /^breaking:\s*true\s*$/m.test(liveMarkdown);
     return htmlPage(
-      'Story Approved & Published (1 Build)',
+      isBreakingStory ? 'Breaking Story Published (1 Build)' : 'Standard Story Published (1 Build)',
       '#16A34A',
-      'Approved · Live',
-      `The breaking story "${slug}" has been moved to content/articles/ in a single atomic commit. Vercel is now deploying it live.`,
+      isBreakingStory ? 'Approved · Breaking Live' : 'Approved · Standard Live',
+      `The ${isBreakingStory ? 'breaking' : 'standard'} story "${slug}" has been moved to content/articles/ in a single atomic commit. Vercel is now deploying it live.`,
       `https://signal24.info/article/${slug}`,
     );
   }

@@ -42,6 +42,7 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           WATCHDOG_SECRET: ${{ secrets.WATCHDOG_SECRET }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           WATCHDOG_NOTIFY_EMAIL: 'news@signal24.info'
           WATCHDOG_AUTO_PUBLISH: ${{ github.event.inputs.auto_publish || vars.WATCHDOG_AUTO_PUBLISH || 'false' }}
           NEXT_PUBLIC_SITE_URL: 'https://signal24.info'

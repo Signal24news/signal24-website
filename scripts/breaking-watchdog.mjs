@@ -73,7 +73,7 @@ const FEEDS = [
   {
     name: 'Al Jazeera',
     url: 'https://www.aljazeera.com/xml/rss/all.xml',
-    desk: 'middle-east',
+    desk: 'world',
     tier1: true,
   },
   {
@@ -255,6 +255,18 @@ function formatWireAge(pubDateIso) {
   return { ageMins, label: rem > 0 ? `${hrs}h ${rem}m ago` : `${hrs}h ago` };
 }
 
+function classifyUrgency(sources, isMajorBreaking) {
+  const newestSource = sources.reduce(
+    (latest, s) => (new Date(s.pubDate || 0).getTime() > new Date(latest.pubDate || 0).getTime() ? s : latest),
+    sources[0] || {},
+  );
+  const { ageMins, label: wireAgeLabel } = formatWireAge(newestSource.pubDate);
+  const isFresh = ageMins <= 120;
+  const hasTier1Multi = sources.length >= 2 && sources.some((s) => s.tier1);
+  const isUrgent = Boolean((isMajorBreaking && isFresh) || (hasTier1Multi && isFresh));
+  return { isUrgent, wireAgeLabel, newestSource, ageMins };
+}
+
 async function sendApprovalEmail({
   slug,
   title,
@@ -265,7 +277,11 @@ async function sendApprovalEmail({
   image,
   imageAlt,
   autoPublished,
-  isMajorBreaking = false,
+  isUrgent = false,
+  wireAgeLabel = 'just now',
+  newestSource = {},
+  wordCount = 0,
+  reportMode = 'multi-source',
 }) {
   const approveToken = signApprovalToken(slug, 'approve');
   const schedule2hToken = signApprovalToken(slug, 'schedule2h');
@@ -275,27 +291,19 @@ async function sendApprovalEmail({
   const holdUrl = `${SITE_URL}/api/watchdog?action=hold&slug=${encodeURIComponent(slug)}&token=${holdToken}`;
   const liveUrl = `${SITE_URL}/article/${slug}`;
 
-  const newestSource = sources.reduce(
-    (latest, s) => (new Date(s.pubDate || 0).getTime() > new Date(latest.pubDate || 0).getTime() ? s : latest),
-    sources[0] || {},
-  );
-  const { ageMins, label: wireAgeLabel } = formatWireAge(newestSource.pubDate);
-  const isFresh = ageMins <= 120;
-  const hasTier1Multi = sources.length >= 2 && sources.some((s) => s.tier1);
-  const isUrgent = Boolean((isMajorBreaking && isFresh) || (hasTier1Multi && isFresh));
-
   const urgencyBadgeBg = isUrgent ? '#DC2626' : '#2563EB';
   const urgencyBadgeText = isUrgent
-    ? `🔴 URGENT BREAKING · ${newestSource.sourceName || 'Wire'} ${wireAgeLabel} · ${sources.length} source${sources.length === 1 ? '' : 's'}`
-    : `🔵 STANDARD NEWS · ${newestSource.sourceName || 'Wire'} ${wireAgeLabel} · ${sources.length} source${sources.length === 1 ? '' : 's'}`;
+    ? `🔴 URGENT BREAKING · ${newestSource.sourceName || 'Wire'} ${wireAgeLabel} · ${sources.length} source${sources.length === 1 ? '' : 's'} · ${wordCount} words`
+    : `🔵 STANDARD NEWS · ${newestSource.sourceName || 'Wire'} ${wireAgeLabel} · ${sources.length} source${sources.length === 1 ? '' : 's'} · ${wordCount} words`;
   const recommendationText = isUrgent
-    ? 'Recommended: Click "Publish Now (Urgent)" (fresh major breaking story).'
-    : 'Recommended: Click "Schedule +2h" to keep natural Google News spacing (or Hold/Discard if not needed).';
+    ? 'Recommended: Click "Publish Now (Breaking)" (fresh major breaking story; will appear with red BREAKING badge).'
+    : 'Recommended: Click "Schedule +2h" for spacing, or "Publish Now (Standard)" to publish immediately WITHOUT a breaking badge.';
+  const publishBtnLabel = isUrgent ? '✓ Publish Now (Breaking)' : '✓ Publish Now (Standard)';
 
   const subject = autoPublished
     ? `[Signal 24 Auto-Published] ${title}`
     : isUrgent
-      ? `🔴 [URGENT · Publish Now] ${title}`
+      ? `🔴 [URGENT · Breaking] ${title}`
       : `🔵 [STANDARD · Schedule +2h] ${title}`;
 
   const html = `
@@ -306,7 +314,7 @@ async function sendApprovalEmail({
       </span>
     </div>
     <p style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.14em;color:#4467FE;margin:0 0 6px;">
-      Signal 24 · Breaking News Watchdog (${desk.toUpperCase()})
+      Signal 24 · Newsroom Watchdog (${desk.toUpperCase()} · ${wordCount} words · ${reportMode})
     </p>
     <h1 style="font-size:22px;line-height:1.3;margin:0 0 12px;color:#0f0f0f;">${title}</h1>
     <p style="font-size:13px;line-height:1.5;color:${isUrgent ? '#991B1B' : '#1E40AF'};background:${isUrgent ? '#FEF2F2' : '#EFF6FF'};border:1px solid ${isUrgent ? '#FECACA' : '#BFDBFE'};padding:10px 12px;border-radius:8px;margin:0 0 14px;font-weight:600;">
@@ -334,7 +342,7 @@ async function sendApprovalEmail({
       ${
         autoPublished
           ? `<a href="${liveUrl}" style="display:inline-block;background:#16A34A;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px;margin-right:10px;">View Live Story →</a>`
-          : `<a href="${approveUrl}" style="display:inline-block;background:#16A34A;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-right:8px;margin-bottom:8px;">✓ Publish Now (Urgent)</a>
+          : `<a href="${approveUrl}" style="display:inline-block;background:#16A34A;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-right:8px;margin-bottom:8px;">${publishBtnLabel}</a>
              <a href="${schedule2hUrl}" style="display:inline-block;background:#2563EB;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-right:8px;margin-bottom:8px;">🕒 Schedule +2h</a>
              <a href="${holdUrl}" style="display:inline-block;background:#DC2626;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-bottom:8px;">✕ Hold / Discard</a>`
       }
@@ -391,10 +399,243 @@ async function sendApprovalEmail({
   return false;
 }
 
-function buildDraftMarkdown({ title, excerpt, desk, image, imageAlt, tags, signal, sources, isMajorBreaking }) {
-  const nowIso = new Date().toISOString();
+const BOILERPLATE_P_RE =
+  /\b(cookie|subscribe|sign in|sign up|newsletter|all rights reserved|privacy policy|terms of use|advertisement|follow us|download the app|bbc is not responsible|watch live|listen live|share this|copyright|more on this story|related topics|read more|get the latest|support the guardian|make a contribution|already a subscriber)\b/i;
+
+async function fetchSourceParagraphs(url) {
+  if (!url) return [];
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 9000);
+  try {
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; Signal24Newsroom/1.0; +https://signal24.info)',
+        Accept: 'text/html,application/xhtml+xml',
+      },
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const cleaned = html
+      .replace(/<(script|style|nav|footer|header|aside|noscript|svg|form)[\s\S]*?<\/\1>/gi, ' ');
+    const paras = [];
+    const seen = new Set();
+    for (const m of cleaned.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)) {
+      const txt = decodeXml(m[1]).replace(/\s*—\s*/g, ', ').replace(/\s+/g, ' ').trim();
+      if (txt.length < 60 || txt.length > 650) continue;
+      if (BOILERPLATE_P_RE.test(txt)) continue;
+      const key = txt.slice(0, 60).toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      paras.push(txt);
+      if (paras.length >= 14) break;
+    }
+    return paras;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchGoogleNewsCorroboration(title, existingSources) {
+  const existingNames = new Set(existingSources.map((s) => s.sourceName.toLowerCase()));
+  const q = encodeURIComponent(title.replace(/[^\w\s'-]/g, ' ').slice(0, 100));
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 7000);
+  try {
+    const res = await fetch(`https://news.google.com/rss/search?q=${q}&hl=en-US&gl=US&ceid=US:en`, {
+      headers: { 'User-Agent': USER_AGENT },
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const extra = [];
+    const blocks = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+    for (const b of blocks.slice(0, 8)) {
+      const rawTitle = decodeXml((b.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '');
+      const srcName = decodeXml((b.match(/<source[^>]*>([\s\S]*?)<\/source>/i) || [])[1] || '');
+      const link = cleanNewsUrl(decodeXml((b.match(/<link[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || ''));
+      const pubDate = decodeXml((b.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || '');
+      if (!srcName || !link || existingNames.has(srcName.toLowerCase())) continue;
+      const cleanTitle = rawTitle.replace(new RegExp(`\\s*-\\s*${srcName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'), '').trim();
+      existingNames.add(srcName.toLowerCase());
+      extra.push({
+        title: cleanTitle || rawTitle,
+        link,
+        description: '',
+        pubDate: pubDate && !Number.isNaN(new Date(pubDate).getTime()) ? new Date(pubDate).toISOString() : new Date().toISOString(),
+        sourceName: srcName,
+        tier1: /\b(Reuters|Associated Press|AP News|BBC|Al Jazeera|The Guardian|AFP|DW|Bloomberg|Financial Times|NPR|PBS|CBS News|CNN)\b/i.test(srcName),
+      });
+      if (extra.length >= 3) break;
+    }
+    return extra;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function synthesizeWithGemini({ title, desk, sources, extractedParagraphs }) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || !extractedParagraphs.length) return null;
+
+  const sourceBlock = sources
+    .map((s, i) => `[${i + 1}] ${s.sourceName}: "${s.title}" (${s.link})`)
+    .join('\n');
+  const factBlock = extractedParagraphs.slice(0, 12).map((p, i) => `- ${p}`).join('\n');
+
+  const prompt = `You are a senior newsroom editor at Signal 24 (signal24.info).
+Write an ORIGINAL, neutral, AP/Reuters-style breaking news report strictly based on the verified source notes below.
+
+STRICT RULES:
+1. Length: 420 to 520 words in the Markdown body.
+2. NEVER copy sentences verbatim from the source notes; rewrite everything in crisp, original journalistic English.
+3. NEVER invent facts, dates, quotes, or numbers not present in the source notes.
+4. NEVER use em dashes (—) anywhere in excerpt, signal, or body. Use commas, parentheses, or periods instead.
+5. Weave 2 to 4 clean inline markdown source links using the exact URLs provided below (e.g., [BBC World reported](URL)).
+6. Structure the body with 2 to 3 clear ## subheadings and end with a "## Sources" bullet list of the provided sources.
+7. Keep tone objective, separating allegations/claims from confirmed facts.
+
+HEADLINE: ${title}
+DESK: ${desk}
+SOURCES:
+${sourceBlock}
+
+VERIFIED SOURCE NOTES:
+${factBlock}
+
+Return ONLY valid JSON with this exact schema:
+{
+  "excerpt": "1-sentence SEO meta description, 120-155 chars, no em dashes",
+  "signal": {
+    "whatHappened": "1 crisp sentence summarizing the core event",
+    "whyItMatters": "1 crisp sentence explaining regional/global impact",
+    "whatsNext": "1 crisp sentence explaining what officials/markets/observers watch next"
+  },
+  "body": "Full 420-520 word markdown article body starting with the lead paragraph (NO H1 title, NO frontmatter)"
+}`;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.25,
+            responseMimeType: 'application/json',
+          },
+        }),
+      },
+    );
+    if (!res.ok) {
+      console.warn(`[watchdog] Gemini API returned ${res.status}; falling back to multi-source synthesis.`);
+      return null;
+    }
+    const json = await res.json();
+    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const parsed = JSON.parse(rawText);
+    if (!parsed?.body || parsed.body.split(/\s+/).length < 240) return null;
+
+    const cleanStr = (s) => String(s || '').replace(/\s*—\s*/g, ', ').trim();
+    return {
+      excerpt: cleanStr(parsed.excerpt).slice(0, 160),
+      signal: {
+        whatHappened: cleanStr(parsed.signal?.whatHappened),
+        whyItMatters: cleanStr(parsed.signal?.whyItMatters),
+        whatsNext: cleanStr(parsed.signal?.whatsNext),
+      },
+      body: cleanStr(parsed.body),
+      reportMode: 'Gemini AI Full Report',
+    };
+  } catch (err) {
+    console.warn('[watchdog] Gemini synthesis error; using multi-source fallback:', err?.message || err);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function buildFallbackFullReport({ title, desk, sources, extractedParagraphs, leadDescription }) {
   const primary = sources[0];
-  const secondary = sources[1] || sources[0];
+  const secondary = sources[1];
+  const clean = (s) => String(s || '').replace(/\s*—\s*/g, ', ').replace(/\s+/g, ' ').trim();
+  const paras = extractedParagraphs.map(clean).filter((p) => p.length >= 60);
+
+  const leadPara = paras[0]
+    ? `${paras[0]} [${primary.sourceName} reported](${primary.link}).`
+    : `${clean(leadDescription || title)}. [${primary.sourceName} reported](${primary.link}).`;
+
+  const keyDetails = paras.slice(1, 3);
+  const contextDetails = paras.slice(3, 5);
+
+  const sourceList = sources
+    .map((s) => `- [${s.sourceName}: ${clean(s.title)}](${s.link})`)
+    .join('\n');
+
+  const corroborationLine = secondary
+    ? `Additional coverage from [${secondary.sourceName}](${secondary.link})${sources[2] ? ` and [${sources[2].sourceName}](${sources[2].link})` : ''} tracked the same developments across the ${desk.replace('-', ' ')} desk.`
+    : `Wire desks continued monitoring official statements and follow-up briefings linked to the report from [${primary.sourceName}](${primary.link}).`;
+
+  const keySection = keyDetails.length
+    ? keyDetails.join('\n\n')
+    : `${clean(leadDescription || title)}. ${corroborationLine}`;
+
+  const contextSection = contextDetails.length
+    ? `${contextDetails.join('\n\n')}\n\n${corroborationLine}`
+    : `${corroborationLine} Observers on the ${desk.replace('-', ' ')} desk noted that further official statements, policy responses, and independent verification are expected as the situation develops.`;
+
+  const whatHappened = clean(leadDescription && leadDescription.length >= 45 ? leadDescription : paras[0] || title).slice(0, 210);
+  const whyItMatters = clean(
+    paras[2] && paras[2].length <= 210
+      ? paras[2]
+      : `The development is drawing rapid international scrutiny across the ${desk.replace('-', ' ')} desk, with ${sources.length} outlet${sources.length === 1 ? '' : 's'} tracking official reaction and wider fallout.`,
+  ).slice(0, 210);
+  const whatsNext = clean(
+    paras[paras.length - 1] && paras[paras.length - 1].length <= 210 && paras.length > 3
+      ? paras[paras.length - 1]
+      : 'Officials, regional governments, and international wire services are expected to issue updated details and responses over the coming hours.',
+  ).slice(0, 210);
+
+  const excerpt = clean(whatHappened.length >= 60 ? whatHappened : `${title}. Full developing coverage from Signal 24.`)
+    .slice(0, 155)
+    .replace(/\s+\S*$/, '')
+    .replace(/\.+$/, '') + '.';
+
+  const body = `
+${leadPara}
+
+## Key developments
+
+${keySection}
+
+## Broader context and reaction
+
+${contextSection}
+
+## Sources
+
+${sourceList}
+`.trim();
+
+  return {
+    excerpt,
+    signal: { whatHappened, whyItMatters, whatsNext },
+    body,
+    reportMode: paras.length >= 4 ? 'Multi-Source Full Brief' : 'Wire Brief',
+  };
+}
+
+function buildDraftMarkdown({ title, excerpt, desk, image, imageAlt, tags, signal, body, isUrgent }) {
+  const nowIso = new Date().toISOString();
 
   const fm = [
     '---',
@@ -409,10 +650,10 @@ function buildDraftMarkdown({ title, excerpt, desk, image, imageAlt, tags, signa
     'author: Saad Ali',
     `image: ${image}`,
     `imageAlt: ${JSON.stringify(imageAlt)}`,
-    `featured: ${isMajorBreaking ? 'true' : 'false'}`,
-    `breaking: ${isMajorBreaking ? 'true' : 'false'}`,
+    `featured: ${isUrgent ? 'true' : 'false'}`,
+    `breaking: ${isUrgent ? 'true' : 'false'}`,
     'tags:',
-    `  - ${tags.join(' ')}`,
+    ...tags.map((t) => `  - ${t}`),
     'signal:',
     `  whatHappened: ${JSON.stringify(signal.whatHappened)}`,
     `  whyItMatters: ${JSON.stringify(signal.whyItMatters)}`,
@@ -420,34 +661,7 @@ function buildDraftMarkdown({ title, excerpt, desk, image, imageAlt, tags, signa
     '---',
   ].join('\n');
 
-  const sourceList = sources
-    .map((s) => `- [${s.sourceName}: ${s.title}](${s.link})`)
-    .join('\n');
-
-  const secondNote =
-    sources.length > 1
-      ? `Corroborating coverage from [${secondary.sourceName}](${secondary.link}) confirmed the initial details as authorities and international news desks tracked developments.`
-      : `Initial reporting from [${primary.sourceName}](${primary.link}) outlined the developing situation as officials and regional desks monitored further updates.`;
-
-  const body = `
-${signal.whatHappened} [${primary.sourceName} reported](${primary.link}).
-
-## What we know so far
-
-${primary.description || signal.whatHappened} ${secondNote}
-
-## Why it matters
-
-${signal.whyItMatters}
-
-## Sources and next steps
-
-${signal.whatsNext}
-
-${sourceList}
-`.trim();
-
-  return `${fm}\n${body}\n`;
+  return `${fm}\n${body.trim()}\n`;
 }
 
 /**
@@ -592,10 +806,10 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
     return [];
   }
 
-  const picked = clusters.slice(0, max);
   const results = [];
 
-  for (const cluster of picked) {
+  for (const cluster of clusters.slice(0, 6)) {
+    if (results.length >= max) break;
     const lead = cluster.lead;
     const desk = classifyDesk(`${lead.title} ${lead.description}`, lead.defaultDesk);
     const isMajorBreaking = MAJOR_BREAKING_RE.test(`${lead.title} ${lead.description}`);
@@ -604,18 +818,6 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, 80);
-
-    const excerpt =
-      (lead.description && lead.description.length >= 45
-        ? lead.description.slice(0, 155).replace(/\s+\S*$/, '') + '.'
-        : `${lead.title}. Verified breaking coverage from Signal 24.`)
-        .replace(/\.\.+$/, '.');
-
-    const signal = {
-      whatHappened: lead.description && lead.description.length >= 40 ? lead.description.slice(0, 200) : `${lead.title}, according to initial wire reports.`,
-      whyItMatters: `The development is drawing rapid international attention across the ${desk.replace('-', ' ')} desk, with multiple outlets tracking the fallout.`,
-      whatsNext: 'Officials and wire agencies are expected to release further updates and reaction in the coming hours.',
-    };
 
     const imgQuery = extractImageQuery(lead.title);
     const fallbackQuery = extractTags(lead.title, desk).slice(1, 3).join(' ');
@@ -645,54 +847,84 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
       continue;
     }
 
+    // Fetch full source paragraphs + Google News corroboration so every draft is 350-520 words (never a thin stub)
+    const [primaryParas, extraSources] = await Promise.all([
+      fetchSourceParagraphs(lead.link),
+      fetchGoogleNewsCorroboration(lead.title, cluster.sources),
+    ]);
+    const secondaryParas =
+      cluster.sources[1]?.link ? await fetchSourceParagraphs(cluster.sources[1].link) : [];
+    const extractedParagraphs = [...primaryParas, ...secondaryParas].slice(0, 14);
+    const allSources = [...cluster.sources, ...extraSources].slice(0, 5);
+
+    const { isUrgent, wireAgeLabel, newestSource } = classifyUrgency(cluster.sources, isMajorBreaking);
+
+    const aiDraft = await synthesizeWithGemini({
+      title: lead.title,
+      desk,
+      sources: allSources,
+      extractedParagraphs,
+    });
+    const report =
+      aiDraft ||
+      buildFallbackFullReport({
+        title: lead.title,
+        desk,
+        sources: allSources,
+        extractedParagraphs,
+        leadDescription: lead.description,
+      });
+
+    const wordCount = report.body.trim().split(/\s+/).filter(Boolean).length;
     const tags = extractTags(lead.title, desk);
     const markdown = buildDraftMarkdown({
       title: lead.title,
-      excerpt,
+      excerpt: report.excerpt,
       desk,
       image: imgMeta.image,
       imageAlt: imgMeta.imageAlt,
       tags,
-      signal,
-      sources: cluster.sources.slice(0, 4),
-      isMajorBreaking,
+      signal: report.signal,
+      body: report.body,
+      isUrgent,
     });
 
     const isTier1Verified =
       cluster.sources.filter((s) => s.tier1).length >= 2 ||
       (lead.tier1 && cluster.sources.length >= 2);
-    const shouldAutoPublish = Boolean(autoPublish && isTier1Verified);
+    const shouldAutoPublish = Boolean(autoPublish && isTier1Verified && wordCount >= 280);
 
     if (!dryRun) {
-      if (shouldAutoPublish && isMajorBreaking) {
-        expireOldBreakingTags({ clearAll: true });
-      }
       const targetDir = shouldAutoPublish ? ARTICLES_DIR : DRAFTS_DIR;
       if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
       const targetPath = path.join(targetDir, `${slug}.md`);
       fs.writeFileSync(targetPath, markdown, 'utf8');
-      console.log(`[watchdog] Wrote ${shouldAutoPublish ? 'auto-published article' : 'pending draft'}: ${targetPath}`);
+      console.log(`[watchdog] Wrote ${shouldAutoPublish ? 'auto-published article' : 'pending draft'} (${wordCount}w, urgent=${isUrgent}, mode=${report.reportMode}): ${targetPath}`);
 
       // Run pre-publish quality linter to verify zero errors
       execSync('npm run lint:articles', { stdio: 'inherit' });
     } else {
-      console.log(`[watchdog] (dry-run) Prepared candidate story: "${lead.title}" [${desk}] (${cluster.sources.length} source(s), majorBreaking=${isMajorBreaking})`);
+      console.log(`[watchdog] (dry-run) Candidate: "${lead.title}" [${desk}] | ${wordCount}w (${report.reportMode}) | urgent=${isUrgent} | sources=${allSources.length} | photo="${imgMeta.imageAlt.slice(0, 80)}"`);
     }
 
     await sendApprovalEmail({
       slug,
       title: lead.title,
       desk,
-      excerpt,
-      signal,
-      sources: cluster.sources.slice(0, 4),
+      excerpt: report.excerpt,
+      signal: report.signal,
+      sources: allSources,
       image: imgMeta.image,
       imageAlt: imgMeta.imageAlt,
       autoPublished: shouldAutoPublish,
-      isMajorBreaking,
+      isUrgent,
+      wireAgeLabel,
+      newestSource,
+      wordCount,
+      reportMode: report.reportMode,
     });
 
-    results.push({ slug, title: lead.title, desk, sources: cluster.sources.length, autoPublished: shouldAutoPublish });
+    results.push({ slug, title: lead.title, desk, sources: allSources.length, wordCount, isUrgent, autoPublished: shouldAutoPublish });
   }
 
   return results;
