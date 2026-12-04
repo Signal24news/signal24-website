@@ -120,7 +120,7 @@ function cleanNewsUrl(rawUrl = '') {
   try {
     const u = new URL(rawUrl);
     for (const k of [...u.searchParams.keys()]) {
-      if (/^(at_|utm_|cmp|ocid|ref|fbclid|gclid)/i.test(k)) u.searchParams.delete(k);
+      if (/^(at_|utm_|cmp|ocid|ref|fbclid|gclid|traffic_source)/i.test(k)) u.searchParams.delete(k);
     }
     return u.toString();
   } catch {
@@ -495,7 +495,7 @@ STRICT RULES:
 2. NEVER copy sentences verbatim from the source notes; rewrite everything in crisp, original journalistic English.
 3. NEVER invent facts, dates, quotes, or numbers not present in the source notes.
 4. NEVER use em dashes (—) anywhere in excerpt, signal, or body. Use commas, parentheses, or periods instead.
-5. Weave 2 to 4 clean inline markdown source links using the exact URLs provided below (e.g., [BBC World reported](URL)).
+5. Weave 2 to 4 clean inline markdown source links using the exact URLs provided below (e.g., [BBC World reported](URL)). NEVER output numeric bracket citations like [1], [2], [3], [4], or [5].
 6. Structure the body with 2 to 3 clear ## subheadings and end with a "## Sources" bullet list of the provided sources.
 7. Keep tone objective, separating allegations/claims from confirmed facts.
 
@@ -515,19 +515,19 @@ Return ONLY valid JSON with this exact schema:
     "whyItMatters": "1 crisp sentence explaining regional/global impact",
     "whatsNext": "1 crisp sentence explaining what officials/markets/observers watch next"
   },
-  "body": "Full 420-520 word markdown article body starting with the lead paragraph (NO H1 title, NO frontmatter)"
+  "body": "Full 420-520 word markdown article body starting with the lead paragraph (NO H1 title, NO frontmatter, NO [1]/[2] citation numbers)"
 }`;
 
   const models = [
-    process.env.GEMINI_MODEL || 'gemini-3.8-flash',
-    'gemini-3.6-flash',
-    'gemini-3.5-flash-lite',
+    process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     'gemini-flash-latest',
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
   ];
 
   for (const model of [...new Set(models)]) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 25000);
+    const timer = setTimeout(() => ctrl.abort(), 30000);
     try {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -556,7 +556,11 @@ Return ONLY valid JSON with this exact schema:
         continue;
       }
 
-      const cleanStr = (s) => String(s || '').replace(/\s*—\s*/g, ', ').trim();
+      const cleanStr = (s) =>
+        String(s || '')
+          .replace(/\s*\[\d+\]/g, '')
+          .replace(/\s*—\s*/g, ', ')
+          .trim();
       console.log(`[watchdog] Gemini AI synthesis succeeded with model "${model}".`);
       return {
         excerpt: cleanStr(parsed.excerpt).slice(0, 160),

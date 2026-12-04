@@ -21,13 +21,13 @@ signal:
   whyItMatters: "The deadly unrest highlights longstanding tensions between security forces and local populations disputing the region's 1960s incorporation into Indonesia."
   whatsNext: "Authorities are monitoring the deployment of nearly 1,900 additional security personnel tasked with restoring order and protecting displaced civilians."
 ---
-Indonesian law enforcement authorities announced that the death toll from widespread unrest across the Papua region has reached at least 62 people following days of intense conflict. National police representatives shared the updated figures on Friday, noting that the ongoing violence has also resulted in 69 injuries and the displacement of more than 11,000 residents who fled the affected areas [5].
+Indonesian law enforcement authorities announced that the death toll from widespread unrest across the Papua region has reached at least 62 people following days of intense conflict. National police representatives shared the updated figures on Friday, noting that the ongoing violence has also resulted in 69 injuries and the displacement of more than 11,000 residents who fled the affected areas.
 
 ## Unrest and Casualties
 
-The fatalities include 54 civilians, alongside two military personnel and 13 members of the police force. As reported by [Al Jazeera](https://www.aljazeera.com/news/2026/12/4/indonesian-police-report-at-least-62-people-killed-in-papua-unrest?traffic_source=rss), the turmoil began on Tuesday when demonstrations in several districts spiraled into riots [4]. Angry crowds set fire to homes, commercial establishments, and vehicles while engaging in direct physical confrontations with security forces [4]. National police spokesman Johnny Eddizon Isir stated that roughly 1,900 reinforcement personnel have been transferred from outside Papua to stabilize the volatile situation and protect local communities.
+The fatalities include 54 civilians, alongside two military personnel and 13 members of the police force. As reported by [Al Jazeera](https://www.aljazeera.com/news/2026/12/4/indonesian-police-report-at-least-62-people-killed-in-papua-unrest), the turmoil began on Tuesday when demonstrations in several districts spiraled into riots. Angry crowds set fire to homes, commercial establishments, and vehicles while engaging in direct physical confrontations with security forces. National police spokesman Johnny Eddizon Isir stated that roughly 1,900 reinforcement personnel have been transferred from outside Papua to stabilize the volatile situation and protect local communities.
 
-The current wave of violence was sparked by news originating from the island of Sulawesi regarding an arson incident at a Papuan student dormitory that left one person dead. That dormitory attack occurred shortly after local police broke up a student demonstration commemorating the 1961 Declaration of Independence for Papua [3]. [The Guardian World](https://www.theguardian.com/world/2026/dec/04/riots-papua-independence-movement-indonesia) noted that the resulting riots quickly intertwined with ongoing separatist grievances, severely testing regional security.
+The current wave of violence was sparked by news originating from the island of Sulawesi regarding an arson incident at a Papuan student dormitory that left one person dead. That dormitory attack occurred shortly after local police broke up a student demonstration commemorating the 1961 Declaration of Independence for Papua. [The Guardian World](https://www.theguardian.com/world/2026/dec/04/riots-papua-independence-movement-indonesia) noted that the resulting riots quickly intertwined with ongoing separatist grievances, severely testing regional security.
 
 ## Historical Tensions
 
@@ -37,10 +37,10 @@ Prior to the major riots, the Indonesian military reported a separate clash on M
 
 ## Humanitarian Impact
 
-Humanitarian concerns continue to grow as local infrastructure sustains heavy damage and thousands of displaced individuals seek shelter away from the conflict zones [4]. Officials are currently focused on emergency relief operations for the displaced population while maintaining heightened security protocols across the major population centers in the eastern region.
+Humanitarian concerns continue to grow as local infrastructure sustains heavy damage and thousands of displaced individuals seek shelter away from the conflict zones. Officials are currently focused on emergency relief operations for the displaced population while maintaining heightened security protocols across the major population centers in the eastern region.
 
 ## Sources
-* [Al Jazeera](https://www.aljazeera.com/news/2026/12/4/indonesian-police-report-at-least-62-people-killed-in-papua-unrest?traffic_source=rss)
+* [Al Jazeera](https://www.aljazeera.com/news/2026/12/4/indonesian-police-report-at-least-62-people-killed-in-papua-unrest)
 * [The Guardian World](https://www.theguardian.com/world/2026/dec/04/riots-papua-independence-movement-indonesia)
 * [AP News](https://news.google.com/rss/articles/CBMiswFBVV95cUxObEVOWWJfMU1CbU0wdnZmU3NiTnBEeU9mQURLM0g0Q3NLLWNtWGZodS1aOFlHeXZydEc0S19FOTNpOUFzbXBydUtwYjM1aXpVMzNaYmkxMFhhbW9wTUlNalU4T2xtS0duNHJ3Z1N1WVFoM2tJUllPLWVqVkRvLXNUYmZMaExoVGtTYVVsaTMwd1JPTnNxeFhURWtzUVV0ZUJhaUZndDZGNXpFVnZNZTR3ZWk5SQ?oc=5)
 * [France 24](https://news.google.com/rss/articles/CBMixgFBVV95cUxPUHI1N1FOWHBGUU9GSFZUbjAwcDI1cDJnZWlnRDdfQlBuYnhVSWtPUTF0VW9BNUZ2U3VHVWN6a0p0WTBLbkZ0WmpxSU5HTVdnWjk3SWFWV2xoUV9OUXdyQ3lFLUoxX0pfVG81bk03RnBiS2FwT0ZpMzNkNnVzQUhjR2ROMmlfOXRBaWlIM01BdFA5b3E5U3JyX2tSaVdiMVUwRDRhVmNCUXBOaTM0Um8wS2FpY1Rrd1RmUW1pMVZwOWZqRWRxeHc?oc=5)
