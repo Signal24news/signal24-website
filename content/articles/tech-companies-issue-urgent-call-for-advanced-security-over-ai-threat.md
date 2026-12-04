@@ -1,6 +1,6 @@
 ---
 title: "Tech companies issue urgent call for advanced security over AI threat"
-scheduled: ""
+scheduled: "2026-12-04T05:03:59.564Z"
 excerpt: "Major tech firms are calling for encryption upgrades after a warning from US security agency the."
 category: ai-tech
 storyType: news
