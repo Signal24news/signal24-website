@@ -1,6 +1,6 @@
 ---
 title: "John Bolton sentencing: Could Trump’s former adviser go to prison?"
-scheduled: ""
+scheduled: "2026-12-04T02:52:19.250Z"
 excerpt: "Trump’s former national security adviser faces up to five years in prison under a plea."
 category: middle-east
 storyType: news
@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-john-bolton-sentencing-could-trump-s-for.jpg
 imageAlt: "Met with @WFPChief Governor David Beasley today, who updated me on World Food Program’s efforts to respond to hunger and food insecurity around the world. The U.S. is proud to stan, in 2019. Photo: Office of U.S. National Security Advisor / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - MiddleEast John Bolton Trump
 signal:
