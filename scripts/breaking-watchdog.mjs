@@ -96,8 +96,11 @@ const STOPWORDS = new Set([
   'warns', 'warning', 'urges', 'calls', 'amid', 'conflict', 'crisis', 'military',
 ]);
 
-const MAJOR_BREAKING_RE =
-  /\b(war|iran|hormuz|israel|gaza|ukraine|russia|trump|putin|xi|netanyahu|strike|missile|nuclear|earthquake|tsunami|coup|election|parliament|summit|opec|sanctions|blockade|nato|ceasefire|pentagon|centcom|tariff|crisis|crash)\b/i;
+const HARD_BREAKING_RE =
+  /\b(killed|dead|deaths|attack|attacks|airstrike|strike|strikes|missile|missiles|explosion|blast|earthquake|tsunami|coup|ceasefire|nuclear|invasion|invades|assassination|hostage|sanctions|tariffs|emergency|collapse|resigns|resignation|ousted|convicted|sentenced|verdict|shooting|crash|floods|arrested|indicted|blockade|declares war|martial law|evacuation)\b/i;
+
+const EXPLAINER_OR_FEATURE_RE =
+  /^(inside |why |how |what is |what are |what to know|what we know|explained|explainer|meet the |a look at |behind the |opinion|analysis|in pictures|watch:|listen:|podcast:|q&a)/i;
 
 function decodeXml(str = '') {
   return String(str)
@@ -114,7 +117,7 @@ function decodeXml(str = '') {
 }
 
 const FLUFF_SKIP_RE =
-  /\b(quail|spotify wrapped|recipe|podcast|crossword|horoscope|celebrity|fashion|dating|movie review|book review|watch:|listen:|opinion:|letters:|how to |quiz:|influencer)\b/i;
+  /\b(quail|spotify wrapped|recipe|podcast|crossword|horoscope|celebrity|fashion|dating|movie review|book review|watch:|listen:|opinion:|letters:|how to |quiz:|influencer|marbles and bells|why votes are|explained:|in pictures)\b/i;
 
 function cleanNewsUrl(rawUrl = '') {
   try {
@@ -140,7 +143,7 @@ function parseRssItems(xml, feedMeta) {
     const desc = decodeXml((b.match(/<description[^>]*>([\s\S]*?)<\/description>/i) || [])[1] || '');
     const pubDate = decodeXml((b.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || '');
     if (!title || title.length < 12) continue;
-    if (FLUFF_SKIP_RE.test(title)) continue;
+    if (FLUFF_SKIP_RE.test(title) || EXPLAINER_OR_FEATURE_RE.test(title)) continue;
     const parsedTs = pubDate && !Number.isNaN(new Date(pubDate).getTime()) ? new Date(pubDate).getTime() : now;
     if (now - parsedTs > maxAgeMs) continue;
     items.push({
@@ -478,14 +481,14 @@ async function fetchGoogleNewsCorroboration(title, existingSources) {
   }
 }
 
-async function synthesizeWithGemini({ title, desk, sources, extractedParagraphs }) {
+async function synthesizeWithGemini({ title, desk, sources, extractedParagraphs, imageAlt = '' }) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || !extractedParagraphs.length) return null;
 
   const sourceBlock = sources
     .map((s, i) => `[${i + 1}] ${s.sourceName}: "${s.title}" (${s.link})`)
     .join('\n');
-  const factBlock = extractedParagraphs.slice(0, 12).map((p, i) => `- ${p}`).join('\n');
+  const factBlock = extractedParagraphs.slice(0, 12).map((p) => `- ${p}`).join('\n');
 
   const prompt = `You are a senior newsroom editor at Signal 24 (signal24.info).
 Write an ORIGINAL, neutral, AP/Reuters-style breaking news report strictly based on the verified source notes below.
@@ -498,9 +501,11 @@ STRICT RULES:
 5. Weave 2 to 4 clean inline markdown source links using the exact URLs provided below (e.g., [BBC World reported](URL)). NEVER output numeric bracket citations like [1], [2], [3], [4], or [5].
 6. Structure the body with 2 to 3 clear ## subheadings and end with a "## Sources" bullet list of the provided sources.
 7. Keep tone objective, separating allegations/claims from confirmed facts.
+8. Evaluate CANDIDATE PHOTO CAPTION below: set "photoRelevant" to false if the photo is obviously unrelated to the news story (e.g., a scout camp hut in England for an African election, a coral reef for a politician, a sculpture, a random monument, or wrong country/person). Otherwise set "photoRelevant" to true.
 
 HEADLINE: ${title}
 DESK: ${desk}
+CANDIDATE PHOTO CAPTION: ${imageAlt}
 SOURCES:
 ${sourceBlock}
 
@@ -509,7 +514,8 @@ ${factBlock}
 
 Return ONLY valid JSON with this exact schema:
 {
-  "excerpt": "1-sentence SEO meta description, 120-155 chars, no em dashes",
+  "photoRelevant": true,
+  "excerpt": "1 complete SEO sentence (120-155 chars, never cut mid-sentence, no em dashes)",
   "signal": {
     "whatHappened": "1 crisp sentence summarizing the core event",
     "whyItMatters": "1 crisp sentence explaining regional/global impact",
@@ -551,6 +557,10 @@ Return ONLY valid JSON with this exact schema:
       const json = await res.json();
       const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const parsed = JSON.parse(rawText);
+      if (parsed?.photoRelevant === false) {
+        console.log(`[watchdog] Gemini flagged candidate photo as irrelevant ("${imageAlt.slice(0, 70)}"); rejecting.`);
+        return { rejectedPhoto: true };
+      }
       if (!parsed?.body || parsed.body.split(/\s+/).length < 240) {
         console.warn(`[watchdog] Gemini model "${model}" returned too-short body; trying next model...`);
         continue;
@@ -622,10 +632,15 @@ function buildFallbackFullReport({ title, desk, sources, extractedParagraphs, le
       : 'Officials, regional governments, and international wire services are expected to issue updated details and responses over the coming hours.',
   ).slice(0, 210);
 
-  const excerpt = clean(whatHappened.length >= 60 ? whatHappened : `${title}. Full developing coverage from Signal 24.`)
-    .slice(0, 155)
-    .replace(/\s+\S*$/, '')
-    .replace(/\.+$/, '') + '.';
+  const rawExcerpt = clean(whatHappened.length >= 60 ? whatHappened : `${title}. Full developing coverage from Signal 24.`);
+  const excerpt =
+    (rawExcerpt.length <= 155
+      ? rawExcerpt
+      : rawExcerpt
+          .slice(0, 155)
+          .replace(/\s+\S*$/, '')
+          .replace(/\s+(to|the|a|an|of|in|on|at|for|with|and|or|by|as|from|that|this)$/i, ''))
+      .replace(/\.+$/, '') + '.';
 
   const body = `
 ${leadPara}
@@ -810,26 +825,35 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
     }
   }
 
-  // Prioritize major geopolitical/war/economic stories and multi-source stories
+  // Prioritize hard breaking news and multi-source corroborated stories
   clusters.sort(
     (a, b) =>
-      Number(MAJOR_BREAKING_RE.test(b.lead.title)) - Number(MAJOR_BREAKING_RE.test(a.lead.title)) ||
+      Number(HARD_BREAKING_RE.test(b.lead.title)) - Number(HARD_BREAKING_RE.test(a.lead.title)) ||
       b.sources.length - a.sources.length ||
       Number(b.lead.tier1) - Number(a.lead.tier1),
   );
 
-  if (!clusters.length) {
-    console.log('[watchdog] No uncovered breaking news clusters found.');
+  // High-Impact Gate: only draft/email genuine hard breaking news (< 3h) OR multi-source corroborated news (>= 2 outlets).
+  // Prevents flooding the editor's inbox with random single-source regional features or explainers.
+  const qualifiedClusters = clusters.filter((c) => {
+    const isHardBreaking = HARD_BREAKING_RE.test(c.lead.title) && !EXPLAINER_OR_FEATURE_RE.test(c.lead.title);
+    const { ageMins } = classifyUrgency(c.sources, isHardBreaking);
+    const isCorroborated = c.sources.length >= 2;
+    return isCorroborated || (isHardBreaking && ageMins <= 180);
+  });
+
+  if (!qualifiedClusters.length) {
+    console.log('[watchdog] No high-impact hard-breaking or multi-source corroborated stories found (skipping low-impact filler).');
     return [];
   }
 
   const results = [];
 
-  for (const cluster of clusters.slice(0, 6)) {
+  for (const cluster of qualifiedClusters.slice(0, 6)) {
     if (results.length >= max) break;
     const lead = cluster.lead;
     const desk = classifyDesk(`${lead.title} ${lead.description}`, lead.defaultDesk);
-    const isMajorBreaking = MAJOR_BREAKING_RE.test(`${lead.title} ${lead.description}`);
+    const isHardBreaking = HARD_BREAKING_RE.test(lead.title) && !EXPLAINER_OR_FEATURE_RE.test(lead.title);
     const slug = lead.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
@@ -874,14 +898,23 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
     const extractedParagraphs = [...primaryParas, ...secondaryParas].slice(0, 14);
     const allSources = [...cluster.sources, ...extraSources].slice(0, 5);
 
-    const { isUrgent, wireAgeLabel, newestSource } = classifyUrgency(cluster.sources, isMajorBreaking);
+    const { isUrgent, wireAgeLabel, newestSource } = classifyUrgency(cluster.sources, isHardBreaking);
 
     const aiDraft = await synthesizeWithGemini({
       title: lead.title,
       desk,
       sources: allSources,
       extractedParagraphs,
+      imageAlt: imgMeta.imageAlt,
     });
+    if (aiDraft?.rejectedPhoto) {
+      if (!dryRun && imgMeta.image?.startsWith('/uploads/')) {
+        const imgPath = path.join(process.cwd(), 'public', imgMeta.image);
+        if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath);
+      }
+      console.log(`[watchdog] Skipping "${lead.title}" (AI photo-relevance check rejected mismatched photo).`);
+      continue;
+    }
     const report =
       aiDraft ||
       buildFallbackFullReport({
