@@ -518,50 +518,63 @@ Return ONLY valid JSON with this exact schema:
   "body": "Full 420-520 word markdown article body starting with the lead paragraph (NO H1 title, NO frontmatter)"
 }`;
 
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 25000);
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: ctrl.signal,
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.25,
-            responseMimeType: 'application/json',
-          },
-        }),
-      },
-    );
-    if (!res.ok) {
-      console.warn(`[watchdog] Gemini API returned ${res.status}; falling back to multi-source synthesis.`);
-      return null;
-    }
-    const json = await res.json();
-    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const parsed = JSON.parse(rawText);
-    if (!parsed?.body || parsed.body.split(/\s+/).length < 240) return null;
+  const models = [
+    process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-flash-latest',
+  ];
 
-    const cleanStr = (s) => String(s || '').replace(/\s*—\s*/g, ', ').trim();
-    return {
-      excerpt: cleanStr(parsed.excerpt).slice(0, 160),
-      signal: {
-        whatHappened: cleanStr(parsed.signal?.whatHappened),
-        whyItMatters: cleanStr(parsed.signal?.whyItMatters),
-        whatsNext: cleanStr(parsed.signal?.whatsNext),
-      },
-      body: cleanStr(parsed.body),
-      reportMode: 'Gemini AI Full Report',
-    };
-  } catch (err) {
-    console.warn('[watchdog] Gemini synthesis error; using multi-source fallback:', err?.message || err);
-    return null;
-  } finally {
-    clearTimeout(timer);
+  for (const model of [...new Set(models)]) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: ctrl.signal,
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.25,
+              responseMimeType: 'application/json',
+            },
+          }),
+        },
+      );
+      if (!res.ok) {
+        console.warn(`[watchdog] Gemini model "${model}" returned ${res.status}; trying next model...`);
+        continue;
+      }
+      const json = await res.json();
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(rawText);
+      if (!parsed?.body || parsed.body.split(/\s+/).length < 240) {
+        console.warn(`[watchdog] Gemini model "${model}" returned too-short body; trying next model...`);
+        continue;
+      }
+
+      const cleanStr = (s) => String(s || '').replace(/\s*—\s*/g, ', ').trim();
+      console.log(`[watchdog] Gemini AI synthesis succeeded with model "${model}".`);
+      return {
+        excerpt: cleanStr(parsed.excerpt).slice(0, 160),
+        signal: {
+          whatHappened: cleanStr(parsed.signal?.whatHappened),
+          whyItMatters: cleanStr(parsed.signal?.whyItMatters),
+          whatsNext: cleanStr(parsed.signal?.whatsNext),
+        },
+        body: cleanStr(parsed.body),
+        reportMode: `Gemini AI Full Report (${model})`,
+      };
+    } catch (err) {
+      console.warn(`[watchdog] Gemini model "${model}" error:`, err?.message || err);
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  return null;
 }
 
 function buildFallbackFullReport({ title, desk, sources, extractedParagraphs, leadDescription }) {
