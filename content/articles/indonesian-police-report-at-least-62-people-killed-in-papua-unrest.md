@@ -1,6 +1,6 @@
 ---
 title: "Indonesian police report at least 62 people killed in Papua unrest"
-scheduled: ""
+scheduled: "2026-12-04T13:51:35.629Z"
 excerpt: "Indonesian police report at least 62 people killed and thousands displaced after violent protests and riots sweep across the restive Papua region."
 category: world
 storyType: news
