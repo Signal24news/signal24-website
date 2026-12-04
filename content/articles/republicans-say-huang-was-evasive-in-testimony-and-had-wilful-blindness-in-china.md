@@ -1,6 +1,6 @@
 ---
 title: "Republicans say Huang was evasive in testimony and had 'wilful blindness' in China spy scandal"
-scheduled: ""
+scheduled: "2026-12-04T02:52:43.598Z"
 excerpt: "The Nvidia CEO was questioned by lawmakers for about 12 hours and is meeting with the House Intelligence panel on."
 category: ai-tech
 storyType: news
