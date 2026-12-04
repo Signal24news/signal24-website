@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-trump-signs-permitting-bill-for-developm.jpg
 imageAlt: "President Donald Trump speaks with Secretary of the Interior Doug Burgum before signing an Executive Order approving the Ambler Road Project in Alaska, Monday, October 6, 2025, in . Photo: The White House / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - MiddleEast Trump
 signal:
