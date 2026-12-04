@@ -1,6 +1,6 @@
 ---
 title: "New York City to ban fast e-bikes after fatal crashes"
-scheduled: ""
+scheduled: "2026-12-04T04:18:32.845Z"
 excerpt: "New York City voted to ban the use of the fastest e-bikes on the market, after 19 people have died in the city so far this year in accidents involving."
 category: business
 storyType: news
