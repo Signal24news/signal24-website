@@ -1,6 +1,6 @@
 ---
 title: "UN chief condemns drone strike on humanitarian site in Sudan"
-scheduled: ""
+scheduled: "2026-12-04T02:51:42.411Z"
 excerpt: "Antonio Guterres urges accountability for attacks on aid workers in Sudan, as UN workers in country face fatal."
 category: middle-east
 storyType: news
@@ -11,7 +11,7 @@ author: Saad Ali
 image: /uploads/watchdog-un-chief-condemns-drone-strike-on-humani.jpg
 imageAlt: "Gemini 6 photograph of As Sudd in the upper Nile province of the Sudan. Sudd is Arabic for barrier. This region is the world's biggest swamp, larger than the state of Pennsylvania, in 1965. Photo: NASA / Wikimedia Commons (public domain)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - MiddleEast Sudan
 signal:
