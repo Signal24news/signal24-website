@@ -143,6 +143,7 @@ function parseRssItems(xml, feedMeta) {
     const desc = decodeXml((b.match(/<description[^>]*>([\s\S]*?)<\/description>/i) || [])[1] || '');
     const pubDate = decodeXml((b.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || '');
     if (!title || title.length < 12) continue;
+    if (/\/(video|videos|audio|podcasts?)\//i.test(link)) continue;
     if (FLUFF_SKIP_RE.test(title) || EXPLAINER_OR_FEATURE_RE.test(title)) continue;
     const parsedTs = pubDate && !Number.isNaN(new Date(pubDate).getTime()) ? new Date(pubDate).getTime() : now;
     if (now - parsedTs > maxAgeMs) continue;
@@ -424,8 +425,13 @@ async function fetchSourceParagraphs(url) {
     const paras = [];
     const seen = new Set();
     for (const m of cleaned.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)) {
-      const txt = decodeXml(m[1]).replace(/\s*—\s*/g, ', ').replace(/\s+/g, ' ').trim();
+      const txt = decodeXml(m[1])
+        .replace(/^(?:Image source,\s*[^.]{2,60}\s+)?(?:By\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3}\s+)?(?:Published\s+\d+\s+[A-Za-z]+\s+\d{4},?\s+\d{1,2}:\d{2}\s*(?:GMT|UTC|BST|EST|EDT)\s*)?(?:Updated\s+\d+\s+(?:minutes?|hours?)\s+ago\s*)?/i, '')
+        .replace(/\s*—\s*/g, ', ')
+        .replace(/\s+/g, ' ')
+        .trim();
       if (txt.length < 60 || txt.length > 650) continue;
+      if (/^(Image source,|Getty Images|Reuters|PA Media|AFP|Published \d)/i.test(txt)) continue;
       if (BOILERPLATE_P_RE.test(txt)) continue;
       const key = txt.slice(0, 60).toLowerCase();
       if (seen.has(key)) continue;
@@ -913,6 +919,14 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
         if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath);
       }
       console.log(`[watchdog] Skipping "${lead.title}" (AI photo-relevance check rejected mismatched photo).`);
+      continue;
+    }
+    if (process.env.GEMINI_API_KEY && !aiDraft) {
+      if (!dryRun && imgMeta.image?.startsWith('/uploads/')) {
+        const imgPath = path.join(process.cwd(), 'public', imgMeta.image);
+        if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath);
+      }
+      console.log(`[watchdog] Skipping "${lead.title}" (Gemini temporarily unavailable; will retry on next run instead of sending thin unverified fallback).`);
       continue;
     }
     const report =
