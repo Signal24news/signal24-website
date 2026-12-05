@@ -72,7 +72,7 @@ function sanitizeSlug(str = '') {
 }
 
 const JUNK_IMAGE_RE =
-  /\b(map|diagram|chart|graph|logo|icon|coat of arms|emblem|seal|stamp|coin|medal|painting|drawing|illustration|engraving|sculpture|statue|caricature|cartoon|comic|bible|manuscript|book cover|title page|scan|reproduction|screenshot|poster|flyer|signature|ternary|plaque|stonewall|camel|historical|cemetery|gravestone|ropeway|satellite map)\b/i;
+  /\b(map|diagram|chart|graph|logo|icon|coat of arms|emblem|seal|stamp|coin|medal|painting|drawing|illustration|engraving|sculpture|statue|caricature|cartoon|comic|bible|manuscript|book cover|title page|scan|reproduction|screenshot|poster|flyer|signature|ternary|plaque|stonewall|camel|historical|cemetery|gravestone|ropeway|satellite map|mosaic|mosaique|fresco|museum|artifact|archaeolog|mytholog|neptune|bardo|prayer flag|infographic|ibu kota|artwork)\b|label\s+qs:/i;
 
 const QUERY_STOPWORDS = new Set([
   'the', 'and', 'for', 'with', 'from', 'that', 'this', 'after', 'over', 'into',

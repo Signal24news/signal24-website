@@ -491,7 +491,9 @@ async function synthesizeWithGemini({ title, desk, sources, extractedParagraphs,
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || !extractedParagraphs.length) return null;
 
-  const sourceBlock = sources
+  const directSources = sources.filter((s) => s.link && !/news\.google\.com\/rss\/articles/i.test(s.link));
+  const usableSources = directSources.length ? directSources : sources.slice(0, 1);
+  const sourceBlock = usableSources
     .map((s, i) => `[${i + 1}] ${s.sourceName}: "${s.title}" (${s.link})`)
     .join('\n');
   const factBlock = extractedParagraphs.slice(0, 12).map((p) => `- ${p}`).join('\n');
@@ -504,10 +506,10 @@ STRICT RULES:
 2. NEVER copy sentences verbatim from the source notes; rewrite everything in crisp, original journalistic English.
 3. NEVER invent facts, dates, quotes, or numbers not present in the source notes.
 4. NEVER use em dashes (—) anywhere in excerpt, signal, or body. Use commas, parentheses, or periods instead.
-5. Weave 2 to 4 clean inline markdown source links using the exact URLs provided below (e.g., [BBC World reported](URL)). NEVER output numeric bracket citations like [1], [2], [3], [4], or [5].
-6. Structure the body with 2 to 3 clear ## subheadings and end with a "## Sources" bullet list of the provided sources.
+5. Weave 2 to 4 clean inline markdown source links using ONLY the exact direct publisher URLs provided below (e.g., [BBC World reported](URL)). NEVER output numeric bracket citations like [1], [2], [3], [4], or [5], and NEVER include news.google.com redirect links.
+6. Structure the body with 2 to 3 clear ## subheadings and end with a "## Sources" bullet list of ONLY the direct publisher sources provided below.
 7. Keep tone objective, separating allegations/claims from confirmed facts.
-8. Evaluate CANDIDATE PHOTO CAPTION below: set "photoRelevant" to false if the photo is obviously unrelated to the news story (e.g., a scout camp hut in England for an African election, a coral reef for a politician, a sculpture, a random monument, or wrong country/person). Otherwise set "photoRelevant" to true.
+8. STRICT PHOTO CHECK: Evaluate CANDIDATE PHOTO CAPTION below. Set "photoRelevant" to false UNLESS it clearly describes a real modern photograph directly related to the country/region, leader, institution, or subject of this story. ALWAYS set "photoRelevant" to false for mosaics, paintings, museum artifacts, sculptures, prayer flags, unrelated scenic mountain highways, screenshots/maps, captions with "label QS:" or foreign gibberish, or wrong country/region/person.
 
 HEADLINE: ${title}
 DESK: ${desk}
