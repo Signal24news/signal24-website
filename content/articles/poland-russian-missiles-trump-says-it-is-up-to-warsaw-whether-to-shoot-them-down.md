@@ -1,0 +1,54 @@
+---
+title: "Poland Russian missiles: Trump says it is up to Warsaw whether to shoot them down"
+scheduled: "2026-12-06T03:00:00.000+05:00"
+excerpt: "Donald Trump said it is up to Poland whether to shoot down Russian missiles over Ukraine as NATO stays split and satellite images show a new Russian base near Finland."
+category: world
+storyType: news
+date: 2026-12-06T03:00:00.000+05:00
+updated: ""
+corrections: []
+author: Maira Maqsood
+image: /uploads/nato-finnish-flag-brussels-2023.jpg
+imageAlt: "NATO soldiers prepare to raise the Finnish flag at the Meeting of NATO Ministers of Foreign Affairs at NATO Headquarters in Brussels, Belgium, April 2023. Photo: Rory Arnold / No 10 Downing Street / Wikimedia Commons (CC BY 2.0)"
+featured: false
+breaking: false
+tags:
+  - PolandRussianMissiles NATO RussiaUkraine DonaldTrump EuropeanSecurity
+signal:
+  whatHappened: "US President Donald Trump said it 'depends on them' whether Poland shoots down Russian missiles over Ukraine as Secretary of State Marco Rubio framed interception as self-defence, while satellite images showed Russia building a new military town 170 km from Finland."
+  whyItMatters: "NATO remains without consensus even as Poland's military chief warns alliance air defences are 'far insufficient' and Moscow threatens Warsaw with symmetrical measures alongside a diplomatic row with Britain and France."
+  whatsNext: "NATO military authorities are reviewing Poland's interception options while Russia continues expanding its 44th Army Corps infrastructure near Petrozavodsk and diplomatic tensions intensify over a fake Macron-Burnham call transcript."
+---
+Debate over Poland Russian missiles became a central test for NATO this week after US President Donald Trump said in a phone interview that Warsaw's plan to intercept them over Ukraine ["depends on them,"](https://www.euronews.com/2026/12/04/trump-says-its-up-to-poland-whether-to-shoot-down-russian-missiles) leaving the decision to the states concerned.
+
+## What Trump and Rubio said
+
+Trump added that Poland has a ["terrific president"](https://www.newsnationnow.com/politics/trump-israel-strikes-iran-make-sense/) and that he has no objection to the proposal. Secretary of State Marco Rubio gave the same position a legal framing, saying a country that is fired on [has a right to shoot the missile down](https://www.pravda.com.ua/eng/news/2026/12/04/8066090/).
+
+At the NATO foreign ministers' meeting in Brussels on Wednesday, Rubio said any country can defend itself, including over Ukrainian airspace, but that [Poland would have to coordinate that with Ukraine](https://www.pbs.org/newshour/world/rubio-warns-against-widening-the-ukraine-war-as-poland-seeks-missile-shootdowns-at-nato). He also warned that the risk of the war spreading had grown in ways that are [alarming](https://www.pbs.org/newshour/world/rubio-warns-against-widening-the-ukraine-war-as-poland-seeks-missile-shootdowns-at-nato).
+
+NATO Secretary General Mark Rutte told reporters in Brussels on Wednesday that on Poland's idea of shooting down missiles over Ukraine, [there is "no consensus" at the moment](https://www.nato.int/en/news-and-events/events/transcripts/2026/12/02/press-conference-by-nato-secretary-general-following-the-meeting-of-nato-ministers-of-foreign-affairs), and he declined to say whether Poland would need allies' permission to act. Finland's Foreign Minister Elina Valtonen told reporters at NATO headquarters that Helsinki is ["open to new ideas"](https://thedefensepost.com/2026/12/02/finland-iceland-open-to-polish-plan-for-nato-to-down-russian-missiles-over-ukraine/) and will scrutinise the idea of helping to intercept Russian aggression outside the alliance. Polish Foreign Minister Radoslaw Sikorski said Poland [is not demanding an immediate decision](https://www.euronews.com/2026/12/04/trump-says-its-up-to-poland-whether-to-shoot-down-russian-missiles) and wants military authorities to analyse the options.
+
+## Polish military chief warns of air defence gap
+
+The debate follows [three Russian cruise missiles entering Polish airspace on 20 November](http://www.bgnes.com/politics/sikorski-nato-must-intercept-russian-missiles-before-they-reach-its-borders), after which Poland put its proposal to NATO ambassadors on 23 November. In a letter dated 30 November, General Wieslaw Kukula, chief of the Polish General Staff, told his NATO counterparts that the number of surface-based air and missile defence systems, counter-drone systems, and surveillance aircraft is ["far insufficient"](https://www.reuters.com/business/aerospace-defense/polish-defence-chief-warns-nato-lacks-air-defence-handle-russia-threats-letter-2026-12-03/) to deal with Russian threats, whether intentional or not. According to the same letter seen by Reuters, he warned that any lack of common allied determination could have [consequences that go far beyond the direct victims of Russian actions](https://www.reuters.com/business/aerospace-defense/polish-defence-chief-warns-nato-lacks-air-defence-handle-russia-threats-letter-2026-12-03/).
+
+Rutte said on Monday that NATO's Supreme Allied Commander Europe [has all the tools he needs to defend NATO territory](https://www.nato.int/en/news-and-events/events/transcripts/2026/12/01/pre-ministerial-press-conference-by-the-nato-secretary-general) and is examining the deployment of additional assets. A Polish military spokesperson told Reuters that such exchanges between defence chiefs [are a natural element of alliance cooperation](https://www.reuters.com/business/aerospace-defense/polish-defence-chief-warns-nato-lacks-air-defence-handle-russia-threats-letter-2026-12-03/).
+
+## Moscow's warning to Warsaw
+
+Kremlin spokesman Dmitry Peskov threatened Warsaw on 3 December with [symmetrical measures and called the step very confrontational](https://www.pravda.com.ua/eng/news/2026/12/04/8066090/). Russia rejected Warsaw's accusations on 24 November, when Ambassador Georgy Mikhno was summoned to the Polish Foreign Ministry, and the Russian embassy said he dismissed them as [groundless, unsubstantiated and unsupported by evidence](https://www.eurointegration.com.ua/eng/news/2026/11/25/7250756/). Polish Foreign Ministry spokesman Maciej Wewior said there is [no doubt about the Russian origin of the three missiles](https://ua.news/en/world/rosiia-zaperechila-porushennia-povitrianogo-prostoru-polshchi-ta-zvinuvatila-varshavu-v-rusofobiyi).
+
+## New Russian base near Finland
+
+Satellite imagery from October 2025 and October 2026 shows [a forested area the size of 116 soccer pitches cleared for a new military town near Novaya Vilga](https://www.defensenews.com/global/europe/2026/12/04/russia-expands-military-sites-near-finland-as-tensions-with-europe-mount/), more than 170 km from the Finnish border and close to Petrozavodsk, according to analysts who reviewed the images. At least 13 buildings are visible, and Finnish military analyst Emil Kastehelmi said parts of the new 44th Army Corps will be housed there, though [it is unclear which units](https://www.defensenews.com/global/europe/2026/12/04/russia-expands-military-sites-near-finland-as-tensions-with-europe-mount/).
+
+Kastehelmi said he was not overly concerned, because the work reflects a reorganisation under way since 2024 and many of the troops are still fighting in Ukraine. Imagery analyst William Goodhind said the [speed and scale of the construction](https://www.defensenews.com/global/europe/2026/12/04/russia-expands-military-sites-near-finland-as-tensions-with-europe-mount/) indicate its priority. The Russian defence ministry did not respond to requests for comment, though it said in June that [a deputy minister visited the site](https://www.defensenews.com/global/europe/2026/12/04/russia-expands-military-sites-near-finland-as-tensions-with-europe-mount/).
+
+## The fake Macron-Burnham transcript
+
+Tensions between Moscow and Western Europe sharpened over a purported transcript of a call between French President Emmanuel Macron and UK Prime Minister Andy Burnham. It [circulated in Russian state and Kremlin-backed media this week](https://www.pbs.org/newshour/world/russia-complains-to-uk-and-france-over-alleged-macron-burnham-transcript-branded-as-a-fake) and portrays the two leaders discussing blockades of Kaliningrad and Crimea. Downing Street and the Elysee Palace [vehemently deny the call took place](https://www.gov.uk/government/news/a-joint-statement-from-downing-street-and-the-elysee-palace-4-december-2026) and called Russia's claims and the summoning of their ambassadors a ["new low for the Kremlin."](https://www.gov.uk/government/news/a-joint-statement-from-downing-street-and-the-elysee-palace-4-december-2026) UK Foreign Secretary Ed Miliband called it ["ridiculous nonsense."](https://www.pbs.org/newshour/world/russia-complains-to-uk-and-france-over-alleged-macron-burnham-transcript-branded-as-a-fake)
+
+After the ambassadors met Russian officials on Friday, Russia's foreign ministry warned of ["the extreme danger of such bellicose intentions"](https://www.pbs.org/newshour/world/russia-complains-to-uk-and-france-over-alleged-macron-burnham-transcript-branded-as-a-fake) and reserved the right to [take retaliatory actions](https://www.cbsnews.com/news/russia-macron-burnham-fake-call-transcript/), without saying what they would be. Kremlin spokesman Dmitry Peskov said Moscow has no doubt the transcript is genuine and that it makes Europe's possible participation in peace talks [very problematic](https://www.pbs.org/newshour/world/russia-complains-to-uk-and-france-over-alleged-macron-burnham-transcript-branded-as-a-fake). French Foreign Minister Jean-Noel Barrot called it a [smoke screen](https://www.pbs.org/newshour/world/russia-complains-to-uk-and-france-over-alleged-macron-burnham-transcript-branded-as-a-fake) to distract from Russian battlefield losses. The Institute for the Study of War called it [a coordinated information campaign](https://www.pbs.org/newshour/world/russia-complains-to-uk-and-france-over-alleged-macron-burnham-transcript-branded-as-a-fake) that is likely also meant to divide the Coalition of the Willing.
+
+NATO Secretary General Mark Rutte has described [Russian sabotage, cyber-attacks, arson and assassination attempts](https://www.nato.int/en/news-and-events/events/transcripts/2026/12/01/pre-ministerial-press-conference-by-the-nato-secretary-general) against allies. Russia denies such attacks and says Europe is [escalating the war by arming Ukraine](https://www.defensenews.com/global/europe/2026/12/04/russia-expands-military-sites-near-finland-as-tensions-with-europe-mount/). For wider context on intensifying aerial strikes in the war, read our earlier report on the [Ukraine 852 drone attack](/article/ukraine-drone-attack-russia-says-it-shot-down-852-drones-in-one-of-kyivs-largest-overnight-assaults).
