@@ -39,10 +39,8 @@ function verdictRatingValue(verdict?: string): number {
   return 1;
 }
 
-// Scheduled stories are not built ahead; they render on their first visit after going live.
-export const dynamicParams = true;
-// Re-check every 30 minutes so scheduled stories go live promptly without extra builds.
-export const revalidate = 1800;
+// Scheduled stories are omitted at build time and built automatically once their go-live time passes.
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const all = await Promise.all(getArticleSlugs().map((slug) => getArticleBySlug(slug)));

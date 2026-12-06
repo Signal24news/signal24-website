@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/schedule-map.mjs && next dev",
-    "build": "node scripts/schedule-map.mjs && next build",
+    "dev": "node scripts/schedule-map.mjs && node scripts/generate-static-indexes.mjs && next dev",
+    "build": "node scripts/schedule-map.mjs && node scripts/generate-static-indexes.mjs && next build",
     "start": "next start",
     "lint": "next lint",
     "lint:articles": "node scripts/lint-articles.mjs",

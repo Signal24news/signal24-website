@@ -7,8 +7,6 @@ import { SITE } from '@/lib/constants';
 import { getAuthors, getAuthorBySlug } from '@/lib/authors';
 
 export const dynamicParams = false;
-// Re-check every 10 minutes so scheduled stories appear on time.
-export const revalidate = 21600;
 
 export function generateStaticParams() {
   return getAuthors().map((a) => ({ slug: a.slug }));

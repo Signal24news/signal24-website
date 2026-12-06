@@ -1,1 +1,1 @@
-export { revalidate, GET } from '../rss.xml/route';
+export { dynamic, GET } from '../rss.xml/route';

@@ -2,7 +2,7 @@ import RSS from 'rss';
 import { getAllArticles } from '@/lib/articles';
 import { SITE, CATEGORIES } from '@/lib/constants';
 
-export const revalidate = 1800;
+export const dynamic = 'force-static';
 
 export async function GET() {
   const feed = new RSS({

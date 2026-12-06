@@ -1,0 +1,7 @@
+# Permanent 301 redirects (migrated from next.config.js)
+/category/pakistan /category/world 301
+/category/tech /category/ai-tech 301
+/category/world-news /category/world 301
+/editorial /editorial-policy 301
+/privacy /privacy-policy 301
+/article/ben-stokes-retires-from-international-cricket-ending-a-defining-era-for-england /category/sports 301

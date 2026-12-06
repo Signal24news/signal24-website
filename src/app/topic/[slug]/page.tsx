@@ -8,7 +8,6 @@ import { formatDate, stripPhotoCredit } from '@/lib/format';
 import { TimeAgo } from '@/components/TimeAgo';
 
 export const dynamicParams = false;
-export const revalidate = 21600;
 
 export function generateStaticParams() {
   return TOPICS.map((t) => ({ slug: t.slug }));

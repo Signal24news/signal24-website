@@ -9,4 +9,7 @@ out/
 next-env.d.ts
 .turbo
 src/lib/schedule-map.json
+public/search-index.json
+public/certificates-index.json
+
 

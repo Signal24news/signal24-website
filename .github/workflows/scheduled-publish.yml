@@ -1,0 +1,56 @@
+name: Scheduled Story Auto-Release (Cloudflare Pages)
+
+on:
+  schedule:
+    # Check every 30 minutes whether any scheduled story just crossed its go-live time.
+    # Only triggers a Cloudflare Pages Deploy Hook when a story actually becomes live (0 wasted builds).
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check-scheduled:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for newly live scheduled stories and trigger Cloudflare Pages deploy hook
+        env:
+          CLOUDFLARE_DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = path.join(process.cwd(), "content", "articles");
+            const now = Date.now();
+            const windowMs = 45 * 60 * 1000; // 45-min lookback window for 30-min cron
+            let due = [];
+            for (const f of fs.readdirSync(dir).filter(x => x.endsWith(".md"))) {
+              const raw = fs.readFileSync(path.join(dir, f), "utf8");
+              const m = raw.match(/^scheduled:\s*["'\'']?([^"'\''\n]+)["'\'']?/m);
+              if (!m || !m[1].trim()) continue;
+              const t = new Date(m[1].trim()).getTime();
+              if (!Number.isNaN(t) && t <= now && now - t <= windowMs) {
+                due.push({ file: f, at: new Date(t).toISOString() });
+              }
+            }
+            if (!due.length) {
+              console.log("[scheduled-publish] No scheduled stories became due in the last 45 minutes.");
+              process.exit(0);
+            }
+            console.log("[scheduled-publish] Newly due stories:", due);
+            const hook = process.env.CLOUDFLARE_DEPLOY_HOOK;
+            if (!hook) {
+              console.log("[scheduled-publish] CLOUDFLARE_DEPLOY_HOOK secret not set yet; skipping trigger.");
+              process.exit(0);
+            }
+            fetch(hook, { method: "POST" })
+              .then(r => {
+                console.log("[scheduled-publish] Triggered Cloudflare deploy hook, status:", r.status);
+                if (!r.ok) process.exit(1);
+              })
+              .catch(err => {
+                console.error("[scheduled-publish] Hook error:", err);
+                process.exit(1);
+              });
+          '

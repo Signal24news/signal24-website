@@ -11,7 +11,10 @@ const SITE = 'https://' + HOST;
 const WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
 
 async function main() {
-  if (process.env.VERCEL_ENV !== 'production') {
+  const isProd =
+    process.env.VERCEL_ENV === 'production' ||
+    (process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH === 'main');
+  if (!isProd) {
     console.log('[indexnow] skipped (not a production build)');
     return;
   }
