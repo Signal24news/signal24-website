@@ -3,6 +3,7 @@ import Image from 'next/image';
 import type { Article } from '@/lib/types';
 import { stripPhotoCredit } from '@/lib/format';
 import { TimeAgo } from './TimeAgo';
+import { BreakingBadge } from './BreakingBadge';
 import { CATEGORIES } from '@/lib/constants';
 
 function categoryName(slug: string) {
@@ -84,11 +85,11 @@ function Tile({ article, size }: { article: Article; size: 'lead' | 'half' | 'si
             <span className="rounded bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white md:text-[11px]">
               {categoryName(article.category)}
             </span>
-            {article.breaking && (
-              <span className="rounded bg-breaking px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white md:text-[11px]">
-                Breaking
-              </span>
-            )}
+            <BreakingBadge
+              breaking={article.breaking}
+              date={article.date}
+              className="rounded bg-breaking px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white md:text-[11px]"
+            />
           </div>
 
           {big ? (

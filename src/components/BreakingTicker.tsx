@@ -6,6 +6,8 @@ import { CATEGORIES } from '@/lib/constants';
 import { formatDate } from '@/lib/format';
 import type { Article } from '@/lib/types';
 
+import { isFreshBreaking } from './BreakingBadge';
+
 const AUTO_SLIDE_MS = 4800;
 
 export function BreakingTicker({
@@ -17,6 +19,7 @@ export function BreakingTicker({
 }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [nowMs, setNowMs] = useState<number | null>(null);
 
   const total = items.length;
   const safeIndex = total > 0 ? index % total : 0;
@@ -32,6 +35,12 @@ export function BreakingTicker({
   }, [total]);
 
   useEffect(() => {
+    setNowMs(Date.now());
+    const clock = setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => clearInterval(clock);
+  }, []);
+
+  useEffect(() => {
     if (paused || total <= 1) return;
     const timer = setInterval(next, AUTO_SLIDE_MS);
     return () => clearInterval(timer);
@@ -39,8 +48,11 @@ export function BreakingTicker({
 
   if (!total) return null;
 
+  const itemIsBreaking = (a: Article | undefined) =>
+    Boolean(a?.breaking) && (nowMs === null || isFreshBreaking(a?.breaking, a!.date, nowMs));
+
   const current = items[safeIndex];
-  const currentIsBreaking = Boolean(current?.breaking);
+  const currentIsBreaking = itemIsBreaking(current);
 
   return (
     <section
@@ -142,7 +154,7 @@ export function BreakingTicker({
                     className={`h-1.5 rounded-full transition-all ${
                       active
                         ? 'w-4 bg-white'
-                        : a.breaking
+                        : itemIsBreaking(a)
                           ? 'w-1.5 bg-red-300/70 hover:bg-white/80'
                           : 'w-1.5 bg-white/35 hover:bg-white/75'
                     }`}

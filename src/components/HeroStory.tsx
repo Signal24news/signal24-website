@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { Article } from '@/lib/types';
 import { formatDate, stripPhotoCredit } from '@/lib/format';
+import { BreakingBadge } from './BreakingBadge';
 import { CATEGORIES } from '@/lib/constants';
 
 export function HeroStory({ article }: { article: Article }) {
@@ -23,11 +24,11 @@ export function HeroStory({ article }: { article: Article }) {
             <span className="rounded bg-brand px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
               {cat}
             </span>
-            {article.breaking && (
-              <span className="rounded bg-breaking px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-                Breaking
-              </span>
-            )}
+            <BreakingBadge
+              breaking={article.breaking}
+              date={article.date}
+              className="rounded bg-breaking px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white"
+            />
           </div>
         </div>
         <div className="flex flex-col justify-center gap-4 p-6 md:p-10">

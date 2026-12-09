@@ -22,6 +22,7 @@ import { SourcesBox } from '@/components/SourcesBox';
 import { RelatedCoverage } from '@/components/RelatedCoverage';
 import { FactCheckVerdictCard } from '@/components/FactCheckVerdictCard';
 import { CorrectionBanner, CorrectionList } from '@/components/CorrectionNotes';
+import { BreakingBadge } from '@/components/BreakingBadge';
 import { extractSources } from '@/lib/sources';
 import { STORY_TYPES } from '@/lib/types';
 
@@ -251,11 +252,11 @@ export default async function ArticlePage({ params }: { params: { slug: string }
           >
             {type.label}
           </span>
-          {article.breaking && (
-            <span className="rounded bg-breaking px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-              Breaking
-            </span>
-          )}
+          <BreakingBadge
+            breaking={article.breaking}
+            date={article.date}
+            className="rounded bg-breaking px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white"
+          />
         </div>
 
         <h1 data-listen className="mt-4 text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">

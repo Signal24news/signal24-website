@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { Article } from "@/lib/types";
 import { stripPhotoCredit } from "@/lib/format";
 import { TimeAgo } from "./TimeAgo";
+import { BreakingBadge } from "./BreakingBadge";
 import { CATEGORIES } from "@/lib/constants";
 
 export function categoryName(slug: string) {
@@ -21,11 +22,11 @@ export function Kicker({
     <span
       className={`flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.1em] ${className}`}
     >
-      {article.breaking && (
-        <span className="rounded-sm bg-red-700 px-1.5 py-0.5 text-white">
-          Breaking
-        </span>
-      )}
+      <BreakingBadge
+        breaking={article.breaking}
+        date={article.date}
+        className="rounded-sm bg-red-700 px-1.5 py-0.5 text-white"
+      />
       <span className="text-brand-600 dark:text-brand-300">
         {categoryName(article.category)}
       </span>
