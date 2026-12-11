@@ -125,7 +125,7 @@ async function fetchLiveWireDispatches(claim) {
   if (!query || query.length < 3) return [];
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3200);
+  const timer = setTimeout(() => controller.abort(), 1800);
   try {
     const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
     const res = await fetch(url, {
@@ -140,7 +140,7 @@ async function fetchLiveWireDispatches(claim) {
     const items = [];
     const itemRe = /<item>([\s\S]*?)<\/item>/gi;
     let m;
-    while ((m = itemRe.exec(xml)) !== null && items.length < 7) {
+    while ((m = itemRe.exec(xml)) !== null && items.length < 6) {
       const block = m[1];
       const rawTitle = block.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '';
       const rawLink = block.match(/<link>([\s\S]*?)<\/link>/i)?.[1] || '';
@@ -157,7 +157,11 @@ async function fetchLiveWireDispatches(claim) {
       if (!title || !articleLink) continue;
 
       const domain = extractDomain(sourceUrl) || publisher || 'news.google.com';
-      const pubDate = rawDate ? new Date(rawDate).toISOString().slice(0, 10) : '';
+      const parsedDate = rawDate ? new Date(rawDate) : null;
+      const pubDate =
+        parsedDate && !Number.isNaN(parsedDate.getTime())
+          ? parsedDate.toISOString().slice(0, 10)
+          : '';
       items.push({
         title,
         publisher: publisher || domain,
@@ -205,7 +209,7 @@ function extractJsonObject(raw) {
 async function buildCacheKey(claim, languageCode, languageName) {
   const normClaim = claim.toLowerCase().replace(/\s+/g, ' ').trim();
   const normLang = `${languageCode}:${languageName}`.toLowerCase().trim();
-  const raw = new TextEncoder().encode(`v3|${normLang}|${normClaim}`);
+  const raw = new TextEncoder().encode(`v4|${normLang}|${normClaim}`);
   const digest = await crypto.subtle.digest('SHA-256', raw);
   const hash = Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
@@ -292,9 +296,17 @@ Return ONLY a valid JSON object matching this exact schema:
 
 async function callSingleGeminiModel({ apiKey, model, prompt }) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 14000);
+  const timeout = setTimeout(() => controller.abort(), 11000);
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const isGemini3 = /^gemini-3\./i.test(model);
+    const generationConfig = {
+      temperature: 0.15,
+      maxOutputTokens: 2048,
+      responseMimeType: 'application/json',
+      ...(isGemini3 ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}),
+    };
+
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -304,11 +316,7 @@ async function callSingleGeminiModel({ apiKey, model, prompt }) {
       signal: controller.signal,
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.15,
-          maxOutputTokens: 2048,
-          responseMimeType: 'application/json',
-        },
+        generationConfig,
       }),
     });
 
@@ -324,7 +332,9 @@ async function callSingleGeminiModel({ apiKey, model, prompt }) {
     const payload = await res.json();
     const candidate = payload?.candidates?.[0];
     const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
-    const rawText = parts
+    // Ignore internal thought parts so they never corrupt JSON extraction
+    const answerParts = parts.filter((p) => !p?.thought && typeof p?.text === 'string');
+    const rawText = (answerParts.length ? answerParts : parts)
       .map((p) => (typeof p?.text === 'string' ? p.text : ''))
       .join('\n')
       .trim();
@@ -347,10 +357,12 @@ async function callSingleGeminiModel({ apiKey, model, prompt }) {
 }
 
 async function queryGemini({ apiKey, envModel, prompt }) {
-  // Single primary high-RPM model first (1 API call per verification) + 1 clean backup
+  // Fast high-RPM model first + clean backups
   const models = [
-    ...new Set([envModel, 'gemini-3.5-flash-lite', 'gemini-3.6-flash'].filter(Boolean)),
-  ].slice(0, 2);
+    ...new Set(
+      [envModel, 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-flash-latest'].filter(Boolean),
+    ),
+  ].slice(0, 3);
 
   const failures = [];
   for (const model of models) {
