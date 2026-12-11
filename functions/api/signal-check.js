@@ -165,9 +165,16 @@ async function buildCacheKey(claim, languageCode, languageName) {
 
 function buildFactCheckPrompt({ claim, languageCode, languageName, contextSource, todayIso }) {
   const isAuto = !languageCode || languageCode === 'auto';
-  const languageDirective = isAuto
-    ? `AUTO-DETECT the exact language and writing script of the user's claim (for example: English, Urdu script, Roman Urdu in Latin letters, Arabic, Hindi, Spanish, French, Swahili, Chinese, Japanese, Turkish, etc.) and write ALL user-facing text fields strictly in that exact same language and script.`
-    : `Write ALL user-facing text fields strictly in ${languageName} (language code: ${languageCode}). If the requested language is "Roman Urdu", write natural Pakistani Roman Urdu using Latin letters (not Urdu Nastaliq script).`;
+  let languageDirective;
+  if (isAuto) {
+    languageDirective = `AUTO-DETECT the exact language and writing script of the user's claim (for example: English, Urdu Nastaliq script, Roman Urdu in Latin letters, Arabic, Hindi, Spanish, French, Swahili, Chinese, Japanese, Turkish, etc.) and write ALL user-facing text fields strictly in that exact same language and script.`;
+  } else if (languageCode === 'ur') {
+    languageDirective = `Write ALL user-facing text fields strictly in standard Urdu Nastaliq script (اردو), NEVER in Roman Urdu or Latin letters, even if the user typed the claim in Roman Urdu or English. Set "isRtl": true.`;
+  } else if (languageCode === 'ur-Latn') {
+    languageDirective = `Write ALL user-facing text fields strictly in natural Pakistani Roman Urdu using Latin letters (A-Z), NOT Urdu Nastaliq script. Set "isRtl": false.`;
+  } else {
+    languageDirective = `Write ALL user-facing text fields strictly in ${languageName} (language code: ${languageCode}) using its standard native script, even if the user typed the claim in English or another language.`;
+  }
 
   const sourceHint =
     contextSource && contextSource !== 'other'
@@ -178,7 +185,7 @@ function buildFactCheckPrompt({ claim, languageCode, languageName, contextSource
 Today's UTC date is ${todayIso}.
 
 TASK:
-Verify the following user-submitted claim using live web evidence and return a fair, neutral, non-partisan, evidence-based journalistic assessment.
+Verify the following user-submitted claim using live Google Search results whenever the search tool is available, and return a fair, neutral, non-partisan, evidence-based journalistic assessment.
 
 USER CLAIM:
 """
@@ -187,7 +194,7 @@ ${claim}
 ${sourceHint}
 
 VERIFICATION STANDARDS (STRICT):
-1. Check credible international and regional news agencies (Reuters, AP, BBC, AFP, Al Jazeera, Bloomberg, official government/UN/central-bank/sports-body statements, and reputable fact-checkers).
+1. ALWAYS use Google Search when available to check the latest credible international and regional news agencies (Reuters, AP, BBC, AFP, Al Jazeera, Bloomberg, official government/UN/central-bank/sports-body statements, and reputable fact-checkers).
 2. Choose ONE canonical "verdict" enum value:
    - "VERIFIED": Strongly confirmed by multiple credible primary or tier-1 news sources.
    - "MOSTLY_TRUE": Core claim is accurate, but minor detail or nuance needs clarification.
@@ -272,27 +279,25 @@ async function callSingleGeminiModel({ apiKey, model, prompt, useSearch }) {
 }
 
 async function queryGemini({ apiKey, envModel, prompt }) {
-  const uniqueModels = [
+  // Prioritize fast, high-RPM Flash-Lite first so free-tier quotas stay healthy
+  const primaryModels = [
     ...new Set(
       [
         envModel,
-        'gemini-flash-latest',
         'gemini-3.5-flash-lite',
-        'gemini-2.5-flash',
-        'gemini-2.5-flash-lite',
         'gemini-3.6-flash',
+        'gemini-flash-latest',
       ].filter(Boolean),
     ),
   ];
 
   const failures = [];
 
-  // Pass 1: Live Google Search Grounding (preferred)
-  for (const model of uniqueModels) {
+  // Pass 1: Live Google Search Grounding (try top 2 models to conserve RPM)
+  for (const model of primaryModels.slice(0, 2)) {
     const attempt = await callSingleGeminiModel({ apiKey, model, prompt, useSearch: true });
     if (attempt.ok) return attempt;
     failures.push(`${attempt.code}:${model}`);
-    // Stop early on invalid API key (401/403)
     if (attempt.code === 'HTTP_401' || attempt.code === 'HTTP_403') {
       const err = new Error(attempt.detail);
       err.code = attempt.code;
@@ -300,12 +305,11 @@ async function queryGemini({ apiKey, envModel, prompt }) {
     }
   }
 
-  // Pass 2: Fallback without Google Search tool (e.g., if search grounding quota is exhausted)
-  for (const model of uniqueModels.slice(0, 3)) {
-    const attempt = await callSingleGeminiModel({ apiKey, model, prompt, useSearch: false });
-    if (attempt.ok) return attempt;
-    failures.push(`${attempt.code}:${model}:plain`);
-  }
+  // Pass 2: Lightweight plain fallback on Flash-Lite (e.g., if Search Grounding quota is temporarily limited)
+  const fallbackModel = envModel || 'gemini-3.5-flash-lite';
+  const plain = await callSingleGeminiModel({ apiKey, model: fallbackModel, prompt, useSearch: false });
+  if (plain.ok) return plain;
+  failures.push(`${plain.code}:${fallbackModel}:plain`);
 
   const err = new Error(`All Gemini attempts failed: ${failures.join(', ')}`);
   err.code = failures[0] || 'UPSTREAM_FAILED';
