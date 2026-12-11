@@ -3,6 +3,7 @@ import { BreakingTicker } from '@/components/BreakingTicker';
 import { HomeHero } from '@/components/HomeHero';
 import { EditorsPicks, ExplainBand, HomeSection } from '@/components/HomeSection';
 import { NewsletterBox } from '@/components/NewsletterBox';
+import { SignalCheckBanner } from '@/components/SignalCheckBanner';
 import { getAllArticles, getTickerItems, getTopStories } from '@/lib/articles';
 import { CATEGORIES, SITE, type CategorySlug } from '@/lib/constants';
 import type { Article } from '@/lib/types';
@@ -65,6 +66,8 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-7xl px-4 pt-6 md:pt-8">
         <HomeHero lead={lead} side={side} latest={latestRail} />
+
+        <SignalCheckBanner />
 
         {sections.map((s) =>
           s.stories.length === 0 ? null : (

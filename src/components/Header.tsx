@@ -31,6 +31,15 @@ export function Header() {
           <span className="font-medium">Independent digital news · {SITE.tagline}</span>
           <ul className="flex items-center gap-5">
             <li>
+              <Link
+                href="/check"
+                className="inline-flex items-center gap-1.5 font-bold text-brand-200 hover:text-white hover:underline"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-300" aria-hidden />
+                Signal Check
+              </Link>
+            </li>
+            <li>
               <Link href="/#newsletter" className="font-semibold text-white hover:underline">
                 Newsletter
               </Link>
@@ -97,6 +106,17 @@ export function Header() {
 
           <div className="flex items-center gap-2">
             <Link
+              href="/check"
+              className={`hidden items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-extrabold tracking-wide transition xl:inline-flex ${
+                pathname === '/check'
+                  ? 'border-brand bg-brand/10 text-brand-700 dark:bg-brand/20 dark:text-brand-200'
+                  : 'border-brand/30 bg-brand/5 text-brand-700 hover:border-brand hover:bg-brand hover:text-white dark:border-brand/40 dark:bg-brand/15 dark:text-brand-200 dark:hover:bg-brand dark:hover:text-white'
+              }`}
+            >
+              <span className="h-2 w-2 rounded-full bg-brand motion-safe:animate-pulse" aria-hidden />
+              Signal Check
+            </Link>
+            <Link
               href="/search"
               aria-label="Search"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 text-neutral-800 transition hover:border-brand hover:text-brand-600 dark:border-neutral-800 dark:text-neutral-100"
@@ -124,6 +144,19 @@ export function Header() {
                 Top
               </Link>
             </li>
+            <li>
+              <Link
+                href="/check"
+                className={`inline-flex items-center gap-1.5 ${
+                  pathname === '/check'
+                    ? 'text-brand-600 dark:text-brand-300'
+                    : 'text-brand-600 dark:text-brand-300'
+                }`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
+                Signal Check
+              </Link>
+            </li>
             {CATEGORIES.map((c) => (
               <li key={c.slug}>
                 <Link
@@ -145,6 +178,16 @@ export function Header() {
           <div className="border-t border-neutral-200 bg-white lg:hidden dark:border-neutral-800 dark:bg-ink">
             <div className="mx-auto max-w-7xl px-4 py-4">
               <SearchBar compact />
+              <Link
+                href="/check"
+                className="mt-3 flex items-center justify-between rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm font-extrabold text-brand-700 dark:border-brand/40 dark:bg-brand/15 dark:text-brand-200"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-brand" aria-hidden />
+                  Signal Check · Live AI Fact-Checker
+                </span>
+                <span className="text-xs font-bold">80+ Languages →</span>
+              </Link>
               <ul className="mt-4 grid grid-cols-2 gap-1 text-[15px] font-semibold">
                 {CATEGORIES.map((c) => (
                   <li key={c.slug}>

@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArticleCard } from '@/components/ArticleCard';
+import { SignalCheckBanner } from '@/components/SignalCheckBanner';
 import { getArticlesByCategory } from '@/lib/articles';
 import { CATEGORIES, type CategorySlug } from '@/lib/constants';
 
@@ -36,6 +37,8 @@ export default async function CategoryPage({ params }: { params: { slug: string 
           {articles.length} {articles.length === 1 ? 'story' : 'stories'} in {cat.name}.
         </p>
       </header>
+
+      {cat.slug === 'fact-check' && <SignalCheckBanner compact />}
 
       {articles.length === 0 ? (
         <p className="rounded-lg border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500 dark:border-neutral-700">
