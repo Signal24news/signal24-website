@@ -15,14 +15,13 @@ const ALLOWED_CONFIDENCE = new Set(['HIGH', 'MEDIUM', 'LOW']);
 
 const RTL_BASES = new Set(['ar', 'ur', 'fa', 'he', 'ps', 'sd', 'ku', 'dv', 'yi', 'ug']);
 
-// Lightweight per-isolate sliding-window rate limiter (12 checks / 10 min per IP)
+// Lightweight per-isolate sliding-window rate limiter (15 checks / 10 min per IP)
 const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX_REQUESTS = 12;
+const RATE_MAX_REQUESTS = 15;
 const ipHits = new Map();
 
 function checkRateLimit(ip) {
   const now = Date.now();
-  // Periodic pruning to prevent unbounded memory growth
   if (ipHits.size > 2000) {
     for (const [k, list] of ipHits.entries()) {
       const fresh = list.filter((ts) => now - ts < RATE_WINDOW_MS);
@@ -85,13 +84,11 @@ function cleanText(str, maxLen = 600) {
 function extractJsonObject(raw) {
   if (!raw || typeof raw !== 'string') return null;
   const trimmed = raw.trim();
-  // 1. Direct parse
   try {
     return JSON.parse(trimmed);
   } catch {
     // continue
   }
-  // 2. Fenced JSON block
   const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
   if (fenced?.[1]) {
     try {
@@ -100,7 +97,6 @@ function extractJsonObject(raw) {
       // continue
     }
   }
-  // 3. First {...} object span
   const start = trimmed.indexOf('{');
   const end = trimmed.lastIndexOf('}');
   if (start !== -1 && end > start) {
@@ -159,7 +155,7 @@ function extractGroundingSources(candidate) {
 async function buildCacheKey(claim, languageCode, languageName) {
   const normClaim = claim.toLowerCase().replace(/\s+/g, ' ').trim();
   const normLang = `${languageCode}:${languageName}`.toLowerCase().trim();
-  const raw = new TextEncoder().encode(`v1|${normLang}|${normClaim}`);
+  const raw = new TextEncoder().encode(`v2|${normLang}|${normClaim}`);
   const digest = await crypto.subtle.digest('SHA-256', raw);
   const hash = Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
@@ -173,15 +169,16 @@ function buildFactCheckPrompt({ claim, languageCode, languageName, contextSource
     ? `AUTO-DETECT the exact language and writing script of the user's claim (for example: English, Urdu script, Roman Urdu in Latin letters, Arabic, Hindi, Spanish, French, Swahili, Chinese, Japanese, Turkish, etc.) and write ALL user-facing text fields strictly in that exact same language and script.`
     : `Write ALL user-facing text fields strictly in ${languageName} (language code: ${languageCode}). If the requested language is "Roman Urdu", write natural Pakistani Roman Urdu using Latin letters (not Urdu Nastaliq script).`;
 
-  const sourceHint = contextSource && contextSource !== 'other'
-    ? `Where the reader saw this claim: ${contextSource}.`
-    : '';
+  const sourceHint =
+    contextSource && contextSource !== 'other'
+      ? `Where the reader saw this claim: ${contextSource}.`
+      : '';
 
   return `You are Signal Check, the real-time fact-checking agent for Signal 24 (signal24.info), an independent global digital newsroom ("Fast. True. First.").
 Today's UTC date is ${todayIso}.
 
 TASK:
-Verify the following user-submitted claim using live Google Search results and return a fair, neutral, non-partisan, evidence-based journalistic assessment.
+Verify the following user-submitted claim using live web evidence and return a fair, neutral, non-partisan, evidence-based journalistic assessment.
 
 USER CLAIM:
 """
@@ -190,7 +187,7 @@ ${claim}
 ${sourceHint}
 
 VERIFICATION STANDARDS (STRICT):
-1. ALWAYS use Google Search to check the latest credible international and regional news agencies (Reuters, AP, BBC, AFP, Al Jazeera, Bloomberg, official government/UN/central-bank/sports-body statements, and reputable fact-checkers).
+1. Check credible international and regional news agencies (Reuters, AP, BBC, AFP, Al Jazeera, Bloomberg, official government/UN/central-bank/sports-body statements, and reputable fact-checkers).
 2. Choose ONE canonical "verdict" enum value:
    - "VERIFIED": Strongly confirmed by multiple credible primary or tier-1 news sources.
    - "MOSTLY_TRUE": Core claim is accurate, but minor detail or nuance needs clarification.
@@ -222,83 +219,111 @@ Return ONLY a single valid JSON object (no markdown fences, no commentary before
 }`;
 }
 
+async function callSingleGeminiModel({ apiKey, model, prompt, useSearch }) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 16000);
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const body = {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.15,
+        maxOutputTokens: 2500,
+        ...(useSearch ? {} : { responseMimeType: 'application/json' }),
+      },
+      ...(useSearch ? { tools: [{ google_search: {} }] } : {}),
+    };
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      signal: controller.signal,
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      return { ok: false, code: `HTTP_${res.status}`, detail: `${model} (${useSearch ? 'search' : 'plain'}) HTTP ${res.status}: ${errText.slice(0, 180)}` };
+    }
+
+    const payload = await res.json();
+    const candidate = payload?.candidates?.[0];
+    const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
+    const rawText = parts
+      .map((p) => (typeof p?.text === 'string' ? p.text : ''))
+      .join('\n')
+      .trim();
+
+    const parsed = extractJsonObject(rawText);
+    if (!parsed || !parsed.summary) {
+      return { ok: false, code: 'PARSE_FAILED', detail: `${model} returned unparseable JSON` };
+    }
+
+    const { sources, queries } = extractGroundingSources(candidate);
+    return { ok: true, parsed, sources, queries, model };
+  } catch (err) {
+    return { ok: false, code: 'FETCH_ERROR', detail: `${model} error: ${err?.message || String(err)}` };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function queryGemini({ apiKey, envModel, prompt }) {
-  const candidateModels = [
-    envModel,
-    'gemini-flash-latest',
-    'gemini-3.5-flash-lite',
-    'gemini-3.6-flash',
-    'gemini-3.8-flash',
-  ].filter(Boolean);
+  const uniqueModels = [
+    ...new Set(
+      [
+        envModel,
+        'gemini-flash-latest',
+        'gemini-3.5-flash-lite',
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-3.6-flash',
+      ].filter(Boolean),
+    ),
+  ];
 
-  const uniqueModels = [...new Set(candidateModels)];
-  let lastError = 'No Gemini model succeeded';
+  const failures = [];
 
+  // Pass 1: Live Google Search Grounding (preferred)
   for (const model of uniqueModels) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 24000);
-    try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          tools: [{ google_search: {} }],
-          generationConfig: {
-            temperature: 0.15,
-            maxOutputTokens: 1200,
-          },
-        }),
-      });
-
-      if (!res.ok) {
-        const errText = await res.text().catch(() => '');
-        lastError = `${model} HTTP ${res.status}: ${errText.slice(0, 180)}`;
-        continue;
-      }
-
-      const payload = await res.json();
-      const candidate = payload?.candidates?.[0];
-      const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
-      const rawText = parts
-        .map((p) => (typeof p?.text === 'string' ? p.text : ''))
-        .join('\n')
-        .trim();
-
-      const parsed = extractJsonObject(rawText);
-      if (!parsed || !parsed.summary) {
-        lastError = `${model} returned unparseable JSON`;
-        continue;
-      }
-
-      const { sources, queries } = extractGroundingSources(candidate);
-      return { parsed, sources, queries, model };
-    } catch (err) {
-      lastError = `${model} error: ${err?.message || String(err)}`;
-    } finally {
-      clearTimeout(timeout);
+    const attempt = await callSingleGeminiModel({ apiKey, model, prompt, useSearch: true });
+    if (attempt.ok) return attempt;
+    failures.push(`${attempt.code}:${model}`);
+    // Stop early on invalid API key (401/403)
+    if (attempt.code === 'HTTP_401' || attempt.code === 'HTTP_403') {
+      const err = new Error(attempt.detail);
+      err.code = attempt.code;
+      throw err;
     }
   }
 
-  throw new Error(lastError);
+  // Pass 2: Fallback without Google Search tool (e.g., if search grounding quota is exhausted)
+  for (const model of uniqueModels.slice(0, 3)) {
+    const attempt = await callSingleGeminiModel({ apiKey, model, prompt, useSearch: false });
+    if (attempt.ok) return attempt;
+    failures.push(`${attempt.code}:${model}:plain`);
+  }
+
+  const err = new Error(`All Gemini attempts failed: ${failures.join(', ')}`);
+  err.code = failures[0] || 'UPSTREAM_FAILED';
+  throw err;
 }
 
-export async function onRequestOptions({ request }) {
+export async function onRequestOptions(context) {
   return new Response(null, {
     status: 204,
     headers: {
-      ...corsHeaders(request),
+      ...corsHeaders(context.request),
       'Access-Control-Max-Age': '86400',
     },
   });
 }
 
-export async function onRequestPost({ request, env, waitUntil }) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
   const startedAt = Date.now();
 
   let body;
@@ -349,7 +374,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
         return jsonResponse(request, { ...cachedData, cached: true }, 200);
       }
     } catch {
-      // Cache unavailable locally; proceed directly
+      // Cache unavailable; continue without cache
     }
   }
 
@@ -370,7 +395,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     );
   }
 
-  const apiKey = String(env.GEMINI_API_KEY ?? '').trim();
+  const apiKey = String(env?.GEMINI_API_KEY ?? '').trim();
   if (!apiKey) {
     console.error(JSON.stringify({ event: 'signal_check', status: 'missing_api_key' }));
     return jsonResponse(
@@ -378,6 +403,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       {
         error:
           'Signal Check AI is not yet configured on this server. Add GEMINI_API_KEY in Cloudflare Pages environment variables.',
+        code: 'MISSING_API_KEY',
       },
       503,
     );
@@ -395,7 +421,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   try {
     const { parsed, sources, queries, model } = await queryGemini({
       apiKey,
-      envModel: String(env.GEMINI_MODEL ?? '').trim(),
+      envModel: String(env?.GEMINI_MODEL ?? '').trim(),
       prompt,
     });
 
@@ -438,19 +464,23 @@ export async function onRequestPost({ request, env, waitUntil }) {
       cached: false,
     };
 
-    // Store in Cloudflare Edge Cache for 10 minutes
+    // Safely store in Cloudflare Edge Cache for 10 minutes (never fail response if caching fails)
     if (cache && cacheKey) {
-      const toCache = new Response(JSON.stringify(result), {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'public, max-age=600',
-        },
-      });
-      if (typeof waitUntil === 'function') {
-        waitUntil(cache.put(cacheKey, toCache));
-      } else {
-        await cache.put(cacheKey, toCache).catch(() => {});
+      try {
+        const toCache = new Response(JSON.stringify(result), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'public, max-age=600',
+          },
+        });
+        if (typeof context.waitUntil === 'function') {
+          context.waitUntil(cache.put(cacheKey, toCache).catch(() => {}));
+        } else {
+          await cache.put(cacheKey, toCache).catch(() => {});
+        }
+      } catch {
+        // Ignore cache write errors
       }
     }
 
@@ -469,10 +499,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
     return jsonResponse(request, result, 200);
   } catch (err) {
+    const code = err?.code || 'UPSTREAM_ERROR';
     console.error(
       JSON.stringify({
         event: 'signal_check',
         status: 'error',
+        code,
         lang: languageCode,
         message: err?.message || String(err),
         latencyMs: Date.now() - startedAt,
@@ -483,8 +515,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
       {
         error:
           'Signal Check could not complete live verification right now. Please try again in a moment.',
+        code,
       },
-      502,
+      503,
     );
   }
 }
