@@ -405,9 +405,8 @@ export async function onRequestPost(context) {
     return jsonResponse(
       request,
       {
-        error:
-          'Signal Check AI is not yet configured on this server. Add GEMINI_API_KEY in Cloudflare Pages environment variables.',
-        code: 'MISSING_API_KEY',
+        error: 'Signal Check is temporarily unavailable. Please try again shortly.',
+        code: 'SERVICE_UNCONFIGURED',
       },
       503,
     );
@@ -444,8 +443,10 @@ export async function onRequestPost(context) {
         ? parsed.isRtl
         : isRtlCode(languageCode);
 
+    const refStamp = new Date().toISOString().replace(/[-:T]/g, '').slice(2, 12);
     const result = {
       ok: true,
+      refId: `S24-${refStamp}`,
       claim,
       claimSummary: cleanText(parsed.claimSummary || claim, 220),
       verdict,
@@ -461,10 +462,8 @@ export async function onRequestPost(context) {
       keyFindings,
       whatsMissing: cleanText(parsed.whatsMissing || '', 500),
       sources,
-      searchQueries: queries,
       grounded: sources.length > 0 || queries.length > 0,
       checkedAt: new Date().toISOString(),
-      model,
       cached: false,
     };
 
@@ -518,8 +517,7 @@ export async function onRequestPost(context) {
       request,
       {
         error:
-          'Signal Check could not complete live verification right now. Please try again in a moment.',
-        code,
+          'Unable to complete verification at this moment. Please try again shortly.',
       },
       503,
     );

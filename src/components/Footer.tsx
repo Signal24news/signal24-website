@@ -54,7 +54,7 @@ export function Footer() {
             <h3 className="text-xs font-bold uppercase tracking-wider text-white">Signal 24</h3>
             <ul className="mt-3 space-y-2 text-sm">
               {[
-                { href: '/check', label: 'Signal Check (AI Fact-Checker)' },
+                { href: '/check', label: 'Signal Check' },
                 { href: '/about', label: 'About' },
                 { href: '/team', label: 'Our newsroom' },
                 { href: '/contact', label: 'Contact' },

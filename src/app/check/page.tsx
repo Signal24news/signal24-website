@@ -1,40 +1,38 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { SignalCheckClient } from './SignalCheckClient';
+import { SignalCheckClient, type DeskStorySummary } from './SignalCheckClient';
+import { getAllArticles } from '@/lib/articles';
 import { SITE } from '@/lib/constants';
 
 export const metadata: Metadata = {
-  title: 'Signal Check — Live AI Fact-Checker in 80+ Languages',
+  title: 'Signal Check — Global Verification Desk',
   description:
-    'Verify any viral claim, WhatsApp forward, or breaking news rumor in seconds. Signal Check uses live Google Search grounding to deliver sourced verdicts in every major world language.',
+    'Verify circulating headlines, quotes, and viral forwards in 80+ global languages with Signal 24’s independent verification desk.',
   alternates: { canonical: '/check' },
   openGraph: {
-    title: 'Signal Check — Live AI Fact-Checker | Signal 24',
+    title: 'Signal Check — Global Verification Desk | Signal 24',
     description:
-      'Verify breaking rumors, headlines, and viral forwards in 80+ global languages with live web sources.',
+      'Independent claim verification across 80+ global languages from Signal 24.',
     url: `${SITE.url}/check`,
     siteName: SITE.name,
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Signal Check — Live AI Fact-Checker | Signal 24',
+    title: 'Signal Check — Global Verification Desk | Signal 24',
     description:
-      'Verify any viral claim or breaking rumor in seconds across 80+ global languages.',
+      'Verify circulating claims, quotes, and breaking rumors in 80+ languages on Signal 24.',
   },
 };
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Signal Check by Signal 24',
+  '@type': 'WebPage',
+  name: 'Signal Check — Signal 24 Verification Desk',
   url: `${SITE.url}/check`,
-  applicationCategory: 'NewsApplication',
-  operatingSystem: 'Any',
   inLanguage: 'mul',
-  isAccessibleForFree: true,
   description:
-    'Live AI fact-checking tool grounded in Google Search that verifies breaking claims and viral forwards across 80+ world languages.',
+    'Global verification desk by Signal 24 for checking circulating claims, quotes, and breaking headlines across 80+ world languages.',
   publisher: {
     '@type': 'NewsMediaOrganization',
     name: SITE.name,
@@ -42,7 +40,20 @@ const jsonLd = {
   },
 };
 
-export default function SignalCheckPage() {
+export default async function SignalCheckPage() {
+  const all = await getAllArticles();
+  const deskStories: DeskStorySummary[] = all
+    .filter((a) => a.category === 'fact-check' || a.category === 'explainers')
+    .slice(0, 5)
+    .map((a) => ({
+      slug: a.slug,
+      title: a.title,
+      category: a.category,
+      author: a.author,
+      date: a.date,
+      claimVerdict: a.claimVerdict,
+    }));
+
   return (
     <>
       <script
@@ -51,17 +62,19 @@ export default function SignalCheckPage() {
       />
       <Suspense
         fallback={
-          <div className="mx-auto max-w-4xl px-4 py-14 text-center">
-            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand">
-              Signal Check · Live AI Fact-Checker
-            </p>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight md:text-4xl">
-              Verify any viral claim in seconds.
-            </h1>
+          <div className="mx-auto max-w-7xl px-4 py-10">
+            <div className="border-t-[3px] border-neutral-950 pt-5 dark:border-white">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-600 dark:text-brand-300">
+                Signal 24 · Verification Desk
+              </p>
+              <h1 className="mt-3 text-3xl font-extrabold tracking-tight md:text-[2.5rem]">
+                Signal Check
+              </h1>
+            </div>
           </div>
         }
       >
-        <SignalCheckClient />
+        <SignalCheckClient deskStories={deskStories} />
       </Suspense>
     </>
   );

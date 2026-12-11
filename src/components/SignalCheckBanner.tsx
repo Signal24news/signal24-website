@@ -24,46 +24,38 @@ export function SignalCheckBanner({ compact = false }: Props) {
 
   return (
     <section
-      aria-label="Signal Check — Live AI Fact-Checker"
-      className={`relative overflow-hidden rounded-2xl border border-brand/25 bg-gradient-to-br from-[#0E1733] via-[#131F45] to-[#0E1733] text-white shadow-lg ${
-        compact ? 'my-6 p-5 md:p-6' : 'my-10 p-6 md:p-8'
+      aria-label="Signal Check — Global Verification Desk"
+      className={`border-y border-neutral-200 bg-[#F7F8FA] dark:border-neutral-800 dark:bg-[#141414] ${
+        compact ? 'my-6 px-5 py-5 md:px-6' : 'my-10 px-5 py-6 md:px-8 md:py-7'
       }`}
     >
-      {/* Subtle brand glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-brand/25 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-24 left-10 h-56 w-56 rounded-full bg-emerald-500/15 blur-3xl"
-      />
-
-      <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-white motion-safe:animate-pulse" />
-              Signal Check AI
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <div className="max-w-xl border-l-[3px] border-brand-600 pl-4">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em]">
+            <span className="text-brand-600 dark:text-brand-300">Signal Check</span>
+            <span className="text-neutral-400" aria-hidden>
+              ·
             </span>
-            <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-brand-100">
-              80+ Global Languages · Live Web Sources
+            <span className="text-neutral-600 dark:text-neutral-400">Verification Desk</span>
+            <span className="text-neutral-400" aria-hidden>
+              ·
             </span>
+            <span className="text-neutral-500 dark:text-neutral-400">80+ Languages</span>
           </div>
 
-          <h2 className="mt-3 text-xl font-extrabold tracking-tight text-white md:text-2xl">
-            Saw a viral claim or WhatsApp forward? Verify it in seconds.
+          <h2 className="mt-1.5 text-xl font-extrabold tracking-tight text-neutral-950 md:text-[1.45rem] dark:text-white">
+            Verify a circulating claim or breaking rumor
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#C9D2EA]">
-            Paste any breaking headline, rumor, or social post in <strong className="text-white">any language worldwide</strong>.
-            Signal Check searches live global reporting and gives you a sourced verdict card.
+          <p className="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+            Paste a headline, quote, or forwarded message in any language to cross-check it against
+            international reporting and public records.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="w-full lg:max-w-lg">
           <div className="flex flex-col gap-2 sm:flex-row">
             <label htmlFor="home-signal-check-input" className="sr-only">
-              Enter a viral claim or headline to verify
+              Enter a claim or headline to verify
             </label>
             <input
               id="home-signal-check-input"
@@ -71,29 +63,23 @@ export function SignalCheckBanner({ compact = false }: Props) {
               value={claim}
               onChange={(e) => setClaim(e.target.value)}
               maxLength={400}
-              placeholder="Paste a claim in English, اردو, العربية, Español, 中文…"
-              className="min-w-0 flex-1 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm text-white placeholder-[#A7B5DC] backdrop-blur-sm outline-none transition focus:border-brand-300 focus:bg-white/15 focus:ring-2 focus:ring-brand/40"
+              placeholder="Enter a headline, quote, or viral claim…"
+              className="min-w-0 flex-1 rounded-sm border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-950 placeholder-neutral-400 outline-none transition focus:border-brand-600 focus:ring-1 focus:ring-brand-600 dark:border-neutral-700 dark:bg-[#0F0F0F] dark:text-white dark:focus:border-brand-300"
             />
             <button
               type="submit"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="shrink-0 rounded-sm bg-[#0E1733] px-5 py-2.5 text-xs font-extrabold uppercase tracking-[0.12em] text-white transition hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-500"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <path
-                  d="M9 12.75 11.25 15 15 9.75m5.25 2.25a8.25 8.25 0 1 1-16.5 0 8.25 8.25 0 0 1 16.5 0Z"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
               Verify Claim
             </button>
           </div>
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#A7B5DC]">
-            <span>Works with Urdu, Arabic, Hindi, Spanish, French, Chinese &amp; 75+ more</span>
-            <Link href="/check" className="font-semibold text-white underline-offset-2 hover:underline">
-              Open full Signal Check →
+          <div className="mt-2 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
+            <span>Global coverage · English, Urdu, Arabic, Spanish, Chinese &amp; more</span>
+            <Link
+              href="/check"
+              className="shrink-0 font-bold text-brand-600 hover:underline dark:text-brand-300"
+            >
+              Open desk →
             </Link>
           </div>
         </form>
