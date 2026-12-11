@@ -1,6 +1,7 @@
 // Cloudflare Pages Function: POST /api/signal-check
-// Live AI Fact-Checker ("Signal Check") powered by Google AI Studio / Gemini API
-// with live Google Search Grounding, global multilingual output, edge caching,
+// Signal Check — Signal 24 Global Verification Desk backend.
+// Fetches live wire dispatches (free, sub-second) + runs a single fast Gemini
+// structured JSON assessment with multi-language & RTL support, edge caching,
 // and per-IP rate limiting. GEMINI_API_KEY stays strictly server-side.
 
 const ALLOWED_VERDICTS = new Set([
@@ -15,9 +16,9 @@ const ALLOWED_CONFIDENCE = new Set(['HIGH', 'MEDIUM', 'LOW']);
 
 const RTL_BASES = new Set(['ar', 'ur', 'fa', 'he', 'ps', 'sd', 'ku', 'dv', 'yi', 'ug']);
 
-// Lightweight per-isolate sliding-window rate limiter (15 checks / 10 min per IP)
+// Per-isolate sliding-window rate limiter (20 checks / 10 min per IP)
 const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX_REQUESTS = 15;
+const RATE_MAX_REQUESTS = 20;
 const ipHits = new Map();
 
 function checkRateLimit(ip) {
@@ -81,6 +82,98 @@ function cleanText(str, maxLen = 600) {
     .slice(0, maxLen);
 }
 
+function decodeXmlEntities(str = '') {
+  return String(str)
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .trim();
+}
+
+function extractDomain(urlStr) {
+  try {
+    const u = new URL(urlStr);
+    return u.hostname.replace(/^www\./i, '');
+  } catch {
+    return '';
+  }
+}
+
+function buildSearchQuery(claim) {
+  // Strip filler punctuation and common Roman Urdu/English question words to get crisp wire search terms
+  const stopwords = new Set([
+    'kya', 'hai', 'hain', 'ho', 'gaya', 'gayi', 'kar', 'diya', 'diye', 'ke', 'ki', 'ka', 'ko',
+    'ne', 'se', 'par', 'mein', 'me', 'ye', 'yeh', 'woh', 'wo', 'aur', 'ya', 'toh', 'bhi',
+    'did', 'does', 'has', 'have', 'had', 'was', 'were', 'are', 'is', 'the', 'this', 'that',
+    'been', 'being', 'from', 'with', 'about', 'into', 'today', 'really', 'true', 'false',
+    'fake', 'viral', 'rumor', 'news', 'claim', 'please', 'check', 'verify', 'mukammal', 'bilkul',
+  ]);
+  const words = claim
+    .replace(/[?"'“”‘’()[\]{},.!;:—–-]/g, ' ')
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter((w) => w.length >= 2 && !stopwords.has(w.toLowerCase()));
+  const selected = words.length >= 2 ? words.slice(0, 9) : claim.split(/\s+/).slice(0, 8);
+  return selected.join(' ').trim();
+}
+
+async function fetchLiveWireDispatches(claim) {
+  const query = buildSearchQuery(claim);
+  if (!query || query.length < 3) return [];
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3200);
+  try {
+    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'Signal24-VerificationDesk/1.0 (+https://signal24.info)',
+        Accept: 'application/rss+xml, application/xml, text/xml',
+      },
+      signal: controller.signal,
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const items = [];
+    const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+    let m;
+    while ((m = itemRe.exec(xml)) !== null && items.length < 7) {
+      const block = m[1];
+      const rawTitle = block.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '';
+      const rawLink = block.match(/<link>([\s\S]*?)<\/link>/i)?.[1] || '';
+      const rawDate = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i)?.[1] || '';
+      const sourceMatch = block.match(/<source(?:\s+url="([^"]*)")?[^>]*>([\s\S]*?)<\/source>/i);
+
+      const publisher = cleanText(decodeXmlEntities(sourceMatch?.[2] || ''), 60);
+      const sourceUrl = decodeXmlEntities(sourceMatch?.[1] || '');
+      const articleLink = decodeXmlEntities(rawLink);
+      let title = cleanText(decodeXmlEntities(rawTitle), 180);
+      if (publisher && title.endsWith(` - ${publisher}`)) {
+        title = title.slice(0, -(publisher.length + 3)).trim();
+      }
+      if (!title || !articleLink) continue;
+
+      const domain = extractDomain(sourceUrl) || publisher || 'news.google.com';
+      const pubDate = rawDate ? new Date(rawDate).toISOString().slice(0, 10) : '';
+      items.push({
+        title,
+        publisher: publisher || domain,
+        domain,
+        url: articleLink,
+        pubDate,
+      });
+    }
+    return items;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function extractJsonObject(raw) {
   if (!raw || typeof raw !== 'string') return null;
   const trimmed = raw.trim();
@@ -109,53 +202,10 @@ function extractJsonObject(raw) {
   return null;
 }
 
-function extractDomain(urlStr) {
-  try {
-    const u = new URL(urlStr);
-    return u.hostname.replace(/^www\./i, '');
-  } catch {
-    return '';
-  }
-}
-
-function extractGroundingSources(candidate) {
-  const meta = candidate?.groundingMetadata;
-  const chunks = Array.isArray(meta?.groundingChunks) ? meta.groundingChunks : [];
-  const seen = new Set();
-  const sources = [];
-
-  for (const chunk of chunks) {
-    const uri = chunk?.web?.uri;
-    const rawTitle = chunk?.web?.title;
-    if (!uri || typeof uri !== 'string' || !/^https?:\/\//i.test(uri)) continue;
-    const key = uri.trim();
-    if (seen.has(key)) continue;
-    seen.add(key);
-
-    const domain = extractDomain(key);
-    const title = cleanText(rawTitle || domain || 'Web source', 120);
-    sources.push({
-      title,
-      url: key,
-      domain: domain || title,
-    });
-    if (sources.length >= 6) break;
-  }
-
-  const queries = Array.isArray(meta?.webSearchQueries)
-    ? meta.webSearchQueries
-        .map((q) => cleanText(q, 120))
-        .filter(Boolean)
-        .slice(0, 4)
-    : [];
-
-  return { sources, queries };
-}
-
 async function buildCacheKey(claim, languageCode, languageName) {
   const normClaim = claim.toLowerCase().replace(/\s+/g, ' ').trim();
   const normLang = `${languageCode}:${languageName}`.toLowerCase().trim();
-  const raw = new TextEncoder().encode(`v2|${normLang}|${normClaim}`);
+  const raw = new TextEncoder().encode(`v3|${normLang}|${normClaim}`);
   const digest = await crypto.subtle.digest('SHA-256', raw);
   const hash = Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
@@ -163,7 +213,14 @@ async function buildCacheKey(claim, languageCode, languageName) {
   return new Request(`https://signal24.info/__cache/signal-check/${hash}`, { method: 'GET' });
 }
 
-function buildFactCheckPrompt({ claim, languageCode, languageName, contextSource, todayIso }) {
+function buildFactCheckPrompt({
+  claim,
+  languageCode,
+  languageName,
+  contextSource,
+  todayIso,
+  dispatches,
+}) {
   const isAuto = !languageCode || languageCode === 'auto';
   let languageDirective;
   if (isAuto) {
@@ -178,37 +235,43 @@ function buildFactCheckPrompt({ claim, languageCode, languageName, contextSource
 
   const sourceHint =
     contextSource && contextSource !== 'other'
-      ? `Where the reader saw this claim: ${contextSource}.`
+      ? `Channel where reader saw this claim: ${contextSource}.`
       : '';
 
-  return `You are Signal Check, the real-time fact-checking agent for Signal 24 (signal24.info), an independent global digital newsroom ("Fast. True. First.").
+  const dispatchBlock = dispatches.length
+    ? `\nLIVE WIRE DISPATCHES RETRIEVED ON ${todayIso}:\n${dispatches
+        .map((d, i) => `[${i + 1}] ${d.publisher} (${d.pubDate || todayIso}): "${d.title}"`)
+        .join('\n')}\n`
+    : '\nLIVE WIRE DISPATCHES: None directly matched the query terms.\n';
+
+  return `You are a senior fact-checking editor at Signal 24 (signal24.info), an independent global newsroom ("Fast. True. First.").
 Today's UTC date is ${todayIso}.
 
 TASK:
-Verify the following user-submitted claim using live Google Search results whenever the search tool is available, and return a fair, neutral, non-partisan, evidence-based journalistic assessment.
+Assess the following claim with Reuters/AP-style editorial rigor, using the live wire dispatches below alongside verified public facts.
 
 USER CLAIM:
 """
 ${claim}
 """
 ${sourceHint}
+${dispatchBlock}
 
 VERIFICATION STANDARDS (STRICT):
-1. ALWAYS use Google Search when available to check the latest credible international and regional news agencies (Reuters, AP, BBC, AFP, Al Jazeera, Bloomberg, official government/UN/central-bank/sports-body statements, and reputable fact-checkers).
+1. Prioritize the LIVE WIRE DISPATCHES above when they directly address the claim (note their dates and publishers).
 2. Choose ONE canonical "verdict" enum value:
-   - "VERIFIED": Strongly confirmed by multiple credible primary or tier-1 news sources.
-   - "MOSTLY_TRUE": Core claim is accurate, but minor detail or nuance needs clarification.
-   - "MISLEADING": Contains a kernel of truth, outdated footage/context, exaggeration, or omits crucial facts that change the meaning.
-   - "FALSE": Directly contradicted by credible evidence, official records, or debunked by reputable reporting.
-   - "UNVERIFIED": Developing story, no credible corroboration found yet, or claim is too vague/unprovable right now. NEVER guess "VERIFIED" or "FALSE" without clear evidence.
+   - "VERIFIED": Strongly confirmed by primary records or multiple credible wire reports.
+   - "MOSTLY_TRUE": Accurate in substance, but minor detail or caveat needs clarification.
+   - "MISLEADING": Contains a partial truth, outdated context, exaggeration, or omits key facts that distort the claim.
+   - "FALSE": Directly contradicted by official records, established facts, or credible reporting.
+   - "UNVERIFIED": Developing event, no credible corroboration found yet, or claim cannot be confirmed with available public records. NEVER guess "VERIFIED" or "FALSE" on an unconfirmed breaking rumor.
 3. Choose ONE "confidence" enum value: "HIGH", "MEDIUM", or "LOW".
-4. NEVER fabricate statistics, quotes, dates, or URLs. Separate confirmed facts from allegations.
-5. Keep tone crisp, neutral, and journalistic (no lecturing, no partisan adjectives, no em dashes).
+4. NEVER fabricate statistics, quotes, dates, or sources. Keep tone crisp, neutral, and journalistic (no lecturing, no em dashes, never mention AI or language models).
+5. In "usedSourceIndexes", include ONLY the 1-based integers (e.g. [1, 3]) of LIVE WIRE DISPATCHES above that directly relate to and inform your assessment. Return [] if none of the dispatches are relevant.
 6. LANGUAGE RULE: ${languageDirective}
-7. Set "isRtl" to true ONLY if the output text is written in a right-to-left script (such as Arabic, Urdu Nastaliq, Persian, Hebrew, Pashto, Sindhi, Kurdish, Dhivehi). Set "isRtl" to false for Latin/Cyrillic/CJK/Indic/Roman Urdu scripts.
+7. Set "isRtl" to true ONLY if the output text is written in a right-to-left script (Arabic, Urdu Nastaliq, Persian, Hebrew, Pashto, Sindhi, Kurdish, Dhivehi). Set "isRtl" to false for Latin/Cyrillic/CJK/Indic/Roman Urdu scripts.
 
-OUTPUT FORMAT:
-Return ONLY a single valid JSON object (no markdown fences, no commentary before or after the JSON) with this exact schema:
+Return ONLY a valid JSON object matching this exact schema:
 {
   "verdict": "VERIFIED | MOSTLY_TRUE | MISLEADING | UNVERIFIED | FALSE",
   "verdictLabel": "Localized short verdict label in the output language (e.g. Verified, Misleading, False, غلط, مضلل, Falso, Faux)",
@@ -216,31 +279,22 @@ Return ONLY a single valid JSON object (no markdown fences, no commentary before
   "detectedLanguage": "Name of the output language used (e.g. English, Urdu, Roman Urdu, Arabic, Spanish)",
   "isRtl": false,
   "claimSummary": "Clean 1-sentence restatement of the claim in the output language (max 180 chars)",
-  "summary": "2 to 3 crisp sentences delivering the clear fact-check conclusion in the output language",
+  "summary": "2 to 3 crisp journalistic sentences delivering the clear verification conclusion in the output language",
   "keyFindings": [
     "Concise verified fact or finding #1 in the output language",
     "Concise verified fact or finding #2 in the output language",
     "Concise verified fact or finding #3 in the output language"
   ],
-  "whatsMissing": "1 to 2 sentences explaining crucial missing context, nuance, or what to watch next in the output language"
+  "whatsMissing": "1 to 2 sentences explaining missing context, caveats, or what remains unclear in the output language",
+  "usedSourceIndexes": [1, 2]
 }`;
 }
 
-async function callSingleGeminiModel({ apiKey, model, prompt, useSearch }) {
+async function callSingleGeminiModel({ apiKey, model, prompt }) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 16000);
+  const timeout = setTimeout(() => controller.abort(), 14000);
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-    const body = {
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.15,
-        maxOutputTokens: 2500,
-        ...(useSearch ? {} : { responseMimeType: 'application/json' }),
-      },
-      ...(useSearch ? { tools: [{ google_search: {} }] } : {}),
-    };
-
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -248,12 +302,23 @@ async function callSingleGeminiModel({ apiKey, model, prompt, useSearch }) {
         'x-goog-api-key': apiKey,
       },
       signal: controller.signal,
-      body: JSON.stringify(body),
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.15,
+          maxOutputTokens: 2048,
+          responseMimeType: 'application/json',
+        },
+      }),
     });
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
-      return { ok: false, code: `HTTP_${res.status}`, detail: `${model} (${useSearch ? 'search' : 'plain'}) HTTP ${res.status}: ${errText.slice(0, 180)}` };
+      return {
+        ok: false,
+        code: `HTTP_${res.status}`,
+        detail: `${model} HTTP ${res.status}: ${errText.slice(0, 180)}`,
+      };
     }
 
     const payload = await res.json();
@@ -269,33 +334,27 @@ async function callSingleGeminiModel({ apiKey, model, prompt, useSearch }) {
       return { ok: false, code: 'PARSE_FAILED', detail: `${model} returned unparseable JSON` };
     }
 
-    const { sources, queries } = extractGroundingSources(candidate);
-    return { ok: true, parsed, sources, queries, model };
+    return { ok: true, parsed, model };
   } catch (err) {
-    return { ok: false, code: 'FETCH_ERROR', detail: `${model} error: ${err?.message || String(err)}` };
+    return {
+      ok: false,
+      code: 'FETCH_ERROR',
+      detail: `${model} error: ${err?.message || String(err)}`,
+    };
   } finally {
     clearTimeout(timeout);
   }
 }
 
 async function queryGemini({ apiKey, envModel, prompt }) {
-  // Prioritize fast, high-RPM Flash-Lite first so free-tier quotas stay healthy
-  const primaryModels = [
-    ...new Set(
-      [
-        envModel,
-        'gemini-3.5-flash-lite',
-        'gemini-3.6-flash',
-        'gemini-flash-latest',
-      ].filter(Boolean),
-    ),
-  ];
+  // Single primary high-RPM model first (1 API call per verification) + 1 clean backup
+  const models = [
+    ...new Set([envModel, 'gemini-3.5-flash-lite', 'gemini-3.6-flash'].filter(Boolean)),
+  ].slice(0, 2);
 
   const failures = [];
-
-  // Pass 1: Live Google Search Grounding (try top 2 models to conserve RPM)
-  for (const model of primaryModels.slice(0, 2)) {
-    const attempt = await callSingleGeminiModel({ apiKey, model, prompt, useSearch: true });
+  for (const model of models) {
+    const attempt = await callSingleGeminiModel({ apiKey, model, prompt });
     if (attempt.ok) return attempt;
     failures.push(`${attempt.code}:${model}`);
     if (attempt.code === 'HTTP_401' || attempt.code === 'HTTP_403') {
@@ -305,13 +364,7 @@ async function queryGemini({ apiKey, envModel, prompt }) {
     }
   }
 
-  // Pass 2: Lightweight plain fallback on Flash-Lite (e.g., if Search Grounding quota is temporarily limited)
-  const fallbackModel = envModel || 'gemini-3.5-flash-lite';
-  const plain = await callSingleGeminiModel({ apiKey, model: fallbackModel, prompt, useSearch: false });
-  if (plain.ok) return plain;
-  failures.push(`${plain.code}:${fallbackModel}:plain`);
-
-  const err = new Error(`All Gemini attempts failed: ${failures.join(', ')}`);
+  const err = new Error(`Verification backend failed: ${failures.join(', ')}`);
   err.code = failures[0] || 'UPSTREAM_FAILED';
   throw err;
 }
@@ -334,7 +387,7 @@ export async function onRequestPost(context) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse(request, { error: 'Invalid JSON request body.' }, 400);
+    return jsonResponse(request, { error: 'Invalid request format.' }, 400);
   }
 
   const claim = String(body?.claim ?? '').replace(/\s+/g, ' ').trim();
@@ -345,7 +398,7 @@ export async function onRequestPost(context) {
   if (claim.length < 8) {
     return jsonResponse(
       request,
-      { error: 'Please enter a full claim or headline (at least 8 characters) to verify.' },
+      { error: 'Please enter a complete claim, quote, or headline (at least 8 characters).' },
       400,
     );
   }
@@ -357,7 +410,7 @@ export async function onRequestPost(context) {
     );
   }
 
-  // Check Cloudflare Edge Cache first (viral deduplication: saves quota on trending rumors)
+  // Check Cloudflare Edge Cache first (instant response on trending claims)
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   let cacheKey = null;
   if (cache) {
@@ -378,11 +431,11 @@ export async function onRequestPost(context) {
         return jsonResponse(request, { ...cachedData, cached: true }, 200);
       }
     } catch {
-      // Cache unavailable; continue without cache
+      // Cache unavailable; proceed directly
     }
   }
 
-  // Apply per-IP rate limiting for uncached live Gemini calls
+  // Apply per-IP rate limiting for uncached calls
   const clientIp =
     request.headers.get('CF-Connecting-IP') ||
     request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
@@ -404,25 +457,28 @@ export async function onRequestPost(context) {
     console.error(JSON.stringify({ event: 'signal_check', status: 'missing_api_key' }));
     return jsonResponse(
       request,
-      {
-        error: 'Signal Check is temporarily unavailable. Please try again shortly.',
-        code: 'SERVICE_UNCONFIGURED',
-      },
+      { error: 'Signal Check is temporarily unavailable. Please try again shortly.' },
       503,
     );
   }
 
   const todayIso = new Date().toISOString().slice(0, 10);
-  const prompt = buildFactCheckPrompt({
-    claim,
-    languageCode,
-    languageName,
-    contextSource,
-    todayIso,
-  });
 
   try {
-    const { parsed, sources, queries, model } = await queryGemini({
+    // 1. Fetch live wire dispatches (free, ~300ms, never throws)
+    const dispatches = await fetchLiveWireDispatches(claim);
+
+    // 2. Run single fast structured JSON assessment
+    const prompt = buildFactCheckPrompt({
+      claim,
+      languageCode,
+      languageName,
+      contextSource,
+      todayIso,
+      dispatches,
+    });
+
+    const { parsed, model } = await queryGemini({
       apiKey,
       envModel: String(env?.GEMINI_MODEL ?? '').trim(),
       prompt,
@@ -439,9 +495,21 @@ export async function onRequestPost(context) {
       : [];
 
     const rtl =
-      typeof parsed.isRtl === 'boolean'
-        ? parsed.isRtl
-        : isRtlCode(languageCode);
+      typeof parsed.isRtl === 'boolean' ? parsed.isRtl : isRtlCode(languageCode);
+
+    // Map only the live wire dispatches that Gemini confirmed were directly relevant
+    const usedIndices = Array.isArray(parsed.usedSourceIndexes)
+      ? [...new Set(parsed.usedSourceIndexes.map((n) => Number(n)).filter((n) => Number.isInteger(n)))]
+      : [];
+    const sources = usedIndices
+      .map((idx) => dispatches[idx - 1])
+      .filter(Boolean)
+      .slice(0, 5)
+      .map((d) => ({
+        title: d.title,
+        url: d.url,
+        domain: d.publisher,
+      }));
 
     const refStamp = new Date().toISOString().replace(/[-:T]/g, '').slice(2, 12);
     const result = {
@@ -462,12 +530,11 @@ export async function onRequestPost(context) {
       keyFindings,
       whatsMissing: cleanText(parsed.whatsMissing || '', 500),
       sources,
-      grounded: sources.length > 0 || queries.length > 0,
+      grounded: sources.length > 0,
       checkedAt: new Date().toISOString(),
       cached: false,
     };
 
-    // Safely store in Cloudflare Edge Cache for 10 minutes (never fail response if caching fails)
     if (cache && cacheKey) {
       try {
         const toCache = new Response(JSON.stringify(result), {
@@ -483,7 +550,7 @@ export async function onRequestPost(context) {
           await cache.put(cacheKey, toCache).catch(() => {});
         }
       } catch {
-        // Ignore cache write errors
+        // ignore cache errors
       }
     }
 
@@ -494,7 +561,7 @@ export async function onRequestPost(context) {
         model,
         lang: languageCode,
         verdict,
-        grounded: result.grounded,
+        wireCandidates: dispatches.length,
         sourceCount: sources.length,
         latencyMs: Date.now() - startedAt,
       }),
@@ -502,12 +569,11 @@ export async function onRequestPost(context) {
 
     return jsonResponse(request, result, 200);
   } catch (err) {
-    const code = err?.code || 'UPSTREAM_ERROR';
     console.error(
       JSON.stringify({
         event: 'signal_check',
         status: 'error',
-        code,
+        code: err?.code || 'UPSTREAM_ERROR',
         lang: languageCode,
         message: err?.message || String(err),
         latencyMs: Date.now() - startedAt,
@@ -515,10 +581,7 @@ export async function onRequestPost(context) {
     );
     return jsonResponse(
       request,
-      {
-        error:
-          'Unable to complete verification at this moment. Please try again shortly.',
-      },
+      { error: 'Unable to complete verification at this moment. Please try again shortly.' },
       503,
     );
   }

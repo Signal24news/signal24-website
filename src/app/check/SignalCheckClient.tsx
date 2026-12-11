@@ -449,23 +449,48 @@ export function SignalCheckClient({ deskStories }: { deskStories: DeskStorySumma
       setCopied(false);
 
       try {
-        const res = await fetch('/api/signal-check', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            claim: cleaned,
-            languageCode: lang.code,
-            languageName: lang.name,
-            contextSource: source,
-          }),
+        const payload = JSON.stringify({
+          claim: cleaned,
+          languageCode: lang.code,
+          languageName: lang.name,
+          contextSource: source,
         });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data?.ok) {
-          setError(data?.error || 'Unable to verify this claim right now. Please try again.');
+
+        let res: Response | null = null;
+        let data: Record<string, unknown> = {};
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            res = await fetch('/api/signal-check', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: payload,
+            });
+            data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+            if (res.ok && data?.ok) break;
+            if (res.status >= 500 && attempt === 0) {
+              await new Promise((r) => setTimeout(r, 900));
+              continue;
+            }
+            break;
+          } catch (netErr) {
+            if (attempt === 0) {
+              await new Promise((r) => setTimeout(r, 900));
+              continue;
+            }
+            throw netErr;
+          }
+        }
+
+        if (!res || !res.ok || !data?.ok) {
+          setError(
+            (typeof data?.error === 'string' && data.error) ||
+              'Unable to verify this claim right now. Please try again.',
+          );
           return;
         }
 
-        const verified = data as SignalCheckResult;
+        const verified = data as unknown as SignalCheckResult;
         setResult(verified);
 
         setHistory((prev) => {
