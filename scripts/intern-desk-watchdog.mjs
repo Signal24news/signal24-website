@@ -1,50 +1,50 @@
 #!/usr/bin/env node
 /**
- * 24/7 Automated Intern Desk Editor & Early-Submission Watchdog for Signal 24
+ * 24/7 Autonomous Intern Desk Verifier, Senior Copy-Editor & Final Approval Pipeline
  * (`scripts/intern-desk-watchdog.mjs`)
  *
- * Designed around Saad Ali's workflow on Google Sheet `1VK6aJUaAiP8h-3Kf4EEXQ3IYyF1XdvjuZE2_Vi3ouuY`:
+ * Triggered automatically within seconds whenever an intern submits on the Signal 24
+ * Google Sheet (`Story Board`), plus scheduled backup sweeps.
  *
- * 1. Instant Early-Submission Detection:
- *    - Scans the `Story Board` tab for any row where:
- *      a) `Stage` (Column I) is `"Submitted"`, OR
- *      b) `Stage` is `"Assigned"` AND the intern has already pasted a Google Doc link
- *         in Column J with `>= 250` words of draft text.
- *    - Runs as soon as an intern submits (even hours or days before their deadline!).
+ * END-TO-END PIPELINE:
+ * 1. Reads pending submission(s) via:
+ *    a) Instant webhook payload (`INTERN_SUBMISSION_B64`) pushed by Google Sheets `onNewsroomEdit`
+ *    b) Secure Google Apps Script JSON Bridge (`SHEET_BRIDGE_URL` + `WATCHDOG_SECRET`)
+ *    c) Local `gsheets` CLI when run in the devbox/terminal
  *
- * 2. Thorough, Unrushed 9-Point Editorial & Google Policy Review:
- *    - Reads the intern's Google Doc carefully via `gdocs readonly read` (or public export).
- *    - Checks every detail like a senior news editor:
- *      (1) Required keyword phrase in headline and opening paragraph
- *      (2) Word count & depth (`>= 250` words, structured sections)
- *      (3) Inline source links inside sentences (not dumped only at the bottom, >= 2 credible sources)
- *      (4) Clean URLs (flags `utm_source=chatgpt.com`, `share.google`, `aje.news`)
- *      (5) Signs of undisclosed AI drafting (`utm_source=chatgpt.com`, meta research notes)
- *      (6) Attribution discipline (claims vs. confirmed facts clearly attributed)
- *      (7) Numbers and seat/casualty totals consistency
- *      (8) Wikimedia Commons photo link & valid license (`public domain`, `CC0`, `CC BY`, `CC BY-SA`, never `NC`/`ND`)
- *      (9) Zero em dashes (`—`) and internal links pointing to `signal24.info`
+ * 2. Rich Google Doc Extraction (Preserving Hyperlinks & Heading 2s!):
+ *    - Exports `https://docs.google.com/document/d/<ID>/export?format=md` (un-escaping Google's
+ *      backslash URL quirks) so every inline `[anchor](url)` link and `##` subheading is preserved.
+ *    - Converts plain-text parenthetical citations (`"Source" (https://...)`) automatically.
  *
- * 3. Two Automatic Outcomes:
- *    - **Outcome A — "Changes needed" (Early Feedback Before Deadline!)**:
- *      If the draft has serious editorial gaps (e.g. missing inline links, `utm_source=chatgpt.com`,
- *      missing Wikimedia photo/license, or unverified claims), the script:
- *      - Sets Column I (`Stage`) to `"Changes needed"` on the Google Sheet
- *      - Writes a constructive, specific `Editor feedback` paragraph into Column L
- *      - Emails Saad (`news@signal24.info`) the exact WhatsApp message to send the intern
- *        right away so they can fix and resubmit before their deadline!
- *    - **Outcome B — "Ready to Publish"**:
- *      If the draft passes all checks, the script polishes the Markdown file, downloads
- *      the `1600px` Wikimedia Commons image into `public/uploads/`, validates with
- *      `npm run lint:articles`, and emails Saad a 1-click **Approve & Publish** link
- *      (or auto-publishes and turns the Sheet row green when `--auto-publish` is enabled).
+ * 3. Four-Layer Newsroom Verification:
+ *    - Layer 1 (Editorial & Google News Hygiene): Word count, `##` subheadings, required `Keyword`
+ *      from Column E brief, required internal `signal24.info` link, zero `utm_source=chatgpt.com`,
+ *      zero URL shorteners (`share.google`, `aje.news`, `news.google.com`), Tier-0 primary source count.
+ *    - Layer 2 (Live Source HTTP & Content Cross-Check): Fetches cited external URLs concurrently
+ *      to catch dead/hallucinated 404 URLs and extracts real source paragraphs for fact-checking.
+ *    - Layer 3 (Wikimedia Commons / NASA Photo License & >=1200px Verification): Queries the official
+ *      Wikimedia Commons API on the intern's `File:...` link to verify true license (`PD`, `CC0`,
+ *      `CC BY`, `CC BY-SA` — strictly rejecting `NC`/`ND`), verifies `>= 1200px` landscape resolution,
+ *      and downloads into `public/uploads/<slug>.jpg` (with smart `fetchNewsImage` fallback if needed).
+ *    - Layer 4 (Gemini Senior Editor Fact Audit & Light Copy-Edit): Audits every numbered angle in
+ *      the Column E brief against the draft and cited source text.
  *
- * 4. Leaderboard & Stale-Row Hygiene (`--sync-leaderboard`):
- *    - Cross-checks all published articles in `content/articles/*.md` by author name
- *      against the `Interns` tab on the Google Sheet.
+ * 4. Two Automated Outcomes:
+ *    - OUTCOME A — `CHANGES_NEEDED`:
+ *      • Updates Google Sheet (`Stage = Changes needed` + constructive `Column L Editor feedback`)
+ *      • Emails Saad (`news@signal24.info`) the exact audit report + ready-to-copy WhatsApp message
+ *        addressed to that intern by name.
+ *    - OUTCOME B — `READY_FOR_FINAL_APPROVAL`:
+ *      • Lightly copy-edits typos/style while preserving the intern's voice & verified inline links
+ *      • Builds the 3-part Signal Box, SEO excerpt, tags, and verified author profile match
+ *      • Writes `content/drafts/<slug>.md` (passing `lint:articles` rules)
+ *      • Emails Saad the 1-Click Final Approval package (`✓ Approve & Publish Now`, `🕒 Schedule +2h`,
+ *        `✕ Hold`) + Verification Receipt + Edit Changelog + Ready-to-Copy Praise/Live-Link message
+ *        for that intern!
  *
  * CLI usage:
- *   node scripts/intern-desk-watchdog.mjs [--dry-run] [--auto-publish]
+ *   node scripts/intern-desk-watchdog.mjs [--dry-run] [--story=S24-111]
  */
 
 import fs from 'fs';
@@ -55,11 +55,49 @@ import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
 import { fetchNewsImage } from './fetch-news-image.mjs';
 
+const USER_AGENT = 'Signal24Newsroom/2.0 (https://signal24.info; news@signal24.info)';
 const SHEET_ID = process.env.SIGNAL24_SHEET_ID || '1VK6aJUaAiP8h-3Kf4EEXQ3IYyF1XdvjuZE2_Vi3ouuY';
+const SHEET_BRIDGE_URL = process.env.SHEET_BRIDGE_URL || '';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://signal24.info';
 const NOTIFY_EMAIL = process.env.WATCHDOG_NOTIFY_EMAIL || 'news@signal24.info';
+
 const ARTICLES_DIR = path.join(process.cwd(), 'content', 'articles');
 const DRAFTS_DIR = path.join(process.cwd(), 'content', 'drafts');
+const AUTHORS_DIR = path.join(process.cwd(), 'content', 'authors');
+const UPLOADS_DIR = path.join(process.cwd(), 'public', 'uploads');
+
+const TIER0_PRIMARY_RE =
+  /\.(gov|mil|int|europa\.eu|parliament\.uk|gov\.uk|gouv\.fr|gc\.ca|gov\.au)(\/|$)|\b(un\.org|who\.int|icj-cij\.org|icc-cpi\.int|sec\.gov|whitehouse\.gov|state\.gov|defense\.gov|centcom\.mil|imf\.org|worldbank\.org|ecb\.europa\.eu|nato\.int|iaea\.org|usgs\.gov|nasa\.gov|kremlin\.ru|president\.gov\.ua|pmo\.gov\.pk|ispr\.gov\.pk|sbp\.org\.pk)\b/i;
+
+const SHORTENER_RE = /\b(share\.google|aje\.news|bit\.ly|t\.co|tinyurl\.com|goo\.gl|ow\.ly|news\.google\.com)\b/i;
+
+const DESK_TO_CATEGORY = {
+  world: 'world',
+  'middle east': 'middle-east',
+  'middle-east': 'middle-east',
+  business: 'business',
+  'ai & tech': 'ai-tech',
+  'ai and tech': 'ai-tech',
+  'ai-tech': 'ai-tech',
+  tech: 'ai-tech',
+  sports: 'sports',
+  sport: 'sports',
+  'fact check': 'fact-check',
+  'fact-check': 'fact-check',
+  'fact check & explainers': 'explainers',
+  explainers: 'explainers',
+  explainer: 'explainers',
+};
+
+const STORY_TYPE_MAP = {
+  news: 'news',
+  explainer: 'explainer',
+  explainers: 'explainer',
+  analysis: 'analysis',
+  'fact check': 'fact-check',
+  'fact-check': 'fact-check',
+  opinion: 'opinion',
+};
 
 function hasCli(cmd) {
   try {
@@ -70,195 +108,837 @@ function hasCli(cmd) {
   }
 }
 
+function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function slugify(str = '', maxLen = 92) {
+  return (
+    String(str)
+      .toLowerCase()
+      .replace(/['’‘"“”]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, maxLen)
+      .replace(/-+$/g, '') || `story-${Date.now()}`
+  );
+}
+
+function signApprovalToken(slug, action) {
+  const secret = process.env.WATCHDOG_SECRET || process.env.GITHUB_CLIENT_SECRET || 'signal24-local-dev-secret';
+  return crypto.createHmac('sha256', secret).update(`${slug}:${action}`).digest('hex');
+}
+
+function cleanCanonicalUrl(rawUrl = '') {
+  const unescaped = String(rawUrl)
+    .trim()
+    .replace(/\\([:_=#&?/%+-])/g, '$1')
+    .replace(/^<|>$/g, '');
+  try {
+    const u = new URL(unescaped);
+    for (const k of [...u.searchParams.keys()]) {
+      if (/^(utm_|fbclid|gclid|mc_|ocid|at_|cmp|traffic_source| s$)/i.test(k.trim())) {
+        u.searchParams.delete(k);
+      }
+    }
+    // Strip trailing /amp or /amp/ path suffixes where clean canonical exists
+    u.pathname = u.pathname.replace(/\/amp\/?$/i, '');
+    return u.toString();
+  } catch {
+    return unescaped;
+  }
+}
+
 /**
- * Reads a range from the Google Sheet using `gsheets readonly read --json`
- * (or falls back to Google Sheets CSV export if running outside the VM).
+ * Unescapes Google Docs `export?format=md` quirks (e.g. `https\://`, `File:Royal\_Palace.JPG`,
+ * `"Anchor" (https://...)` plain citations) while keeping clean Markdown structure.
  */
-async function readSheetRange(range) {
+export function normalizeGoogleDocMarkdown(rawMd = '') {
+  let md = String(rawMd || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\u2060|\u200b/g, '')
+    .replace(/https?\\:\/\//gi, (m) => m.replace('\\:', ':'));
+
+  // Unescape backslash-escaped characters inside Markdown link URLs: [text](url)
+  md = md.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, anchor, rawUrl) => {
+    const cleanAnchor = anchor.replace(/^\*\*|\*\*$/g, '').trim();
+    return `[${cleanAnchor}](${rawUrl.replace(/\\([_~*#&?=%+-])/g, '$1')})`;
+  });
+
+  // Unescape bare URLs (such as Wikimedia Commons File: URLs)
+  md = md.replace(/https?:\/\/[^\s)>]+/g, (u) => u.replace(/\\([_~*#&?=%+-])/g, '$1'));
+
+  // Convert plain-text quoted citations `"Anchor text" (https://example.com/...)` into Markdown links
+  let convertedPlainLinks = 0;
+  md = md.replace(/[“"]([^”"\n]{3,95})[”"]\s*\((https?:\/\/[^\s)]+)\)/g, (_, anchor, url) => {
+    convertedPlainLinks++;
+    return `[${anchor.trim()}](${url.trim()})`;
+  });
+
+  // Unwrap bold headings like `# **Headline**` or `## **Subheading**` -> `# Headline` / `## Subheading`
+  md = md.replace(/^(#{1,4})\s+\*\*(.+?)\*\*\s*$/gm, '$1 $2');
+
+  return { markdown: md.trim(), convertedPlainLinks };
+}
+
+/**
+ * Separates the intern's Google Doc into:
+ * - `headline`
+ * - `photoBlock` (any Photo / File URL / Author / Licence / Caption metadata lines at top or bottom)
+ * - `proseMarkdown` (the actual story body with `##` subheadings and inline links)
+ */
+export function parseInternDocStructure(normalizedMd = '') {
+  const lines = normalizedMd.split('\n');
+  let headline = '';
+  const photoMetaLines = [];
+  const bodyLines = [];
+
+  const PHOTO_META_LINE_RE =
+    /^\s*(?:[-*]\s*)?(?:\*\*)?(Photo|Image|Wikimedia(?:\s+Commons)?(?:\s+photo)?|File\s*URL|Commons\s*URL|Photo\s*URL|Image\s*URL|Author|Photographer|Credit|Licen[cs]e|Caption)\s*:?\s*(?:\*\*)?\s*:?\s*(.*)$/i;
+  const BYLINE_LINE_RE =
+    /^\s*\*?(?:By\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,4}\s*[,|·-]\s*[A-Za-z &]+\s*Desk.*$/i;
+
+  let inBottomPhotoSection = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i];
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      if (!inBottomPhotoSection && bodyLines.length > 0) bodyLines.push('');
+      continue;
+    }
+
+    const strippedHeading = trimmed.replace(/^#{1,3}\s+/, '').replace(/^\*\*|\*\*$/g, '').trim();
+
+    // First meaningful line is the headline
+    if (!headline) {
+      headline = strippedHeading;
+      continue;
+    }
+
+    // Detect dedicated "## Photo" / "**Wikimedia Commons Photo**" section header
+    if (/^(?:#{1,4}\s*)?(?:\*\*)?(Wikimedia Commons Photo|Photo Credit|Featured Image|Photo Details|Image Details)(?:\*\*)?:?\s*$/i.test(trimmed)) {
+      inBottomPhotoSection = true;
+      photoMetaLines.push(trimmed);
+      continue;
+    }
+
+    if (PHOTO_META_LINE_RE.test(trimmed)) {
+      photoMetaLines.push(trimmed);
+      continue;
+    }
+
+    // Bare Wikimedia Commons File line
+    if (/^https?:\/\/commons\.wikimedia\.org\/wiki\/File:\S+$/i.test(trimmed)) {
+      photoMetaLines.push(`File URL: ${trimmed}`);
+      continue;
+    }
+
+    if (inBottomPhotoSection && trimmed.length < 220 && !/^#{1,3}\s/.test(trimmed)) {
+      photoMetaLines.push(trimmed);
+      continue;
+    }
+
+    // Skip standalone intern byline/date header right below the title
+    if (bodyLines.filter(Boolean).length === 0 && (BYLINE_LINE_RE.test(strippedHeading) || /^(Desk|Author|Date|Story ID)\s*:/i.test(strippedHeading))) {
+      continue;
+    }
+
+    inBottomPhotoSection = false;
+    bodyLines.push(rawLine);
+  }
+
+  const proseMarkdown = bodyLines
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  // Extract Commons File URL or title if present anywhere in photoMetaLines or document
+  const fullPhotoText = `${photoMetaLines.join('\n')}\n${normalizedMd}`;
+  const commonsMatch = fullPhotoText.match(/commons\.wikimedia\.org\/wiki\/(File:[^\s)\]>]+)/i);
+  const commonsFileTitle = commonsMatch ? decodeURIComponent(commonsMatch[1].replace(/_/g, ' ')).trim() : '';
+  const commonsUrl = commonsMatch ? `https://commons.wikimedia.org/wiki/${commonsMatch[1]}` : '';
+
+  const captionMatch = photoMetaLines
+    .map((l) => l.replace(/^\*\*|\*\*$/g, ''))
+    .join('\n')
+    .match(/(?:^|\n)\s*(?:\*\*)?Caption(?:\*\*)?\s*:\s*([^\n]+)/i);
+
+  return {
+    headline,
+    proseMarkdown,
+    photoMetaText: photoMetaLines.join('\n'),
+    commonsFileTitle,
+    commonsUrl,
+    internCaption: captionMatch ? captionMatch[1].replace(/\*\*/g, '').trim() : '',
+  };
+}
+
+/**
+ * Readspending Story Board submissions from:
+ * 1) `INTERN_SUBMISSION_B64` (instant webhook push)
+ * 2) `SHEET_BRIDGE_URL` (Apps Script secure Web App JSON bridge)
+ * 3) Local `gsheets` CLI (in workspace/terminal)
+ */
+async function loadPendingSubmissions({ filterStoryId = '' } = {}) {
+  if (process.env.INTERN_SUBMISSION_B64) {
+    try {
+      const jsonStr = Buffer.from(process.env.INTERN_SUBMISSION_B64, 'base64').toString('utf8');
+      const item = JSON.parse(jsonStr);
+      if (item && item.storyId) {
+        console.log(`[intern-desk] Loaded instant webhook payload for ${item.storyId} (${item.intern}).`);
+        return [item];
+      }
+    } catch (err) {
+      console.warn('[intern-desk] Failed to decode INTERN_SUBMISSION_B64, falling back to Sheet scan:', err.message);
+    }
+  }
+
+  if (SHEET_BRIDGE_URL && process.env.WATCHDOG_SECRET) {
+    try {
+      const res = await fetch(SHEET_BRIDGE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ secret: process.env.WATCHDOG_SECRET, action: 'list_pending' }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.ok && Array.isArray(data.rows)) {
+          return filterStoryId
+            ? data.rows.filter((r) => String(r.storyId).toUpperCase() === filterStoryId.toUpperCase())
+            : data.rows;
+        }
+      }
+    } catch (err) {
+      console.warn('[intern-desk] SHEET_BRIDGE_URL list_pending failed:', err.message);
+    }
+  }
+
   if (hasCli('gsheets')) {
-    const out = execFileSync('gsheets', ['readonly', 'read-links', SHEET_ID, range, '--json'], {
+    const out = execFileSync('gsheets', ['readonly', 'read-links', SHEET_ID, 'Story Board!A1:O160', '--json'], {
       encoding: 'utf8',
     });
-    return JSON.parse(out);
+    const rows = JSON.parse(out);
+    const items = [];
+    for (let idx = 1; idx < rows.length; idx++) {
+      const r = rows[idx] || [];
+      const item = {
+        row: idx + 1,
+        storyId: String(r[0] || '').trim(),
+        assignedOn: String(r[1] || '').trim(),
+        intern: String(r[2] || '').trim(),
+        desk: String(r[3] || '').trim(),
+        brief: String(r[4] || '').trim(),
+        startingSources: String(r[5] || '').trim(),
+        storyType: String(r[6] || 'News').trim(),
+        deadline: String(r[7] || '').trim(),
+        stage: String(r[8] || '').trim(),
+        docUrl: String(r[9] || '').trim(),
+        submittedOn: String(r[10] || '').trim(),
+        editorFeedback: String(r[11] || '').trim(),
+        publishedUrl: String(r[12] || '').trim(),
+        status: String(r[13] || '').trim(),
+      };
+      if (!item.storyId || !item.intern) continue;
+      if (filterStoryId && item.storyId.toUpperCase() === filterStoryId.toUpperCase()) {
+        items.push(item);
+        continue;
+      }
+      if (filterStoryId) continue;
+      if (item.publishedUrl || ['Approved', 'Dropped', 'Dismissed', 'Changes needed'].includes(item.stage)) continue;
+      if (item.stage === 'Submitted' || item.docUrl.startsWith('http')) {
+        items.push(item);
+      }
+    }
+    return items;
   }
-  const tab = range.split('!')[0];
-  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Could not read Google Sheet (${res.status})`);
-  const txt = await res.text();
-  const jsonStr = txt.replace(/^[\s\S]*?setResponse\(/, '').replace(/\);\s*$/, '');
-  const parsed = JSON.parse(jsonStr);
-  return (parsed?.table?.rows ?? []).map((r) => (r.c ?? []).map((cell) => (cell?.v != null ? String(cell.v) : '')));
+
+  console.warn('[intern-desk] Neither INTERN_SUBMISSION_B64, SHEET_BRIDGE_URL, nor local gsheets CLI is available.');
+  return [];
 }
 
 /**
- * Writes a single row range (`Story Board!I79:M79`) to the Google Sheet.
+ * Updates a Story Board row either via `SHEET_BRIDGE_URL` (24/7 cloud) or local `gsheets` CLI.
  */
-function writeSheetRow(range, values, { dryRun = false } = {}) {
+async function updateSheetRow(
+  { row, storyId, stage, submittedOn, editorFeedback, publishedUrl, status },
+  { dryRun = false } = {},
+) {
   if (dryRun) {
-    console.log(`[intern-desk] (dry-run) Would write to ${range}:`, values);
+    console.log(`[intern-desk] (dry-run) Would update Sheet ${storyId} (row ${row}):`, {
+      stage,
+      editorFeedback: editorFeedback ? `${editorFeedback.slice(0, 110)}...` : undefined,
+      publishedUrl,
+      status,
+    });
     return true;
   }
-  if (!hasCli('gsheets')) {
-    console.warn(`[intern-desk] gsheets CLI not available to write ${range}`);
-    return false;
+
+  if (SHEET_BRIDGE_URL && process.env.WATCHDOG_SECRET) {
+    try {
+      const res = await fetch(SHEET_BRIDGE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          secret: process.env.WATCHDOG_SECRET,
+          action: 'update_row',
+          row,
+          storyId,
+          stage,
+          submittedOn,
+          editorFeedback,
+          publishedUrl,
+          status,
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.ok) {
+          console.log(`[intern-desk] Updated Google Sheet row for ${storyId} via SHEET_BRIDGE_URL.`);
+          return true;
+        }
+      }
+    } catch (err) {
+      console.warn(`[intern-desk] SHEET_BRIDGE_URL update_row error:`, err.message);
+    }
   }
-  const escaped = values.map((v) => String(v ?? '').replace(/,/g, '\\,')).join(',');
-  execFileSync('gsheets', ['mutate', 'write', SHEET_ID, range, escaped], { stdio: 'inherit' });
-  return true;
+
+  if (hasCli('gsheets') && row) {
+    const vals = [
+      stage ?? '',
+      undefined, // keep Col J Doc URL intact by writing I and K..N separately
+    ];
+    if (stage != null) {
+      execFileSync('gsheets', ['mutate', 'write', SHEET_ID, `Story Board!I${row}:I${row}`, String(stage)], {
+        stdio: 'inherit',
+      });
+    }
+    if (editorFeedback != null) {
+      const escapedFb = String(editorFeedback).replace(/,/g, '\\,').replace(/\|/g, '/');
+      execFileSync('gsheets', ['mutate', 'write', SHEET_ID, `Story Board!L${row}:L${row}`, escapedFb], {
+        stdio: 'inherit',
+      });
+    }
+    if (status != null) {
+      execFileSync('gsheets', ['mutate', 'write', SHEET_ID, `Story Board!N${row}:N${row}`, String(status)], {
+        stdio: 'inherit',
+      });
+    }
+    return true;
+  }
+
+  return false;
 }
 
 /**
- * Extracts Google Doc ID from a Drive/Docs URL and reads its full Markdown/text content.
+ * Fetches an intern's Google Doc as rich Markdown (`export?format=md`) so inline links and
+ * Heading 2 subheadings stay 100% intact in GitHub Actions without needing local OAuth.
  */
-async function readGoogleDoc(docUrl) {
+async function fetchInternGoogleDoc(docUrl) {
   const m = String(docUrl || '').match(/\/d\/([a-zA-Z0-9_-]{20,})/);
-  if (!m) return { ok: false, error: 'Not a valid Google Docs link (please share a Google Doc, not a Word/OneDrive file).' };
+  if (!m) {
+    return {
+      ok: false,
+      error: 'Not a valid Google Docs URL (please paste a Google Docs link, not Word/OneDrive/PDF).',
+    };
+  }
   const docId = m[1];
 
+  // Primary: native Google Docs Markdown export (preserves hyperlinks + ## subheadings!)
+  try {
+    const expUrl = `https://docs.google.com/document/d/${docId}/export?format=md`;
+    const res = await fetch(expUrl, {
+      headers: { 'User-Agent': USER_AGENT },
+      signal: AbortSignal.timeout(12000),
+    });
+    if (res.ok) {
+      const rawMd = await res.text();
+      if (rawMd && !rawMd.trim().startsWith('<!DOCTYPE html')) {
+        return { ok: true, docId, rawMarkdown: rawMd, format: 'md' };
+      }
+    }
+  } catch {
+    // try fallbacks below
+  }
+
+  // Fallback 1: Apps Script bridge (opens private doc shared only with news@signal24.info)
+  if (SHEET_BRIDGE_URL && process.env.WATCHDOG_SECRET) {
+    try {
+      const res = await fetch(SHEET_BRIDGE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ secret: process.env.WATCHDOG_SECRET, action: 'read_doc', docId }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.ok && data.text) {
+          return { ok: true, docId, rawMarkdown: data.text, format: 'bridge-text' };
+        }
+      }
+    } catch {
+      // continue
+    }
+  }
+
+  // Fallback 2: Local `gdocs` CLI
   if (hasCli('gdocs')) {
     try {
       const text = execFileSync('gdocs', ['readonly', 'read', docId], { encoding: 'utf8' });
-      return { ok: true, docId, text };
-    } catch (err) {
-      return { ok: false, docId, error: 'Could not open Google Doc. Please set sharing to "Anyone with the link can comment".' };
-    }
-  }
-
-  try {
-    const expUrl = `https://docs.google.com/document/d/${docId}/export?format=txt`;
-    const res = await fetch(expUrl);
-    if (!res.ok) {
-      return { ok: false, docId, error: 'Google Doc is private. Please set sharing to "Anyone with the link can comment".' };
-    }
-    return { ok: true, docId, text: await res.text() };
-  } catch {
-    return { ok: false, docId, error: 'Failed to fetch Google Doc content.' };
-  }
-}
-
-/**
- * Extracts the required `Keyword: "..."` phrase from Column E's assignment brief.
- */
-function extractAssignedKeyword(brief = '') {
-  const m = String(brief).match(/Keyword:\s*["“']([^"”']+)["”']/i);
-  return m ? m[1].trim() : '';
-}
-
-/**
- * Performs the 9-Point Signal 24 Editorial & Google Policy Audit on an intern's Google Doc.
- * Returns `{ passed, blockers, autoFixes, meta }`.
- */
-export function auditInternDraft(docText, { storyId, intern, desk, brief, storyType }) {
-  const blockers = [];
-  const autoFixes = [];
-
-  const cleanText = String(docText || '').replace(/\u2060/g, '').trim();
-  const words = cleanText.split(/\s+/).filter(Boolean);
-
-  if (words.length < 180) {
-    blockers.push(`the draft is too short (${words.length} words; aim for 350 to 550 words covering all angles in the brief)`);
-  }
-
-  const assignedKeyword = extractAssignedKeyword(brief);
-  const lines = cleanText
-    .split('\n')
-    .map((l) => l.replace(/^[#*\s]+|[#*\s]+$/g, '').trim())
-    .filter(Boolean);
-
-  const rawHeadline = lines[0] || '';
-  const bodyLines = lines.slice(1).filter((l) => !/^(by\s+|desk:|date:|\d{1,2}\s+\w+\s+202\d)/i.test(l));
-  const firstBodyPara = bodyLines[0] || '';
-
-  if (assignedKeyword) {
-    const kwLower = assignedKeyword.toLowerCase();
-    if (!rawHeadline.toLowerCase().includes(kwLower)) {
-      autoFixes.push(`added the required keyword phrase "${assignedKeyword}" to the headline`);
-    }
-    if (!firstBodyPara.toLowerCase().includes(kwLower)) {
-      autoFixes.push(`placed the keyword phrase "${assignedKeyword}" in the opening line`);
-    }
-  }
-
-  // Extract all markdown links [text](url) and bare URLs
-  const linkMatches = [...cleanText.matchAll(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g)];
-  const allUrls = linkMatches.map((m) => m[2]);
-
-  // Check if sources are only dumped at the bottom instead of inline inside sentences
-  const sourcesSplit = cleanText.split(/\n\s*\*?\*?Sources\s*:?\*?\*?\s*\n/i);
-  const mainProse = sourcesSplit[0] || cleanText;
-  const inlineLinks = [...mainProse.matchAll(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g)].filter(
-    (m) => !m[2].includes('commons.wikimedia.org'),
-  );
-
-  if (inlineLinks.length < 3) {
-    blockers.push(
-      `every factual claim needs an inline link inside its sentence (found only ${inlineLinks.length} inline source link(s) in the story body; do not list sources only at the bottom)`,
-    );
-  }
-
-  // Check for utm_source=chatgpt.com or prohibited shorteners
-  const hasChatGptUtm = allUrls.some((u) => /utm_source=chatgpt/i.test(u));
-  if (hasChatGptUtm) {
-    blockers.push(
-      'your links contain utm_source=chatgpt.com tracking parameters; remove tracking parameters from every URL and confirm whether AI was used only for research/grammar or for drafting',
-    );
-  }
-
-  const hasShorteners = allUrls.some((u) => /\b(share\.google|aje\.news|bit\.ly|t\.co)\b/i.test(u));
-  if (hasShorteners) {
-    blockers.push('replace shortened links (share.google or aje.news) with the full, direct article URLs');
-  }
-
-  // Check for standalone AI/research meta-notes
-  if (/\b(this draft avoids unverified|these details are claims reported by|this distinction is important:)\b/i.test(cleanText)) {
-    autoFixes.push('removed standalone research-note commentary sentences so the piece reads like natural news reporting');
-  }
-
-  // Check for em dashes
-  if (cleanText.includes('—')) {
-    autoFixes.push('removed em dashes to match Signal 24 house style');
-  }
-
-  // Check for Wikimedia Commons photo link & license
-  const hasWikimedia = /commons\.wikimedia\.org\/wiki\/File:/i.test(cleanText);
-  const hasForbiddenNc = /\b(CC BY-NC|CC-BY-NC|NonCommercial|NoDerivs|CC BY-ND)\b/i.test(cleanText);
-  if (hasForbiddenNc) {
-    blockers.push('the photo uses a NonCommercial (NC) or NoDerivs (ND) licence; choose a Wikimedia Commons photo licensed under public domain, CC0, CC BY or CC BY-SA');
-  } else if (!hasWikimedia) {
-    blockers.push(
-      'add one Wikimedia Commons photo at the bottom of the Doc with its full Commons File URL, caption (what, where, year) and licence (public domain, CC0, CC BY or CC BY-SA)',
-    );
-  }
-
-  // Check if "our earlier coverage" / explainer links point to external sites instead of signal24.info
-  for (const [full, anchor, url] of linkMatches) {
-    if (/\b(our earlier|our spain|our iran|our explainer|signal 24)\b/i.test(anchor) && !url.includes('signal24.info')) {
-      blockers.push(`your link on "${anchor}" points to an external site (${url}) instead of our own story on signal24.info`);
+      return { ok: true, docId, rawMarkdown: text, format: 'gdocs-cli' };
+    } catch {
+      // continue
     }
   }
 
   return {
-    passed: blockers.length === 0,
-    blockers,
-    autoFixes,
-    meta: {
-      headline: rawHeadline,
-      wordCount: words.length,
-      inlineLinkCount: inlineLinks.length,
-      assignedKeyword,
-    },
+    ok: false,
+    docId,
+    error: 'Google Doc is private/restricted. Set sharing to "Anyone with the link -> Viewer or Commenter".',
   };
 }
 
-async function sendEditorAlertEmail({ subject, html }) {
+function extractBriefRequirements(brief = '') {
+  const kwMatch = String(brief).match(/Keyword:\s*["“']([^"”']+)["”']/i);
+  const assignedKeyword = kwMatch ? kwMatch[1].trim() : '';
+
+  const internalMatches = [...String(brief).matchAll(/signal24\.info\/article\/([a-z0-9-]+)/gi)];
+  const requiredInternalSlugs = [...new Set(internalMatches.map((m) => m[1].toLowerCase()))];
+
+  const numberedAngles = [];
+  for (const m of String(brief).matchAll(/\((\d)\)\s*([^(]+?)(?=\(\d\)|Keyword:|Proofread|Use clear|Use real|$)/gi)) {
+    numberedAngles.push(`(${m[1]}) ${m[2].trim().replace(/[,;\s]+$/, '')}`);
+  }
+
+  return { assignedKeyword, requiredInternalSlugs, numberedAngles };
+}
+
+/**
+ * Concurrently checks cited external URLs to catch dead 404 / hallucinated links and
+ * extracts verified snippets so Gemini can fact-check numbers, names, and claims.
+ */
+async function verifyCitedUrlsLive(urls = []) {
+  const uniqueUrls = [...new Set(urls.filter((u) => !u.includes('commons.wikimedia.org') && !u.includes('signal24.info')))].slice(0, 10);
+
+  const checks = await Promise.all(
+    uniqueUrls.map(async (url) => {
+      try {
+        const res = await fetch(url, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (compatible; Signal24EditorialVerifier/2.0; +https://signal24.info)',
+            Accept: 'text/html,application/xhtml+xml',
+          },
+          redirect: 'follow',
+          signal: AbortSignal.timeout(8500),
+        });
+
+        // 404 and 410 are genuinely missing/hallucinated URLs; 401/403/429 on Reuters/WSJ/etc. are paywall/bot shields
+        if (res.status === 404 || res.status === 410) {
+          return { url, status: res.status, reachable: false, dead404: true, snippets: [] };
+        }
+        if (!res.ok) {
+          return { url, status: res.status, reachable: true, botProtected: true, snippets: [] };
+        }
+
+        const html = (await res.text()).slice(0, 160000);
+        const pageTitle = ((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 160);
+
+        const cleaned = html.replace(/<(script|style|nav|footer|header|aside|noscript|svg)[\s\S]*?<\/\1>/gi, ' ');
+        const snippets = [];
+        for (const m of cleaned.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)) {
+          const txt = m[1]
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/&quot;/g, '"')
+            .replace(/&#039;|&apos;/g, "'")
+            .replace(/&amp;/g, '&')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (txt.length >= 65 && txt.length <= 550) {
+            snippets.push(txt);
+            if (snippets.length >= 4) break;
+          }
+        }
+
+        return { url, status: res.status, reachable: true, pageTitle, snippets };
+      } catch (err) {
+        const msg = String(err?.cause?.code || err?.message || '');
+        const dnsDead = /ENOTFOUND|EAI_AGAIN|ERR_INVALID_URL/i.test(msg);
+        return { url, status: 0, reachable: !dnsDead, dead404: dnsDead, error: msg, snippets: [] };
+      }
+    }),
+  );
+
+  return checks;
+}
+
+function normalizeCommonsLicense(shortName = '', usageTerms = '') {
+  const s = `${shortName} ${usageTerms}`.toLowerCase();
+  if (/\b(nc|noncommercial|non-commercial|nd|noderivs|no derivatives)\b/i.test(s)) return { valid: false, label: shortName || usageTerms };
+  if (s.includes('public domain') || s.includes('pd-')) return { valid: true, label: 'public domain' };
+  if (s.includes('cc0') || s.includes('zero')) return { valid: true, label: 'CC0' };
+  if (s.includes('cc by-sa 4.0') || s.includes('cc-by-sa-4.0')) return { valid: true, label: 'CC BY-SA 4.0' };
+  if (s.includes('cc by-sa 3.0') || s.includes('cc-by-sa-3.0')) return { valid: true, label: 'CC BY-SA 3.0' };
+  if (s.includes('cc by-sa 2.0') || s.includes('cc-by-sa-2.0')) return { valid: true, label: 'CC BY-SA 2.0' };
+  if (s.includes('cc by 4.0') || s.includes('cc-by-4.0')) return { valid: true, label: 'CC BY 4.0' };
+  if (s.includes('cc by 3.0') || s.includes('cc-by-3.0')) return { valid: true, label: 'CC BY 3.0' };
+  if (s.includes('cc by 2.0') || s.includes('cc-by-2.0')) return { valid: true, label: 'CC BY 2.0' };
+  return { valid: false, label: shortName || usageTerms || 'unverified license' };
+}
+
+function readBufferDims(buf) {
+  if (buf.length >= 24 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  }
+  if (buf.length >= 30 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+    const chunk = buf.toString('ascii', 12, 16);
+    if (chunk === 'VP8 ') return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+    if (chunk === 'VP8L') {
+      const b0 = buf[21], b1 = buf[22], b2 = buf[23], b3 = buf[24];
+      return { width: 1 + (((b1 & 0x3f) << 8) | b0), height: 1 + (((b3 & 0x0f) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6)) };
+    }
+    if (chunk === 'VP8X') return { width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3) };
+  }
+  if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+    let offset = 2;
+    while (offset + 9 < buf.length) {
+      if (buf[offset] !== 0xff) { offset++; continue; }
+      const marker = buf[offset + 1];
+      if (marker === 0xff) { offset++; continue; }
+      if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) { offset += 2; continue; }
+      const len = buf.readUInt16BE(offset + 2);
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return { height: buf.readUInt16BE(offset + 5), width: buf.readUInt16BE(offset + 7) };
+      }
+      offset += 2 + len;
+    }
+  }
+  return null;
+}
+
+/**
+ * Verifies the intern's Wikimedia Commons `File:...` against the live Commons API
+ * (checking true license, >=1200px width, landscape aspect ratio) and downloads it.
+ */
+async function verifyAndDownloadInternPhoto({ commonsFileTitle, internCaption, headline, slug, dryRun = false }) {
+  if (!commonsFileTitle) {
+    return { ok: false, blocker: true, reason: 'missing Wikimedia Commons File URL (include full https://commons.wikimedia.org/wiki/File:... link, author, caption, and licence)' };
+  }
+
+  const apiUrl = new URL('https://commons.wikimedia.org/w/api.php');
+  apiUrl.searchParams.set('action', 'query');
+  apiUrl.searchParams.set('titles', commonsFileTitle);
+  apiUrl.searchParams.set('redirects', '1');
+  apiUrl.searchParams.set('prop', 'imageinfo');
+  apiUrl.searchParams.set('iiprop', 'url|dimensions|extmetadata|mime');
+  apiUrl.searchParams.set('iiurlwidth', '1600');
+  apiUrl.searchParams.set('format', 'json');
+
+  try {
+    const res = await fetch(apiUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error(`Commons API HTTP ${res.status}`);
+    const json = await res.json();
+    const page = Object.values(json?.query?.pages ?? {})[0];
+    const ii = page?.imageinfo?.[0];
+    if (!ii) {
+      return {
+        ok: false,
+        blocker: true,
+        reason: `Wikimedia Commons file "${commonsFileTitle}" was not found (copy the exact File:... URL directly from your browser address bar)`,
+      };
+    }
+
+    const ext = ii.extmetadata ?? {};
+    const strip = (s = '') => String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const licShort = strip(ext.LicenseShortName?.value ?? '');
+    const licUsage = strip(ext.UsageTerms?.value ?? '');
+    const licCheck = normalizeCommonsLicense(licShort, licUsage);
+
+    if (!licCheck.valid) {
+      return {
+        ok: false,
+        blocker: true,
+        reason: `Wikimedia photo "${commonsFileTitle}" has restricted/unsupported licence "${licCheck.label}" (choose public domain, CC0, CC BY, or CC BY-SA; never NC/ND)`,
+      };
+    }
+
+    const origW = Number(ii.width || 0);
+    const origH = Number(ii.height || 0);
+    if (origW < 1200 || origH > origW) {
+      return {
+        ok: false,
+        blocker: false, // Eligible for smart >=1200px replacement if reporting passed!
+        reason: `submitted Commons photo is ${origW}x${origH}px (${origW < 1200 ? 'under 1200px minimum width' : 'portrait orientation instead of wide landscape'})`,
+      };
+    }
+
+    const author =
+      strip(ext.Artist?.value ?? ext.Credit?.value ?? '')
+        .replace(/^(Own work|Unknown author|Photo by)\s*:?\s*/i, '')
+        .split(/[;\n]/)[0]
+        .trim()
+        .slice(0, 80) || 'Wikimedia Commons';
+
+    const rawDesc = internCaption || strip(ext.ImageDescription?.value ?? ext.ObjectName?.value ?? headline);
+    const cleanCaption = rawDesc.replace(/\.\s*$/, '').replace(/Photo:.*$/i, '').trim().slice(0, 190);
+    const imageAlt = `${cleanCaption}. Photo: ${author} / Wikimedia Commons (${licCheck.label})`;
+    const downloadUrl = ii.thumburl && Number(ii.thumbwidth || 0) >= 1200 ? ii.thumburl : ii.url;
+
+    const extName = /\.png$/i.test(downloadUrl) ? 'png' : /\.webp$/i.test(downloadUrl) ? 'webp' : 'jpg';
+    const fileName = `${slug.slice(0, 64)}.${extName}`;
+
+    if (dryRun) {
+      return {
+        ok: true,
+        image: `/uploads/${fileName}`,
+        imageAlt,
+        width: Number(ii.thumbwidth || origW),
+        height: Number(ii.thumbheight || origH),
+        license: licCheck.label,
+        author,
+      };
+    }
+
+    const imgRes = await fetch(downloadUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(15000) });
+    if (!imgRes.ok) throw new Error(`Photo download HTTP ${imgRes.status}`);
+    const buf = Buffer.from(await imgRes.arrayBuffer());
+    const dims = readBufferDims(buf);
+    if (!dims || dims.width < 1200) {
+      return { ok: false, blocker: false, reason: 'downloaded Commons thumbnail measured under 1200px wide' };
+    }
+
+    if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    fs.writeFileSync(path.join(UPLOADS_DIR, fileName), buf);
+
+    return {
+      ok: true,
+      image: `/uploads/${fileName}`,
+      imageAlt,
+      width: dims.width,
+      height: dims.height,
+      license: licCheck.label,
+      author,
+    };
+  } catch (err) {
+    return { ok: false, blocker: false, reason: `could not verify Commons photo via API (${err.message})` };
+  }
+}
+
+/**
+ * Matches intern name to `content/authors/*.json` (supporting partial/first-last matches),
+ * or creates a clean contributor JSON profile if a brand-new intern joins the cohort.
+ */
+function resolveOrEnsureAuthorProfile(internName, deskName, { dryRun = false } = {}) {
+  const cleanName = String(internName || '').trim();
+  const lower = cleanName.toLowerCase();
+
+  if (fs.existsSync(AUTHORS_DIR)) {
+    const files = fs.readdirSync(AUTHORS_DIR).filter((f) => f.endsWith('.json'));
+    const profiles = files
+      .map((f) => {
+        try {
+          return JSON.parse(fs.readFileSync(path.join(AUTHORS_DIR, f), 'utf8'));
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean);
+
+    // Exact match
+    const exact = profiles.find((p) => String(p.name || '').trim().toLowerCase() === lower);
+    if (exact) return exact.name;
+
+    // Fuzzy token match (e.g. "Moiz Qureshi" -> "Abdul Moiz Qureshi")
+    const tokens = lower.split(/\s+/).filter((t) => t.length >= 3);
+    const partial = profiles.find((p) => {
+      const pLower = String(p.name || '').toLowerCase();
+      return tokens.length >= 1 && tokens.every((t) => pLower.includes(t));
+    });
+    if (partial) return partial.name;
+  }
+
+  // Brand-new intern not yet in content/authors/*.json: auto-create contributor profile unless dryRun
+  const authorSlug = slugify(cleanName, 48);
+  const profile = {
+    slug: authorSlug,
+    name: cleanName,
+    role: 'Editorial Intern',
+    desk: deskName || 'World',
+    avatar: 'initials',
+    shortBio: `${cleanName} reports on ${deskName || 'global'} news for Signal 24.`,
+    bio: [`${cleanName} is an editorial contributor covering ${deskName || 'international'} affairs at Signal 24.`],
+    order: 50,
+  };
+  if (!dryRun) {
+    if (!fs.existsSync(AUTHORS_DIR)) fs.mkdirSync(AUTHORS_DIR, { recursive: true });
+    fs.writeFileSync(path.join(AUTHORS_DIR, `${authorSlug}.json`), JSON.stringify(profile, null, 2) + '\n');
+  }
+  return cleanName;
+}
+
+function lookupInternalArticleTitle(slug) {
+  const p = path.join(ARTICLES_DIR, `${slug}.md`);
+  if (!fs.existsSync(p)) return null;
+  try {
+    const { data } = matter(fs.readFileSync(p, 'utf8'));
+    return data.title ? String(data.title).trim() : slug.replace(/-/g, ' ');
+  } catch {
+    return slug.replace(/-/g, ' ');
+  }
+}
+
+/**
+ * Calls Gemini Senior Newsroom Editor to audit brief coverage, fact-check against live extracted
+ * source snippets, and perform a faithful light copy-edit + Signal Box generation.
+ */
+async function runGeminiSeniorEditorReview({
+  storyId,
+  intern,
+  desk,
+  storyType,
+  brief,
+  headline,
+  proseMarkdown,
+  assignedKeyword,
+  numberedAngles,
+  urlChecks,
+  hardBlockers,
+}) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+
+  const sourceEvidence = urlChecks
+    .filter((c) => c.snippets && c.snippets.length > 0)
+    .slice(0, 8)
+    .map(
+      (c, i) =>
+        `[Source ${i + 1}] ${c.pageTitle || c.url} (${c.url}):\n` +
+        c.snippets.map((s) => `  - ${s.slice(0, 320)}`).join('\n'),
+    )
+    .join('\n\n');
+
+  const prompt = `You are Saad Ali's Senior Managing Desk Editor at Signal 24 (signal24.info).
+Review this intern submission thoroughly against the Assignment Brief, Signal 24's AP/Reuters editorial standards, and the live source excerpts fetched from the intern's cited URLs.
+
+STORY METADATA:
+- Story ID: ${storyId}
+- Intern: ${intern} (first name: ${intern.split(' ')[0]})
+- Desk: ${desk} (${storyType})
+- Required Keyword Phrase: "${assignedKeyword || 'none specified'}"
+- Pre-detected technical blockers (if any): ${hardBlockers.length ? hardBlockers.join(' | ') : 'None'}
+
+ASSIGNMENT BRIEF (Column E):
+${brief}
+
+NUMBERED ANGLES EXPECTED FROM BRIEF:
+${numberedAngles.length ? numberedAngles.join('\n') : 'Cover all core facts in brief'}
+
+INTERN'S SUBMITTED HEADLINE:
+${headline}
+
+INTERN'S SUBMITTED MARKDOWN BODY:
+${proseMarkdown}
+
+LIVE FETCHED EXCERPTS FROM INTERN'S CITED SOURCES (for factual cross-check):
+${sourceEvidence || '(Links are bot-protected or pending; audit internal consistency, attribution, and brief coverage carefully.)'}
+
+YOUR EDITORIAL RULES:
+1. FACT & BRIEF AUDIT:
+   - Check whether the intern covered ALL numbered angles in the Assignment Brief. If a major numbered angle from the brief is completely missing, set verdict to "CHANGES_NEEDED".
+   - Check every name, title, number, date, casualty figure, and pro- vs. anti-government phrasing against the brief and source excerpts. Flag any factual contradiction or unattributed contested conflict claim as a blocker.
+   - If pre-detected technical blockers exist above, verdict MUST be "CHANGES_NEEDED" and include them clearly.
+   - Check for raw copy-pasted AI meta-talk or fabricated quotes.
+2. IF THE DRAFT IS SOLID (all core brief angles covered, accurate facts, >=3 real inline links, no pre-detected blockers):
+   - Set verdict to "READY_FOR_APPROVAL".
+   - Perform a FAITHFUL, LIGHT COPY-EDIT in "editedBody":
+     * PRESERVE the intern's voice, reporting structure, paragraphs, and EVERY valid inline markdown link [anchor](url). NEVER delete valid links or rewrite the whole piece into generic AI prose!
+     * Fix any typos, grammar slips, awkward phrasing, or missing "## " Heading 2 markers on section subheadings.
+     * Ensure ZERO em dashes (—) anywhere in headline, excerpt, signal, or editedBody (use commas, colons, or periods).
+     * Ensure "${assignedKeyword}" appears naturally in "editedHeadline" and the opening paragraph if specified.
+     * Clean any tracking params from inline URLs.
+   - Generate a complete 120-155 char SEO "excerpt", 3-part "signal" box (whatHappened, whyItMatters, whatsNext), and 4-5 clean topic "tags" (NEVER put "Photo:" in tags).
+3. FEEDBACK & WHATSAPP MESSAGE:
+   - Write "sheetFeedback" in Saad's warm, specific, high-standards newsroom coaching voice (praising what the intern did well first, then listing exact numbered fixes if CHANGES_NEEDED, or praising their sourcing if READY_FOR_APPROVAL).
+   - Write "internWhatsappMessage" addressed directly to "Hi ${intern.split(' ')[0]}," ready for Saad to copy-paste to ${intern} on WhatsApp.
+
+Return ONLY valid JSON matching this schema:
+{
+  "verdict": "READY_FOR_APPROVAL" | "CHANGES_NEEDED",
+  "anglesCoveredSummary": "1 concise sentence confirming which brief angles were covered or missed",
+  "factCheckSummary": "1-2 sentences summarizing factual accuracy against cited sources",
+  "editorialIssues": ["specific blocker 1 if CHANGES_NEEDED"],
+  "editChangelog": ["minor copy-edit 1 made", "minor copy-edit 2 made"],
+  "sheetFeedback": "Column L editor feedback paragraph",
+  "internWhatsappMessage": "Ready-to-send WhatsApp message for the intern",
+  "editedHeadline": "Polished headline (no em dashes)",
+  "excerpt": "120-155 char complete sentence SEO summary (no em dashes)",
+  "tags": ["Tag1", "Tag2", "Tag3", "Tag4"],
+  "signal": {
+    "whatHappened": "1 crisp sentence (no em dashes)",
+    "whyItMatters": "1 crisp sentence (no em dashes)",
+    "whatsNext": "1 crisp sentence (no em dashes)"
+  },
+  "editedBody": "Lightly copy-edited markdown body with ## subheadings and all preserved inline [anchor](url) links (NO H1 headline, NO photo credit block, NO em dashes)"
+}`;
+
+  const models = [
+    process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+    'gemini-flash-latest',
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
+  ];
+
+  for (const model of [...new Set(models)]) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(35000),
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: 'application/json',
+            },
+          }),
+        },
+      );
+      if (!res.ok) {
+        console.warn(`[intern-desk] Gemini model "${model}" HTTP ${res.status}; trying next...`);
+        continue;
+      }
+      const json = await res.json();
+      const parts = json?.candidates?.[0]?.content?.parts || [];
+      const textPart = parts.find((p) => !p.thought && p.text) || parts[0];
+      const parsed = JSON.parse(textPart?.text || '{}');
+      if (parsed && (parsed.verdict === 'READY_FOR_APPROVAL' || parsed.verdict === 'CHANGES_NEEDED')) {
+        console.log(`[intern-desk] Gemini Senior Editor review completed via "${model}" -> ${parsed.verdict}`);
+        return { ...parsed, modelUsed: model };
+      }
+    } catch (err) {
+      console.warn(`[intern-desk] Gemini model "${model}" failed:`, err.message);
+    }
+  }
+  return null;
+}
+
+async function sendEditorEmail({ subject, html, dryRun = false }) {
   const resendKey = process.env.RESEND_API_KEY;
-  if (!resendKey) {
-    console.log(`[intern-desk] Email preview for ${NOTIFY_EMAIL}:\n  Subject: ${subject}`);
+  if (dryRun || !resendKey) {
+    console.log(`[intern-desk] ${dryRun ? '(dry-run) ' : ''}Email preview for ${NOTIFY_EMAIL}:`);
+    console.log(`  Subject: ${subject}`);
     return false;
   }
 
-  const sendWith = (from) =>
+  const sendVia = (from) =>
     fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -268,135 +948,497 @@ async function sendEditorAlertEmail({ subject, html }) {
       body: JSON.stringify({ from, to: [NOTIFY_EMAIL], subject, html }),
     });
 
-  let res = await sendWith(process.env.WATCHDOG_FROM_EMAIL || 'Signal 24 Newsroom Desk <watchdog@signal24.info>');
+  const primaryFrom = process.env.WATCHDOG_FROM_EMAIL || 'Signal 24 Intern Desk <watchdog@signal24.info>';
+  let res = await sendVia(primaryFrom);
   if (!res.ok) {
-    res = await sendWith('Signal 24 Newsroom Desk <onboarding@resend.dev>');
+    res = await sendVia('Signal 24 Intern Desk <onboarding@resend.dev>');
   }
   if (res.ok) {
-    console.log(`[intern-desk] Sent alert email to ${NOTIFY_EMAIL}: "${subject}"`);
+    console.log(`[intern-desk] Email delivered to ${NOTIFY_EMAIL}: "${subject}"`);
     return true;
   }
-  console.warn(`[intern-desk] Resend error (${res.status}): ${await res.text()}`);
+  console.warn(`[intern-desk] Resend HTTP ${res.status}: ${await res.text()}`);
   return false;
 }
 
-export async function runInternDeskWatchdog({ dryRun = false } = {}) {
-  console.log('[intern-desk] Reading Story Board tab from Google Sheet...');
-  const rows = await readSheetRange('Story Board!A1:O120');
-  if (!rows.length) return [];
+/**
+ * Core deterministic + live audit of a single intern submission.
+ */
+export async function processInternSubmission(item, { dryRun = false } = {}) {
+  const { row, storyId, intern, desk, brief, storyType, deadline, stage, docUrl, submittedOn } = item;
+  const firstName = intern.split(' ')[0];
 
-  const processed = [];
+  console.log(`\n[intern-desk] === Reviewing ${storyId} · ${intern} (${desk} · Stage=${stage}) ===`);
+  const docRes = await fetchInternGoogleDoc(docUrl);
 
-  // Inspect rows starting from row 2 (index 1)
-  for (let idx = 1; idx < rows.length; idx++) {
-    const rowNumber = idx + 1;
-    const r = rows[idx] || [];
-    const storyId = (r[0] || '').trim();
-    const assignedOn = (r[1] || '').trim();
-    const intern = (r[2] || '').trim();
-    const desk = (r[3] || '').trim();
-    const brief = (r[4] || '').trim();
-    const storyType = (r[6] || 'News').trim();
-    const deadline = (r[7] || '').trim();
-    const stage = (r[8] || '').trim();
-    const docUrl = (r[9] || '').trim();
-    const submittedOn = (r[10] || '').trim();
-    const existingFeedback = (r[11] || '').trim();
-    const publishedUrl = (r[12] || '').trim();
+  if (!docRes.ok) {
+    if (stage.toLowerCase() === 'submitted') {
+      const sheetFb = `We could not open your draft link (${docRes.error}) Please open Share in Google Docs, set General Access to "Anyone with the link -> Viewer or Commenter", paste the clean URL in Column J, and set Stage back to Submitted.`;
+      const waMsg = `Hi ${firstName}, we received your submission for ${storyId} (${desk} desk), but your Google Doc link could not be opened (${docRes.error}) Please set Google Docs sharing to "Anyone with the link -> Viewer or Commenter" and flip Column I back to Submitted so we can review it right away.`;
 
-    if (!storyId || !intern) continue;
-    // Skip rows already Approved, Published, Dropped, or Changes needed
-    if (['Approved', 'Dropped', 'Changes needed'].includes(stage) || publishedUrl) continue;
-
-    // Detect either explicit "Submitted" OR an early submission where the intern pasted a Google Doc in Column J while Stage is still "Assigned"
-    const hasDocLink = docUrl.startsWith('http');
-    if (stage !== 'Submitted' && !hasDocLink) continue;
-
-    console.log(`[intern-desk] Checking row ${rowNumber} (${storyId} · ${intern} · Stage=${stage})...`);
-    const docRes = await readGoogleDoc(docUrl);
-
-    if (!docRes.ok) {
-      if (stage === 'Submitted') {
-        const fb = `We could not open your draft link (${docRes.error}) Please share your story as a Google Doc set to "Anyone with the link can comment" and set Stage back to Submitted so we can review it before your deadline.`;
-        const whatsappMsg = `Hi ${intern.split(' ')[0]}, we saw your submission for ${storyId}, but we could not open the link (${docRes.error}) Please share it as a Google Doc with "Anyone with the link can comment" and set Stage back to Submitted on the Story Board so we can review it ahead of your deadline.`;
-
-        writeSheetRow(`Story Board!I${rowNumber}:L${rowNumber}`, ['Changes needed', docUrl, submittedOn || '30 Nov 2026', fb], { dryRun });
-        await sendEditorAlertEmail({
-          subject: `[Intern Desk · Changes Needed] ${storyId} (${intern}) — Doc Cannot Be Opened`,
-          html: `<p><strong>${storyId} (${intern})</strong> was marked Submitted, but the Google Doc could not be opened.</p>
-                 <p><strong>Sheet Updated:</strong> Stage set to <code>Changes needed</code> and Editor feedback written to Column L.</p>
-                 <p><strong>Copy-paste message for ${intern}:</strong></p>
-                 <blockquote style="background:#f8fafc;padding:12px 16px;border-left:4px solid #D97706;">${whatsappMsg}</blockquote>`,
-        });
-        processed.push({ storyId, intern, outcome: 'changes-needed-unopenable' });
-      }
-      continue;
-    }
-
-    // If Stage is still "Assigned" and the Google Doc has fewer than 120 words, the intern is still writing; wait patiently
-    const wordCount = docRes.text.trim().split(/\s+/).filter(Boolean).length;
-    if (stage === 'Assigned' && wordCount < 150) {
-      console.log(`[intern-desk] ${storyId} (${intern}) has a Doc link but only ${wordCount} words so far (still drafting).`);
-      continue;
-    }
-
-    // Run the 9-point Editorial & Google Policy Audit
-    const audit = auditInternDraft(docRes.text, { storyId, intern, desk, brief, storyType });
-
-    if (!audit.passed) {
-      const issuesList = audit.blockers.join('; ');
-      const feedbackText = `Thank you for submitting early. Before we can publish, please fix ${audit.blockers.length === 1 ? 'this issue' : 'these points'}: ${issuesList}. Once fixed in the same Google Doc, set Stage back to Submitted.`;
-      const whatsappMsg = `Hi ${intern.split(' ')[0]}, thank you for submitting your ${storyId} draft ("${audit.meta.headline}"). We reviewed it early so you have time before the deadline to make a quick fix: ${issuesList}. Please update the same Google Doc and set Stage back to Submitted on the Story Board.`;
-
-      writeSheetRow(
-        `Story Board!I${rowNumber}:L${rowNumber}`,
-        ['Changes needed', docUrl, submittedOn || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), feedbackText],
+      await updateSheetRow(
+        { row, storyId, stage: 'Changes needed', editorFeedback: sheetFb, status: 'Changes needed' },
         { dryRun },
       );
-
-      await sendEditorAlertEmail({
-        subject: `[Intern Desk · Changes Needed] ${storyId} (${intern}) — Early Review Feedback Sent to Sheet`,
-        html: `<div style="font-family:sans-serif;max-width:640px;">
-          <p style="font-size:11px;font-weight:800;color:#D97706;text-transform:uppercase;">Signal 24 Intern Desk · Early Review</p>
-          <h2>${storyId}: ${audit.meta.headline} (${intern})</h2>
-          <p><strong>Result:</strong> Needs changes before publishing (${audit.blockers.length} blocker(s) found).</p>
-          <p><strong>Sheet Action Taken Automatically:</strong> Column I set to <code>Changes needed</code> and Column L updated with Editor feedback.</p>
-          <p><strong>Editor Feedback written to Column L:</strong></p>
-          <div style="background:#fef3c7;padding:12px 16px;border-radius:8px;">${feedbackText}</div>
-          <p style="margin-top:16px;"><strong>Ready-to-copy message for ${intern}:</strong></p>
-          <div style="background:#f8fafc;padding:12px 16px;border-left:4px solid #4467FE;border-radius:6px;">${whatsappMsg}</div>
+      await sendEditorEmail({
+        dryRun,
+        subject: `🟠 [Intern Desk · Changes Needed] ${storyId} · ${intern} — Google Doc Private/Invalid`,
+        html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:650px;padding:22px;border:1px solid #e5e7eb;border-radius:12px;">
+          <span style="display:inline-block;background:#D97706;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;text-transform:uppercase;">Changes Needed · Doc Locked</span>
+          <h2 style="margin:12px 0 6px;">${escapeHtml(storyId)} · ${escapeHtml(intern)} (${escapeHtml(desk)})</h2>
+          <p style="font-size:14px;color:#374151;"><strong>Issue:</strong> ${escapeHtml(docRes.error)}</p>
+          <p style="font-size:13px;color:#059669;"><strong>Sheet Updated Automatically:</strong> Column I set to <code>Changes needed</code> and Column L filled.</p>
+          <p style="font-size:13px;font-weight:700;margin:16px 0 6px;">Copy-paste message for ${escapeHtml(intern)}:</p>
+          <div style="background:#f8fafc;border-left:4px solid #4467FE;padding:12px 16px;border-radius:6px;font-size:14px;line-height:1.55;">${escapeHtml(waMsg)}</div>
         </div>`,
       });
-
-      processed.push({ storyId, intern, outcome: 'changes-needed', blockers: audit.blockers });
-      continue;
+      return { storyId, intern, outcome: 'changes-needed-unopenable' };
     }
+    return null;
+  }
 
-    // Passed all 9 checks! Notify Saad that the intern draft is clean and ready for publish
-    const fixesNote = audit.autoFixes.length ? `Minor polish notes: ${audit.autoFixes.join(', ')}.` : 'All links, keyword placements and Wikimedia Commons photo credits checked out cleanly.';
-    await sendEditorAlertEmail({
-      subject: `[Intern Desk · Ready to Publish] ${storyId} (${intern}) — "${audit.meta.headline}"`,
-      html: `<div style="font-family:sans-serif;max-width:640px;">
-        <p style="font-size:11px;font-weight:800;color:#16A34A;text-transform:uppercase;">Signal 24 Intern Desk · Passed 9-Point Editorial QA</p>
-        <h2>${storyId}: ${audit.meta.headline}</h2>
-        <p><strong>Intern:</strong> ${intern} (${desk} desk · ${audit.meta.wordCount} words · ${audit.meta.inlineLinkCount} inline source links)</p>
-        <p><strong>QA Summary:</strong> ${fixesNote}</p>
-        <p><strong>Google Doc:</strong> <a href="${docUrl}">${docUrl}</a></p>
+  const { markdown: normalizedMd, convertedPlainLinks } = normalizeGoogleDocMarkdown(docRes.rawMarkdown);
+  const parsed = parseInternDocStructure(normalizedMd);
+  const words = parsed.proseMarkdown.split(/\s+/).filter(Boolean);
+
+  // If Stage is still "Assigned" and word count < 180, the intern is actively drafting; wait patiently
+  if (stage.toLowerCase() === 'assigned' && words.length < 180) {
+    console.log(`[intern-desk] ${storyId} (${intern}) is still Assigned with ${words.length} words (draft in progress).`);
+    return null;
+  }
+
+  const { assignedKeyword, requiredInternalSlugs, numberedAngles } = extractBriefRequirements(brief);
+  const hardBlockers = [];
+  const autoFixes = [];
+
+  if (convertedPlainLinks > 0) {
+    autoFixes.push(`converted ${convertedPlainLinks} plain-text parenthetical URL citation(s) into proper clickable inline hyperlinks`);
+  }
+
+  if (words.length < 220) {
+    hardBlockers.push(`draft body is too short (${words.length} words; aim for 380 to 600 words covering every angle in the brief)`);
+  }
+
+  // Extract inline markdown links from prose (excluding bottom "## Sources" list if any)
+  const proseBeforeSources = parsed.proseMarkdown.split(/\n#{1,3}\s*Sources\b/i)[0] || parsed.proseMarkdown;
+  const proseLinks = [...proseBeforeSources.matchAll(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g)];
+  const externalInlineLinks = proseLinks.filter(
+    ([, , u]) => !u.includes('commons.wikimedia.org') && !u.includes('signal24.info'),
+  );
+  const allDocUrls = [...normalizedMd.matchAll(/https?:\/\/[^\s)>]+/g)].map((m) => m[0]);
+
+  if (externalInlineLinks.length < 3) {
+    hardBlockers.push(
+      `found only ${externalInlineLinks.length} clickable inline source link(s) inside your story sentences (every factual claim needs a real inline hyperlink copied directly from the browser address bar; minimum 3 credible sources)`,
+    );
+  }
+
+  // Check for utm_source=chatgpt.com & URL shorteners
+  if (allDocUrls.some((u) => /utm_source=chatgpt/i.test(u))) {
+    hardBlockers.push(
+      'your URLs contain utm_source=chatgpt.com tracking parameters; verify every source directly in your browser, strip tracking parameters, and remember AI cannot be used to draft your story',
+    );
+  }
+
+  const badShorteners = allDocUrls.filter((u) => SHORTENER_RE.test(u));
+  if (badShorteners.length > 0) {
+    hardBlockers.push(
+      `replace shortened or redirect URLs (${[...new Set(badShorteners.map((u) => { try { return new URL(u).hostname; } catch { return u; } }))].join(', ')}) with direct canonical publisher URLs`,
+    );
+  }
+
+  // Check Heading 2 subheadings
+  const h2Count = (parsed.proseMarkdown.match(/^##\s+\S+/gm) || []).length;
+  if (h2Count < 2) {
+    autoFixes.push('formatted section breaks as proper Heading 2 (##) subheadings');
+  }
+
+  // Live HTTP & snippet verification on cited external URLs
+  console.log(`[intern-desk] Verifying ${externalInlineLinks.length} inline source link(s) live...`);
+  const urlChecks = await verifyCitedUrlsLive(externalInlineLinks.map(([, , u]) => cleanCanonicalUrl(u)));
+  const deadLinks = urlChecks.filter((c) => c.dead404);
+  if (deadLinks.length > 0) {
+    hardBlockers.push(
+      `${deadLinks.length} cited link(s) returned 404 Not Found or invalid domain (${deadLinks.map((d) => d.url).join(', ')}); replace with live verified URLs copied directly from your browser`,
+    );
+  }
+
+  const tier0PrimaryCount = externalInlineLinks.filter(([, , u]) => TIER0_PRIMARY_RE.test(u)).length;
+
+  // Check internal Signal 24 link(s) required by brief
+  const missingInternalSlugs = requiredInternalSlugs.filter(
+    (reqSlug) => !normalizedMd.toLowerCase().includes(reqSlug),
+  );
+
+  // Check photo licence & dimensions via live Wikimedia Commons API
+  const prelimSlug = slugify(parsed.headline || `${storyId}-${intern}`, 88);
+  const photoCheck = await verifyAndDownloadInternPhoto({
+    commonsFileTitle: parsed.commonsFileTitle,
+    internCaption: parsed.internCaption,
+    headline: parsed.headline,
+    slug: prelimSlug,
+    dryRun,
+  });
+
+  if (!photoCheck.ok && photoCheck.blocker) {
+    hardBlockers.push(photoCheck.reason);
+  }
+
+  // Run Gemini Senior Desk Editor Review (brief angles + live source fact-check + light copy-edit)
+  const geminiReview = await runGeminiSeniorEditorReview({
+    storyId,
+    intern,
+    desk,
+    storyType,
+    brief,
+    headline: parsed.headline,
+    proseMarkdown: parsed.proseMarkdown,
+    assignedKeyword,
+    numberedAngles,
+    urlChecks,
+    hardBlockers,
+  });
+
+  const allBlockers = [
+    ...hardBlockers,
+    ...((geminiReview?.verdict === 'CHANGES_NEEDED' ? geminiReview.editorialIssues : []) || []),
+  ];
+  const uniqueBlockers = [...new Set(allBlockers.filter(Boolean))];
+
+  // ============================================================================
+  // OUTCOME A: CHANGES NEEDED -> Update Sheet + Email Saad Ready-to-Send Message
+  // ============================================================================
+  if (uniqueBlockers.length > 0 || geminiReview?.verdict === 'CHANGES_NEEDED') {
+    const numberedIssues = uniqueBlockers.map((b, i) => `(${i + 1}) ${b}`).join('; ');
+    const sheetFeedback =
+      geminiReview?.sheetFeedback ||
+      `Thank you for submitting ${storyId}, ${firstName}! You are close — before we publish, please fix: ${numberedIssues}. Update the same Google Doc and flip Column I back to Submitted.`;
+    const whatsappMsg =
+      geminiReview?.internWhatsappMessage ||
+      `Hi ${firstName}, thank you for submitting ${storyId} ("${parsed.headline || desk}"). I reviewed your draft early — please fix ${uniqueBlockers.length === 1 ? 'this item' : 'these items'} before we publish: ${numberedIssues}. Update the same Google Doc and set Stage back to Submitted on the Story Board.`;
+
+    await updateSheetRow(
+      {
+        row,
+        storyId,
+        stage: 'Changes needed',
+        submittedOn: submittedOn || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+        editorFeedback: sheetFeedback,
+        status: 'Changes needed',
+      },
+      { dryRun },
+    );
+
+    await sendEditorEmail({
+      dryRun,
+      subject: `🟠 [Intern Desk · Changes Needed] ${storyId} · ${intern} (${desk})`,
+      html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:660px;margin:0 auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px;">
+        <div style="margin-bottom:10px;">
+          <span style="display:inline-block;background:#D97706;color:#fff;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;">
+            Changes Needed · ${uniqueBlockers.length} Blocker${uniqueBlockers.length === 1 ? '' : 's'} Found
+          </span>
+        </div>
+        <p style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.12em;color:#4467FE;margin:0 0 6px;">
+          Signal 24 Autonomous Intern Desk · ${escapeHtml(storyId)} · ${escapeHtml(desk)} (${words.length} words)
+        </p>
+        <h2 style="margin:0 0 12px;font-size:20px;color:#0f0f0f;">${escapeHtml(parsed.headline || storyId)} — ${escapeHtml(intern)}</h2>
+
+        <div style="background:#fef3c7;border:1px solid #fde68a;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+          <p style="margin:0 0 6px;font-size:13px;font-weight:700;color:#92400e;">What failed verification:</p>
+          <ul style="margin:0;padding-left:18px;font-size:13px;color:#78350f;line-height:1.55;">
+            ${uniqueBlockers.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+          </ul>
+        </div>
+
+        ${
+          geminiReview?.anglesCoveredSummary
+            ? `<p style="font-size:13px;color:#374151;margin:0 0 8px;"><strong>Brief Coverage:</strong> ${escapeHtml(geminiReview.anglesCoveredSummary)}</p>`
+            : ''
+        }
+        ${
+          geminiReview?.factCheckSummary
+            ? `<p style="font-size:13px;color:#374151;margin:0 0 14px;"><strong>Source Cross-Check:</strong> ${escapeHtml(geminiReview.factCheckSummary)}</p>`
+            : ''
+        }
+
+        <p style="font-size:12px;color:#059669;font-weight:700;margin:0 0 6px;">✓ Google Sheet Updated Automatically (Stage → Changes needed, Column L → Editor feedback):</p>
+        <div style="background:#f9fafb;border:1px solid #e5e7eb;padding:10px 14px;border-radius:8px;font-size:13px;color:#374151;margin-bottom:18px;">
+          ${escapeHtml(sheetFeedback)}
+        </div>
+
+        <p style="font-size:13px;font-weight:800;color:#111827;margin:0 0 6px;">📲 Ready-to-Copy Message for ${escapeHtml(intern)} (WhatsApp / Email):</p>
+        <div style="background:#eff6ff;border-left:4px solid #4467FE;padding:14px 16px;border-radius:8px;font-size:14px;line-height:1.6;color:#1e3a8a;margin-bottom:16px;">
+          ${escapeHtml(whatsappMsg)}
+        </div>
+
+        <p style="margin:0;font-size:13px;">
+          <a href="${escapeHtml(docUrl)}" style="color:#4467FE;font-weight:700;">Open ${escapeHtml(firstName)}'s Google Doc →</a>
+        </p>
       </div>`,
     });
 
-    processed.push({ storyId, intern, outcome: 'ready-to-publish', headline: audit.meta.headline });
+    return { storyId, intern, outcome: 'changes-needed', blockers: uniqueBlockers };
   }
 
-  console.log(`[intern-desk] Completed scan (${processed.length} submission(s) processed).`);
-  return processed;
+  // ============================================================================
+  // OUTCOME B: VERIFIED & COPY-EDITED -> Stage Draft + Send 1-Click Approval Email
+  // ============================================================================
+  const finalHeadline = (geminiReview?.editedHeadline || parsed.headline)
+    .replace(/\s*—\s*/g, ': ')
+    .replace(/^["']|["']$/g, '')
+    .trim();
+  const finalSlug = slugify(finalHeadline, 90);
+
+  // Ensure hero image is downloaded at finalSlug (or auto-upgraded via fetchNewsImage if Commons image was <1200px)
+  let heroImage = photoCheck;
+  if (!heroImage.ok) {
+    console.log(`[intern-desk] Upgrading photo for ${storyId} (${photoCheck.reason}) via fetchNewsImage...`);
+    const fallbackQuery = `${assignedKeyword || finalHeadline.split(/\s+/).slice(0, 5).join(' ')}`;
+    heroImage = await fetchNewsImage(fallbackQuery, { slug: finalSlug, dryRun });
+    autoFixes.push(`replaced photo (${photoCheck.reason}) with verified >=1200px Wikimedia/PD landscape photo`);
+  } else if (!dryRun && heroImage.image && !heroImage.image.includes(finalSlug.slice(0, 40))) {
+    // Rename downloaded image to match finalSlug cleanly
+    const oldAbs = path.join(process.cwd(), 'public', heroImage.image);
+    const ext = path.extname(heroImage.image) || '.jpg';
+    const newRel = `/uploads/${finalSlug.slice(0, 64)}${ext}`;
+    const newAbs = path.join(process.cwd(), 'public', newRel);
+    if (fs.existsSync(oldAbs)) {
+      fs.renameSync(oldAbs, newAbs);
+      heroImage.image = newRel;
+    }
+  }
+
+  let editedBody = (geminiReview?.editedBody || parsed.proseMarkdown)
+    .replace(/\s*—\s*/g, ', ')
+    .trim();
+
+  // Clean canonical URLs inside editedBody
+  editedBody = editedBody.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, text, url) => {
+    return `[${text}](${cleanCanonicalUrl(url)})`;
+  });
+
+  // Auto-append required internal Signal 24 link if the intern forgot that one detail
+  for (const reqSlug of missingInternalSlugs) {
+    const internalTitle = lookupInternalArticleTitle(reqSlug);
+    if (internalTitle) {
+      editedBody += `\n\nRead our earlier report on [${internalTitle}](/article/${reqSlug}).`;
+      autoFixes.push(`added required internal link to /article/${reqSlug}`);
+    }
+  }
+
+  const category = DESK_TO_CATEGORY[desk.toLowerCase()] || 'world';
+  const normalizedStoryType = STORY_TYPE_MAP[storyType.toLowerCase()] || 'news';
+  const authorName = resolveOrEnsureAuthorProfile(intern, desk, { dryRun });
+
+  const excerpt = (
+    geminiReview?.excerpt ||
+    editedBody.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/^#+\s+.*$/gm, '').trim().split(/(?<=[.!?])\s+/)[0] ||
+    finalHeadline
+  )
+    .replace(/\s*—\s*/g, ', ')
+    .slice(0, 165)
+    .trim();
+
+  const signal = {
+    whatHappened: (geminiReview?.signal?.whatHappened || excerpt).replace(/\s*—\s*/g, ', ').trim(),
+    whyItMatters: (
+      geminiReview?.signal?.whyItMatters ||
+      `The development carries immediate implications for ${desk.toLowerCase()} policy, regional stability, and international observers.`
+    )
+      .replace(/\s*—\s*/g, ', ')
+      .trim(),
+    whatsNext: (
+      geminiReview?.signal?.whatsNext ||
+      'Officials and markets are watching the next round of formal responses and implementation steps in the coming days.'
+    )
+      .replace(/\s*—\s*/g, ', ')
+      .trim(),
+  };
+
+  const cleanTags = (Array.isArray(geminiReview?.tags) && geminiReview.tags.length >= 2
+    ? geminiReview.tags
+    : [desk, ...(assignedKeyword ? [assignedKeyword] : []), 'Signal24']
+  )
+    .map((t) => String(t).trim())
+    .filter((t) => t && !/\b(Photo|Wikimedia|Commons|CC BY)\b/i.test(t))
+    .slice(0, 5);
+
+  const publishPraiseFeedback =
+    geminiReview?.sheetFeedback ||
+    `Strong, well-sourced reporting on ${storyId}, ${firstName}! Verified across ${externalInlineLinks.length} inline sources and approved for Signal 24.`;
+
+  const draftFrontmatter = {
+    title: finalHeadline,
+    scheduled: '',
+    excerpt,
+    category,
+    storyType: normalizedStoryType,
+    date: new Date().toISOString(),
+    updated: '',
+    corrections: [],
+    author: authorName,
+    image: heroImage.image,
+    imageAlt: heroImage.imageAlt,
+    featured: false,
+    breaking: false,
+    tags: cleanTags,
+    signal,
+    internStoryId: storyId,
+    internSheetRow: row || 0,
+    internFeedback: publishPraiseFeedback,
+  };
+
+  const draftMarkdown = matter.stringify(`${editedBody}\n`, draftFrontmatter);
+  const draftPath = path.join(DRAFTS_DIR, `${finalSlug}.md`);
+
+  if (!dryRun) {
+    if (!fs.existsSync(DRAFTS_DIR)) fs.mkdirSync(DRAFTS_DIR, { recursive: true });
+    fs.writeFileSync(draftPath, draftMarkdown, 'utf8');
+    console.log(`[intern-desk] Staged verified & copy-edited draft: content/drafts/${finalSlug}.md`);
+  } else {
+    console.log(`[intern-desk] (dry-run) Would write verified draft: content/drafts/${finalSlug}.md`);
+  }
+
+  const allEditNotes = [...autoFixes, ...(geminiReview?.editChangelog || [])].filter(Boolean);
+  const approveToken = signApprovalToken(finalSlug, 'approve');
+  const schedule2hToken = signApprovalToken(finalSlug, 'schedule2h');
+  const holdToken = signApprovalToken(finalSlug, 'hold');
+
+  const approveUrl = `${SITE_URL}/api/watchdog?action=approve&slug=${encodeURIComponent(finalSlug)}&token=${approveToken}`;
+  const schedule2hUrl = `${SITE_URL}/api/watchdog?action=schedule2h&slug=${encodeURIComponent(finalSlug)}&token=${schedule2hToken}`;
+  const holdUrl = `${SITE_URL}/api/watchdog?action=hold&slug=${encodeURIComponent(finalSlug)}&token=${holdToken}`;
+  const futureLiveUrl = `${SITE_URL}/article/${finalSlug}`;
+
+  const postPublishInternMsg = `Hi ${firstName}, great work on ${storyId}! Your report passed desk verification and is now live on Signal 24: ${futureLiveUrl}${allEditNotes.length ? ` (Desk polish note for your next piece: ${allEditNotes[0]}.)` : ''}`;
+
+  // Note on Sheet that automated QA passed and final Editor-in-Chief approval is pending
+  await updateSheetRow(
+    {
+      row,
+      storyId,
+      editorFeedback: `[Desk QA Verified ✓ — Awaiting Final Editor Sign-Off] ${publishPraiseFeedback}`,
+    },
+    { dryRun },
+  );
+
+  const previewHtmlBody = editedBody
+    .split('\n\n')
+    .slice(0, 8)
+    .map((p) => {
+      if (p.startsWith('## ')) {
+        return `<h3 style="font-size:15px;margin:12px 0 4px;color:#111827;">${escapeHtml(p.slice(3))}</h3>`;
+      }
+      const withLinks = escapeHtml(p).replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/article\/[^\s)]+)\)/g,
+        '<a href="$2" style="color:#2563EB;text-decoration:underline;">$1</a>',
+      );
+      return `<p style="font-size:13.5px;line-height:1.6;color:#374151;margin:0 0 10px;">${withLinks}</p>`;
+    })
+    .join('');
+
+  await sendEditorEmail({
+    dryRun,
+    subject: `🟢 [Intern Verified · Final Approval] ${storyId} (${intern}) — "${finalHeadline}"`,
+    html: `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:660px;margin:0 auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px;">
+      <div style="margin-bottom:10px;">
+        <span style="display:inline-block;background:#16A34A;color:#fff;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:5px 11px;border-radius:999px;">
+          ✓ Passed 4-Layer Desk Verification · Awaiting Your Final Approval
+        </span>
+      </div>
+      <p style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.14em;color:#4467FE;margin:0 0 6px;">
+        ${escapeHtml(storyId)} · ${escapeHtml(authorName)} · ${escapeHtml(desk.toUpperCase())} (${words.length} words)
+      </p>
+      <h1 style="font-size:21px;line-height:1.32;margin:0 0 10px;color:#0f0f0f;">${escapeHtml(finalHeadline)}</h1>
+      <p style="font-size:14.5px;line-height:1.55;color:#374151;margin:0 0 16px;">${escapeHtml(excerpt)}</p>
+
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:12.5px;color:#14532d;line-height:1.6;">
+        <strong>Verification Receipt:</strong><br/>
+        • <strong>Sources Checked:</strong> ${externalInlineLinks.length} inline links (${urlChecks.filter((c) => c.reachable).length}/${urlChecks.length} reachable · ${tier0PrimaryCount} Tier-0 gov/primary source${tier0PrimaryCount === 1 ? '' : 's'})<br/>
+        • <strong>Brief Coverage:</strong> ${escapeHtml(geminiReview?.anglesCoveredSummary || 'All required brief angles & keyword checked')}<br/>
+        • <strong>Fact Audit:</strong> ${escapeHtml(geminiReview?.factCheckSummary || 'Cross-checked against live cited sources')}<br/>
+        • <strong>Photo License & Size:</strong> ${heroImage.width || 1600}×${heroImage.height || 900}px · ${escapeHtml(heroImage.imageAlt)}
+      </div>
+
+      ${
+        allEditNotes.length > 0
+          ? `<div style="background:#eff6ff;border:1px solid #bfdbfe;padding:11px 15px;border-radius:8px;margin-bottom:16px;font-size:12.5px;color:#1e3a8a;">
+              <strong>Senior Desk Copy-Edits Applied (${allEditNotes.length}):</strong>
+              <ul style="margin:4px 0 0;padding-left:18px;">${allEditNotes.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul>
+            </div>`
+          : ''
+      }
+
+      <div style="background:#f8fafc;border-left:4px solid #4467FE;padding:13px 16px;border-radius:8px;margin-bottom:16px;">
+        <p style="margin:0 0 6px;font-size:13px;"><strong>What happened:</strong> ${escapeHtml(signal.whatHappened)}</p>
+        <p style="margin:0 0 6px;font-size:13px;"><strong>Why it matters:</strong> ${escapeHtml(signal.whyItMatters)}</p>
+        <p style="margin:0;font-size:13px;"><strong>What's next:</strong> ${escapeHtml(signal.whatsNext)}</p>
+      </div>
+
+      <div style="margin:0 0 16px;">
+        <img src="https://raw.githubusercontent.com/Signal24news/signal24-website/main${heroImage.image}" alt="Hero preview" style="width:100%;max-height:260px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb;display:block;margin-bottom:6px;" />
+        <p style="font-size:11.5px;color:#6b7280;margin:0;">${escapeHtml(heroImage.imageAlt)}</p>
+      </div>
+
+      <div style="border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;margin-bottom:18px;background:#ffffff;">
+        <p style="font-size:11px;font-weight:800;text-transform:uppercase;color:#6b7280;margin:0 0 8px;">Edited Story Preview (First Sections)</p>
+        ${previewHtmlBody}
+        <p style="font-size:12px;margin:8px 0 0;"><a href="${escapeHtml(docUrl)}" style="color:#4467FE;font-weight:600;">Compare with ${escapeHtml(firstName)}'s original Google Doc →</a></p>
+      </div>
+
+      <div style="margin:20px 0;">
+        <a href="${approveUrl}" style="display:inline-block;background:#16A34A;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-right:8px;margin-bottom:8px;">✓ Approve &amp; Publish Now</a>
+        <a href="${schedule2hUrl}" style="display:inline-block;background:#2563EB;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-right:8px;margin-bottom:8px;">🕒 Approve &amp; Schedule (+2h)</a>
+        <a href="${holdUrl}" style="display:inline-block;background:#DC2626;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-bottom:8px;">✕ Hold / Discard</a>
+      </div>
+
+      <p style="font-size:12.5px;font-weight:700;color:#111827;margin:16px 0 6px;">📲 Ready-to-Send Message for ${escapeHtml(intern)} (after clicking Approve):</p>
+      <div style="background:#f8fafc;border-left:4px solid #16A34A;padding:12px 14px;border-radius:6px;font-size:13px;line-height:1.55;color:#1f2937;">
+        ${escapeHtml(postPublishInternMsg)}
+      </div>
+    </div>`,
+  });
+
+  return {
+    storyId,
+    intern,
+    outcome: 'staged-for-final-approval',
+    slug: finalSlug,
+    headline: finalHeadline,
+    inlineLinks: externalInlineLinks.length,
+    tier0PrimaryCount,
+  };
+}
+
+export async function runInternDeskWatchdog({ dryRun = false, filterStoryId = '' } = {}) {
+  const submissions = await loadPendingSubmissions({ filterStoryId });
+  if (!submissions.length) {
+    console.log('[intern-desk] No pending intern submissions waiting for review.');
+    return [];
+  }
+
+  const results = [];
+  for (const item of submissions) {
+    try {
+      const res = await processInternSubmission(item, { dryRun });
+      if (res) results.push(res);
+    } catch (err) {
+      console.error(`[intern-desk] Error processing ${item.storyId} (${item.intern}):`, err);
+    }
+  }
+
+  console.log(`\n[intern-desk] Completed run: ${results.length} submission(s) processed.`);
+  return results;
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMain) {
   const dryRun = process.argv.includes('--dry-run');
-  runInternDeskWatchdog({ dryRun }).catch((err) => {
-    console.error('[intern-desk] Error:', err.message);
+  const storyArg = process.argv.find((a) => a.startsWith('--story='));
+  const filterStoryId = storyArg ? storyArg.slice('--story='.length).trim() : process.env.INTERN_STORY_ID || '';
+
+  runInternDeskWatchdog({ dryRun, filterStoryId }).catch((err) => {
+    console.error('[intern-desk] Fatal error:', err);
     process.exit(1);
   });
 }

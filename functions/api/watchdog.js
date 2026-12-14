@@ -1,5 +1,7 @@
 // Cloudflare Pages Function: GET /api/watchdog
-// 1-Click Approve / Schedule (+2h) / Hold endpoint for the Signal 24 Breaking News Watchdog.
+// 1-Click Approve / Schedule (+2h) / Hold endpoint for BOTH:
+//   1) Signal 24 Breaking News Watchdog drafts
+//   2) Signal 24 Autonomous Intern Desk drafts (auto-syncing Google Sheet row + Interns leaderboard!)
 
 async function signToken(slug, action, secret) {
   const enc = new TextEncoder();
@@ -22,27 +24,86 @@ function decodeBase64Utf8(b64) {
   return new TextDecoder('utf-8').decode(bytes);
 }
 
-function htmlPage(title, badgeColor, badgeText, message, linkHref) {
+function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function parseInternDraftMeta(markdown = '') {
+  const extract = (key) => {
+    const m = markdown.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'));
+    if (!m) return '';
+    return m[1].trim().replace(/^['"]|['"]$/g, '');
+  };
+  return {
+    internStoryId: extract('internStoryId'),
+    internSheetRow: Number(extract('internSheetRow') || 0),
+    internFeedback: extract('internFeedback'),
+    author: extract('author'),
+    title: extract('title'),
+  };
+}
+
+function stripInternalStagingFrontmatter(markdown = '') {
+  return markdown
+    .replace(/^internStoryId:\s*.*\n?/gm, '')
+    .replace(/^internSheetRow:\s*.*\n?/gm, '')
+    .replace(/^internFeedback:\s*.*\n?/gm, '');
+}
+
+async function syncGoogleSheetOnApproval(env, secret, { storyId, row, feedback, liveUrl, isScheduled }) {
+  const bridgeUrl = env.SHEET_BRIDGE_URL || '';
+  if (!bridgeUrl || !storyId) return { synced: false };
+  try {
+    const res = await fetch(bridgeUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        secret,
+        action: 'update_row',
+        storyId,
+        row: row || undefined,
+        stage: 'Approved',
+        editorFeedback: feedback || `Approved and published on Signal 24: ${liveUrl}`,
+        publishedUrl: liveUrl,
+        status: isScheduled ? 'Scheduled' : 'Published',
+      }),
+    });
+    if (!res.ok) return { synced: false, status: res.status };
+    const data = await res.json().catch(() => ({}));
+    return { synced: Boolean(data?.ok) };
+  } catch {
+    return { synced: false };
+  }
+}
+
+function htmlPage(title, badgeColor, badgeText, message, linkHref, extraHtml = '') {
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>${title} · Signal 24 Watchdog</title>
+  <title>${escapeHtml(title)} · Signal 24 Watchdog</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0E1733; color: #fff; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; }
-    .card { max-width: 520px; width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 16px; padding: 28px; box-sizing: border-box; }
+    .card { max-width: 560px; width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 16px; padding: 28px; box-sizing: border-box; }
     .badge { display: inline-block; background: ${badgeColor}; color: #fff; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; padding: 4px 10px; border-radius: 6px; }
     h1 { font-size: 22px; margin: 14px 0 10px; line-height: 1.3; }
     p { font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.82); margin: 0 0 18px; }
-    a.btn { display: inline-block; background: #4467FE; color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 8px; }
+    .wa-box { background: rgba(255,255,255,0.08); border-left: 4px solid #16A34A; border-radius: 8px; padding: 12px 14px; margin: 0 0 18px; font-size: 13.5px; line-height: 1.55; color: #f3f4f6; }
+    a.btn, button.btn { display: inline-block; background: #4467FE; color: #fff; text-decoration: none; border: none; cursor: pointer; font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 8px; margin-right: 8px; margin-bottom: 8px; }
+    button.btn-copy { background: #16A34A; }
   </style>
 </head>
 <body>
   <div class="card">
-    <span class="badge">${badgeText}</span>
-    <h1>${title}</h1>
+    <span class="badge">${escapeHtml(badgeText)}</span>
+    <h1>${escapeHtml(title)}</h1>
     <p>${message}</p>
+    ${extraHtml}
     ${linkHref ? `<a class="btn" href="${linkHref}">Open on Signal 24 →</a>` : `<a class="btn" href="https://signal24.info">Back to Signal 24 →</a>`}
   </div>
 </body>
@@ -151,18 +212,21 @@ export async function onRequestGet({ request, env }) {
       'Draft Already Processed or Not Found',
       '#2563EB',
       'Notice',
-      `Could not find ${draftPath} on branch ${branch}. It may have already been approved or held.`,
+      `Could not find ${escapeHtml(draftPath)} on branch ${escapeHtml(branch)}. It may have already been approved or held.`,
       `https://signal24.info/article/${slug}`,
     );
   }
 
   const draftJson = await draftRes.json();
-  const markdown = decodeBase64Utf8(draftJson.content);
+  const rawMarkdown = decodeBase64Utf8(draftJson.content);
+  const internMeta = parseInternDraftMeta(rawMarkdown);
+  const cleanMarkdown = stripInternalStagingFrontmatter(rawMarkdown);
+  const liveArticleUrl = `https://signal24.info/article/${slug}`;
 
   if (action === 'approve' || action === 'schedule2h') {
     const isScheduled = action === 'schedule2h';
     const scheduledIso = isScheduled ? new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() : '';
-    let liveMarkdown = markdown.replace(/^scheduled:\s*.*$/m, `scheduled: "${scheduledIso}"`);
+    let liveMarkdown = cleanMarkdown.replace(/^scheduled:\s*.*$/m, `scheduled: "${scheduledIso}"`);
     if (isScheduled) {
       liveMarkdown = liveMarkdown.replace(/^breaking:\s*true\s*$/m, 'breaking: false');
     }
@@ -173,10 +237,10 @@ export async function onRequestGet({ request, env }) {
     ];
 
     try {
-      const msg = isScheduled
-        ? `[watchdog] Schedule ${slug} (+2h: ${scheduledIso})`
-        : `[watchdog] Approve & publish ${slug}`;
-      await commitSingleTreeChange(repo, branch, ghToken, msg, treeUpdates);
+      const commitTag = internMeta.internStoryId
+        ? `Publish ${internMeta.author} (${internMeta.internStoryId}): ${slug}`
+        : `[watchdog] ${isScheduled ? `Schedule ${slug} (+2h: ${scheduledIso})` : `Approve & publish ${slug}`}`;
+      await commitSingleTreeChange(repo, branch, ghToken, commitTag, treeUpdates);
     } catch (err) {
       try {
         const liveCheck = await githubApi(repo, `contents/${livePath}?ref=${branch}`, ghToken);
@@ -185,33 +249,72 @@ export async function onRequestGet({ request, env }) {
             isScheduled ? 'Story Already Scheduled (+2 Hours)' : 'Story Already Approved & Live',
             isScheduled ? '#2563EB' : '#16A34A',
             'Success',
-            `Good news: "${slug}" was already committed to Signal 24 (your browser sent a duplicate request while the first one finished).`,
-            isScheduled ? 'https://signal24.info' : `https://signal24.info/article/${slug}`,
+            `Good news: "${escapeHtml(slug)}" was already committed to Signal 24 (duplicate browser prefetch ignored).`,
+            isScheduled ? 'https://signal24.info' : liveArticleUrl,
           );
         }
       } catch {
         // fall through
       }
-      return htmlPage('Failed to Publish Draft', '#DC2626', 'GitHub Error', String(err?.message || err));
+      return htmlPage('Failed to Publish Draft', '#DC2626', 'GitHub Error', escapeHtml(String(err?.message || err)));
+    }
+
+    // Sync Google Sheet row automatically if this was an Intern Desk submission!
+    let sheetSyncHtml = '';
+    if (internMeta.internStoryId) {
+      const syncRes = await syncGoogleSheetOnApproval(env, secret, {
+        storyId: internMeta.internStoryId,
+        row: internMeta.internSheetRow,
+        feedback: internMeta.internFeedback,
+        liveUrl: liveArticleUrl,
+        isScheduled,
+      });
+      const firstName = (internMeta.author || 'there').split(' ')[0];
+      const waMsg = isScheduled
+        ? `Hi ${firstName}, your ${internMeta.internStoryId} report passed final approval and is scheduled to publish shortly at: ${liveArticleUrl}`
+        : `Hi ${firstName}, great work on ${internMeta.internStoryId}! Your report is now approved and live on Signal 24: ${liveArticleUrl}`;
+
+      sheetSyncHtml = `
+        <div class="wa-box" id="waText">${escapeHtml(waMsg)}</div>
+        <div>
+          <button class="btn btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('waText').innerText);this.innerText='✓ Copied Message!';">
+            📋 Copy Message for ${escapeHtml(firstName)}
+          </button>
+        </div>
+        <p style="font-size:12.5px;color:rgba(255,255,255,0.68);margin-top:6px;">
+          ${syncRes.synced ? `✓ Google Sheet row ${escapeHtml(internMeta.internStoryId)} &amp; Interns leaderboard updated automatically.` : `Tip: Add SHEET_BRIDGE_URL in Cloudflare Pages env vars to auto-mark ${escapeHtml(internMeta.internStoryId)} Published on the Google Sheet.`}
+        </p>`;
     }
 
     if (isScheduled) {
       return htmlPage(
-        'Story Scheduled for +2 Hours',
+        internMeta.internStoryId
+          ? `${internMeta.internStoryId} (${internMeta.author}) Scheduled (+2h)`
+          : 'Story Scheduled for +2 Hours',
         '#2563EB',
         'Scheduled · Auto-Publish',
-        `The story "${slug}" has been scheduled to go live automatically at ${scheduledIso} (2 hours from now). It stays hidden until then so stories space out naturally for Google News.`,
+        `The story "${escapeHtml(slug)}" will go live automatically at ${escapeHtml(scheduledIso)} (2 hours from now).`,
         'https://signal24.info',
+        sheetSyncHtml,
       );
     }
 
     const isBreakingStory = /^breaking:\s*true\s*$/m.test(liveMarkdown);
     return htmlPage(
-      isBreakingStory ? 'Breaking Story Published (1 Build)' : 'Standard Story Published (1 Build)',
+      internMeta.internStoryId
+        ? `${internMeta.internStoryId} (${internMeta.author}) Approved & Live!`
+        : isBreakingStory
+          ? 'Breaking Story Published (1 Build)'
+          : 'Standard Story Published (1 Build)',
       '#16A34A',
-      isBreakingStory ? 'Approved · Breaking Live' : 'Approved · Standard Live',
-      `The ${isBreakingStory ? 'breaking' : 'standard'} story "${slug}" has been moved to content/articles/ in a single atomic commit. Cloudflare Pages is now deploying it live.`,
-      `https://signal24.info/article/${slug}`,
+      internMeta.internStoryId
+        ? `Approved · ${internMeta.internStoryId} Live`
+        : isBreakingStory
+          ? 'Approved · Breaking Live'
+          : 'Approved · Standard Live',
+      `Committed to <code>content/articles/${escapeHtml(slug)}.md</code> in 1 atomic build. Cloudflare Pages is deploying it live now.`,
+      liveArticleUrl,
+      sheetSyncHtml,
     );
   }
 
@@ -220,13 +323,13 @@ export async function onRequestGet({ request, env }) {
       { path: draftPath, mode: '100644', type: 'blob', sha: null },
     ]);
   } catch (err) {
-    return htmlPage('Failed to Hold Draft', '#DC2626', 'Error', String(err?.message || err));
+    return htmlPage('Failed to Hold Draft', '#DC2626', 'Error', escapeHtml(String(err?.message || err)));
   }
 
   return htmlPage(
     'Story Held & Removed from Queue',
     '#D97706',
     'Held',
-    `The draft "${slug}" has been held and removed from the queue (0 builds triggered).`,
+    `The draft "${escapeHtml(slug)}" has been held and removed from the queue (0 builds triggered).`,
   );
 }

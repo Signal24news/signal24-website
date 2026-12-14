@@ -1,0 +1,69 @@
+name: 24/7 Autonomous Intern Desk Verifier & Editor
+
+on:
+  schedule:
+    # Hourly backup sweep (instant reviews trigger within seconds via /api/intern-trigger -> workflow_dispatch)
+    - cron: '20 * * * *'
+  workflow_dispatch:
+    inputs:
+      story_id:
+        description: 'Optional Story ID to verify (e.g. S24-112)'
+        required: false
+        default: ''
+        type: string
+      submission_b64:
+        description: 'Base64-encoded JSON row payload pushed by Google Sheets onNewsroomEdit'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: intern-desk-${{ github.event.inputs.story_id || 'sweep' }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-stage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run 4-Layer Intern Desk Verifier & Senior Copy-Editor
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          WATCHDOG_SECRET: ${{ secrets.WATCHDOG_SECRET }}
+          SHEET_BRIDGE_URL: ${{ secrets.SHEET_BRIDGE_URL }}
+          WATCHDOG_NOTIFY_EMAIL: 'news@signal24.info'
+          NEXT_PUBLIC_SITE_URL: 'https://signal24.info'
+          INTERN_STORY_ID: ${{ github.event.inputs.story_id || '' }}
+          INTERN_SUBMISSION_B64: ${{ github.event.inputs.submission_b64 || '' }}
+        run: node scripts/intern-desk-watchdog.mjs
+
+      - name: Validate all articles and staged intern drafts with lint:articles
+        run: npm run lint:articles
+
+      - name: Commit & push verified intern draft for 1-click Editor-in-Chief approval
+        run: |
+          git config user.name "Signal 24 Intern Desk"
+          git config user.email "news@signal24.info"
+          if [ -n "$(git status --porcelain content/ public/uploads/)" ]; then
+            git add content/ public/uploads/
+            git commit -m "[intern-desk] Stage verified intern draft for final approval [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          else
+            echo "No verified intern draft files to stage (either Changes Needed sent or no pending submissions)."
+          fi
