@@ -54,8 +54,11 @@ function stripInternalStagingFrontmatter(markdown = '') {
     .replace(/^internFeedback:\s*.*\n?/gm, '');
 }
 
+const DEFAULT_SHEET_BRIDGE_URL =
+  'https://script.google.com/macros/s/AKfycbwXHpPI2sOaGBSghhdFcUto0S3g-JpfWHsSXRIlEaeZRo_ViaZEfbKaaHJ_DtEIjQRG/exec';
+
 async function syncGoogleSheetOnApproval(env, secret, { storyId, row, feedback, liveUrl, isScheduled }) {
-  const bridgeUrl = env.SHEET_BRIDGE_URL || '';
+  const bridgeUrl = env.SHEET_BRIDGE_URL || DEFAULT_SHEET_BRIDGE_URL;
   if (!bridgeUrl || !storyId) return { synced: false };
   try {
     const res = await fetch(bridgeUrl, {
