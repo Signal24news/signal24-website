@@ -1,11 +1,11 @@
 ---
-title: "Israeli PM Gadi Eisenkot to launch October 7 state commission of inquiry on Monday"
+title: "Israel's new cabinet unanimously approves October 7 state commission of inquiry"
 scheduled: ""
-excerpt: "Prime Minister Gadi Eisenkot informed Supreme Court President Isaac Amit that Israel's new cabinet will approve a statutory state commission of inquiry into the October 7, 2023 security failures on Monday, reversing Benjamin Netanyahu's long resistance."
+excerpt: "Prime Minister Gadi Eisenkot's cabinet voted unanimously on Monday to establish a statutory state commission of inquiry covering 2014 to January 2026, putting Benjamin Netanyahu's leadership under formal judicial scrutiny."
 category: middle-east
 storyType: news
 date: 2026-12-13T10:35:00.000Z
-updated: ""
+updated: "2026-12-14T17:20:00.000Z"
 corrections: []
 author: Saad Ali
 image: /uploads/gadi-eisenkot-israel-pm-2026.jpg
@@ -19,17 +19,17 @@ tags:
   - October 7
   - Middle East
 signal:
-  whatHappened: "Israeli Prime Minister Gadi Eisenkot told Supreme Court President Isaac Amit on Sunday that his cabinet will vote Monday to establish a State Commission of Inquiry into the October 7, 2023 attacks."
-  whyItMatters: "Former Prime Minister Benjamin Netanyahu had resisted a judicial state commission for more than three years, making Monday's cabinet vote the sharpest institutional break yet by Israel's new government."
-  whatsNext: "Under Israeli law, Supreme Court President Isaac Amit will appoint the independent panel's members once the cabinet formally approves the mandate on Monday."
+  whatHappened: "Israel's new cabinet voted unanimously on Monday to establish a statutory State Commission of Inquiry into the October 7, 2023 attacks, examining decisions from 2014 through January 2026."
+  whyItMatters: "Former Prime Minister Benjamin Netanyahu resisted a judicial inquiry for more than three years, and Internal Security Minister Yair Golan said the probe will trace responsibility all the way to the top."
+  whatsNext: "Supreme Court President Isaac Amit will appoint the five-member panel, expected to be led by a former Supreme Court justice with full subpoena powers."
 ---
-Israeli Prime Minister Gadi Eisenkot announced Sunday that his newly sworn-in government will formally establish a state commission of inquiry on Monday to investigate the political, intelligence, and military failures behind the October 7, 2023 Hamas attacks, fulfilling a central pledge long blocked by former Prime Minister Benjamin Netanyahu.
+Israel's newly sworn-in cabinet voted unanimously on Monday, December 14, to establish a statutory state commission of inquiry into the political, intelligence, and military failures behind the October 7, 2023 Hamas attacks, fulfilling Prime Minister Gadi Eisenkot's flagship pledge long blocked by former Prime Minister Benjamin Netanyahu.
 
-## Eisenkot notifies Supreme Court chief ahead of Monday cabinet vote
+## Unanimous cabinet vote sets 2014-2026 mandate
 
-In a statement released Sunday, the Prime Minister's Office said Eisenkot spoke by telephone with Supreme Court President Isaac Amit to inform him of "his intention to approve, at the government meeting tomorrow, the establishment of a State Commission of Inquiry to investigate the October 7 massacre, in accordance with the law," according to [AFP via Arab News](https://www.arabnews.com/middle-east/new-israel-pm-says-to-establish-inquiry-on-october-7-attack-failures-monday-3016301) and [The Times of Israel](https://www.timesofisrael.com/liveblog_entry/eisenkot-says-cabinet-to-approve-october-7-state-commission-of-inquiry-tomorrow/).
+"For too long, we have been left with question marks," Eisenkot said in a statement announcing the cabinet approval, according to [The Guardian](https://www.theguardian.com/world/2026/dec/14/israel-new-government-approves-inquiry-into-7-october-2023-attacks). "It is the surest way to learn and prevent another disaster." The decision followed Eisenkot's Sunday telephone call notifying Supreme Court President Isaac Amit of the vote, reported by [AFP via Arab News](https://www.arabnews.com/middle-east/new-israel-pm-says-to-establish-inquiry-on-october-7-attack-failures-monday-3016301) and [The Times of Israel](https://www.timesofisrael.com/liveblog_entry/eisenkot-says-cabinet-to-approve-october-7-state-commission-of-inquiry-tomorrow/).
 
-A statutory state commission is Israel's highest-powered investigative body, carrying subpoena authority and led by a sitting or retired Supreme Court justice chosen by the court's president rather than by the cabinet. The coalition agreement signed before [Eisenkot was sworn in as Israel's 15th prime minister](/article/gadi-eisenkot-sworn-in-as-israels-15th-prime-minister-in-58-50-knesset-vote-ousting-netanyahu) committed the government to creating the commission within 14 days of taking office, with a mandate covering both the decisions leading up to October 7 and the conduct of the subsequent war.
+Under the approved mandate, the five-member panel will examine Israeli policy and security decisions from 2014 until January 2026, when the remains of the last Israeli held in Gaza were returned. Led by a former Supreme Court justice appointed by Chief Justice Amit in consultation with the president, the statutory commission carries full subpoena authority to compel testimony and documents, though it cannot press criminal charges directly. Internal Security Minister Yair Golan said the inquiry "will follow the chain of responsibility all the way to the highest levels of political leadership, headed by Benjamin Netanyahu," pointing to pre-2023 Qatari cash transfers to Hamas and intelligence warnings ignored before the attack. The coalition agreement signed before [Eisenkot was sworn in as Israel's 15th prime minister](/article/gadi-eisenkot-sworn-in-as-israels-15th-prime-minister-in-58-50-knesset-vote-ousting-netanyahu) committed the government to creating the commission within 14 days of taking office.
 
 ## Reversing three years of Netanyahu resistance
 
