@@ -2,7 +2,7 @@
 title: >-
   Hezbollah Beirut Protests Expand as Iran Claims Kuwait Airbase Strike and
   Tanker Fires in Strait of Hormuz
-scheduled: ''
+scheduled: ""
 excerpt: >-
   Hezbollah Beirut protests escalate as supporters block state institutions,
   while Iran claims strikes in Kuwait and tanker fires in the Strait of Hormuz.
@@ -36,9 +36,6 @@ signal:
   whatsNext: >-
     Lebanese authorities brace for further demonstrations outside the Justice
     Ministry as international diplomats push for urgent de-escalation channels.
-internStoryId: S24-112
-internSheetRow: 113
-internFeedback: >-
   Fantastic work on this submission, Andaleb! You captured every required angle
   from the brief with precision, maintained excellent attribution on contested
   claims, and wove in our internal site link smoothly. Your sourcing and
