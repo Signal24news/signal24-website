@@ -141,11 +141,14 @@ function cleanCanonicalUrl(rawUrl = '') {
   try {
     const u = new URL(unescaped);
     for (const k of [...u.searchParams.keys()]) {
-      if (/^(utm_|fbclid|gclid|mc_|ocid|at_|cmp|traffic_source| s$)/i.test(k.trim())) {
+      if (/^(utm_|fbclid|gclid|mc_|ocid|at_|cmp|traffic_source|s$)/i.test(k.trim())) {
         u.searchParams.delete(k);
       }
     }
-    // Strip trailing /amp or /amp/ path suffixes where clean canonical exists
+    // Convert amp.<domain> -> www.<domain> and strip trailing /amp/ suffixes
+    if (/^amp\./i.test(u.hostname)) {
+      u.hostname = u.hostname.replace(/^amp\./i, 'www.');
+    }
     u.pathname = u.pathname.replace(/\/amp\/?$/i, '');
     return u.toString();
   } catch {
@@ -154,23 +157,32 @@ function cleanCanonicalUrl(rawUrl = '') {
 }
 
 /**
- * Unescapes Google Docs `export?format=md` quirks (e.g. `https\://`, `File:Royal\_Palace.JPG`,
- * `"Anchor" (https://...)` plain citations) while keeping clean Markdown structure.
+ * Unescapes Google Docs `export?format=md` quirks (e.g. multi-MB `[image1]: <data:image/...>` blobs,
+ * `![][image1]` markers, `https\://`, `File:Royal\_Palace.JPG`, `"Anchor" (https://...)` citations)
+ * while keeping clean Markdown structure.
  */
 export function normalizeGoogleDocMarkdown(rawMd = '') {
   let md = String(rawMd || '')
     .replace(/\r\n/g, '\n')
     .replace(/\u2060|\u200b/g, '')
+    // Strip multi-megabyte embedded base64 image reference definitions dumped by Google Docs at EOF
+    .replace(/^\[image\d+\]:\s*<?data:[^\n]+$/gim, '')
+    // Strip inline Google Docs image placeholders (`![][image1]`, `![alt][image2]`, `![](data:...)`)
+    .replace(/!\[[^\]]*\]\[image\d+\]/gi, '')
+    .replace(/!\[[^\]]*\]\(data:[^)]+\)/gi, '')
     .replace(/https?\\:\/\//gi, (m) => m.replace('\\:', ':'));
 
   // Unescape backslash-escaped characters inside Markdown link URLs: [text](url)
   md = md.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, anchor, rawUrl) => {
-    const cleanAnchor = anchor.replace(/^\*\*|\*\*$/g, '').trim();
+    const cleanAnchor = anchor
+      .replace(/^\*\*|\*\*$/g, '')
+      .replace(/\\([_~*#&?=%+:-])/g, '$1')
+      .trim();
     return `[${cleanAnchor}](${rawUrl.replace(/\\([_~*#&?=%+-])/g, '$1')})`;
   });
 
   // Unescape bare URLs (such as Wikimedia Commons File: URLs)
-  md = md.replace(/https?:\/\/[^\s)>]+/g, (u) => u.replace(/\\([_~*#&?=%+-])/g, '$1'));
+  md = md.replace(/https?:\/\/[^\s)>\]]+/g, (u) => u.replace(/\\([_~*#&?=%+-])/g, '$1'));
 
   // Convert plain-text quoted citations `"Anchor text" (https://example.com/...)` into Markdown links
   let convertedPlainLinks = 0;
@@ -188,19 +200,27 @@ export function normalizeGoogleDocMarkdown(rawMd = '') {
 /**
  * Separates the intern's Google Doc into:
  * - `headline`
- * - `photoBlock` (any Photo / File URL / Author / Licence / Caption metadata lines at top or bottom)
+ * - `photoBlock` (any Photo / File URL / Author / Dimensions / Licence / Caption metadata lines at top or bottom)
  * - `proseMarkdown` (the actual story body with `##` subheadings and inline links)
  */
 export function parseInternDocStructure(normalizedMd = '') {
   const lines = normalizedMd.split('\n');
   let headline = '';
+  let unlabeledTopCaption = '';
   const photoMetaLines = [];
   const bodyLines = [];
 
   const PHOTO_META_LINE_RE =
-    /^\s*(?:[-*]\s*)?(?:\*\*)?(Photo|Image|Wikimedia(?:\s+Commons)?(?:\s+photo)?|File\s*URL|Commons\s*URL|Photo\s*URL|Image\s*URL|Author|Photographer|Credit|Licen[cs]e|Caption)\s*:?\s*(?:\*\*)?\s*:?\s*(.*)$/i;
+    /^\s*(?:[-*]\s*)?(?:\*\*)?(Photo|Image|Wikimedia(?:\s+Commons)?(?:\s+photo)?|File\s*URL|Commons\s*URL|Photo\s*URL|Image\s*URL|Author|Photographer|Credit|Dimensions|Resolution|Image\s*Size|Licen[cs]e(?:\s+details)?|Caption)\s*:?\s*(?:\*\*)?\s*:?\s*(.*)$/i;
+  const COMMONS_LINK_ONLY_RE =
+    /^\s*(?:\[https?:\/\/commons\.wikimedia\.org\/wiki\/File:[^\]]+\]\([^)]+\)|https?:\/\/commons\.wikimedia\.org\/wiki\/File:\S+)\s*$/i;
   const BYLINE_LINE_RE =
-    /^\s*\*?(?:By\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,4}\s*[,|·-]\s*[A-Za-z &]+\s*Desk.*$/i;
+    /^\s*\*?(?:By\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,4}(?:\s*[,|·-].*)?|[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,4}\s*[,|·-]\s*[A-Za-z &]+\s*Desk.*)\*?\s*$/i;
+
+  const isPhotoMetaLine = (s = '') => {
+    const t = s.trim();
+    return PHOTO_META_LINE_RE.test(t) || COMMONS_LINK_ONLY_RE.test(t);
+  };
 
   let inBottomPhotoSection = false;
 
@@ -212,13 +232,8 @@ export function parseInternDocStructure(normalizedMd = '') {
       continue;
     }
 
-    const strippedHeading = trimmed.replace(/^#{1,3}\s+/, '').replace(/^\*\*|\*\*$/g, '').trim();
-
-    // First meaningful line is the headline
-    if (!headline) {
-      headline = strippedHeading;
-      continue;
-    }
+    // Skip stray markdown image tags if any survived
+    if (/^!\[/.test(trimmed)) continue;
 
     // Detect dedicated "## Photo" / "**Wikimedia Commons Photo**" section header
     if (/^(?:#{1,4}\s*)?(?:\*\*)?(Wikimedia Commons Photo|Photo Credit|Featured Image|Photo Details|Image Details)(?:\*\*)?:?\s*$/i.test(trimmed)) {
@@ -227,15 +242,29 @@ export function parseInternDocStructure(normalizedMd = '') {
       continue;
     }
 
-    if (PHOTO_META_LINE_RE.test(trimmed)) {
+    if (isPhotoMetaLine(trimmed)) {
       photoMetaLines.push(trimmed);
       continue;
     }
 
-    // Bare Wikimedia Commons File line
-    if (/^https?:\/\/commons\.wikimedia\.org\/wiki\/File:\S+$/i.test(trimmed)) {
-      photoMetaLines.push(`File URL: ${trimmed}`);
-      continue;
+    // If headline is not set yet, check whether the next 1-4 non-empty lines are photo metadata
+    // (handles interns like Andaleb who paste an unlabeled photo caption above Photographer/Licence/Commons URL at the very top!)
+    if (!headline) {
+      const lookahead = [];
+      for (let k = i + 1; k < lines.length && lookahead.length < 4; k++) {
+        if (lines[k].trim()) lookahead.push(lines[k].trim());
+      }
+      if (lookahead.some((nxt) => isPhotoMetaLine(nxt)) && !/^#\s+/.test(trimmed)) {
+        photoMetaLines.push(`Caption: ${trimmed.replace(/\\([.])/g, '$1')}`);
+        if (!unlabeledTopCaption) unlabeledTopCaption = trimmed.replace(/\\([.])/g, '$1');
+        continue;
+      }
+
+      const strippedHeading = trimmed.replace(/^#{1,3}\s+/, '').replace(/^\*\*|\*\*$/g, '').trim();
+      if (strippedHeading.length >= 15) {
+        headline = strippedHeading;
+        continue;
+      }
     }
 
     if (inBottomPhotoSection && trimmed.length < 220 && !/^#{1,3}\s/.test(trimmed)) {
@@ -243,8 +272,13 @@ export function parseInternDocStructure(normalizedMd = '') {
       continue;
     }
 
-    // Skip standalone intern byline/date header right below the title
-    if (bodyLines.filter(Boolean).length === 0 && (BYLINE_LINE_RE.test(strippedHeading) || /^(Desk|Author|Date|Story ID)\s*:/i.test(strippedHeading))) {
+    const strippedLine = trimmed.replace(/^#{1,3}\s+/, '').replace(/^\*\*|\*\*$/g, '').trim();
+    // Skip standalone intern byline/date header right below the title (e.g. "By Andaleb Youns, 15 Dec,2026")
+    if (
+      bodyLines.filter(Boolean).length === 0 &&
+      strippedLine.length < 95 &&
+      (BYLINE_LINE_RE.test(strippedLine) || /^(Desk|Author|Date|Story ID)\s*:/i.test(strippedLine))
+    ) {
       continue;
     }
 
@@ -259,7 +293,7 @@ export function parseInternDocStructure(normalizedMd = '') {
 
   // Extract Commons File URL or title if present anywhere in photoMetaLines or document
   const fullPhotoText = `${photoMetaLines.join('\n')}\n${normalizedMd}`;
-  const commonsMatch = fullPhotoText.match(/commons\.wikimedia\.org\/wiki\/(File:[^\s)\]>]+)/i);
+  const commonsMatch = fullPhotoText.match(/commons\.wikimedia\.org\/wiki\/(File:[^\s)\]>"]+)/i);
   const commonsFileTitle = commonsMatch ? decodeURIComponent(commonsMatch[1].replace(/_/g, ' ')).trim() : '';
   const commonsUrl = commonsMatch ? `https://commons.wikimedia.org/wiki/${commonsMatch[1]}` : '';
 
@@ -274,7 +308,7 @@ export function parseInternDocStructure(normalizedMd = '') {
     photoMetaText: photoMetaLines.join('\n'),
     commonsFileTitle,
     commonsUrl,
-    internCaption: captionMatch ? captionMatch[1].replace(/\*\*/g, '').trim() : '',
+    internCaption: captionMatch ? captionMatch[1].replace(/\*\*/g, '').trim() : unlabeledTopCaption,
   };
 }
 
@@ -794,6 +828,65 @@ function lookupInternalArticleTitle(slug) {
 }
 
 /**
+ * Safely parses JSON returned by Gemini even when flash-lite emits unescaped literal
+ * newlines/tabs (`0x0A`, `0x0D`, `0x09`) inside multi-paragraph string values like `editedBody`.
+ */
+function parseGeminiJsonSafe(raw = '') {
+  let cleaned = String(raw || '').trim();
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    // State-machine pass: escape literal control chars only when inside a JSON string literal
+    let out = '';
+    let inString = false;
+    let escaped = false;
+    for (let i = 0; i < cleaned.length; i++) {
+      const ch = cleaned[i];
+      const code = cleaned.charCodeAt(i);
+      if (inString) {
+        if (escaped) {
+          out += ch;
+          escaped = false;
+          continue;
+        }
+        if (ch === '\\') {
+          out += ch;
+          escaped = true;
+          continue;
+        }
+        if (ch === '"') {
+          out += ch;
+          inString = false;
+          continue;
+        }
+        if (code === 0x0a) {
+          out += '\\n';
+          continue;
+        }
+        if (code === 0x0d) {
+          out += '\\r';
+          continue;
+        }
+        if (code === 0x09) {
+          out += '\\t';
+          continue;
+        }
+        if (code < 0x20) {
+          continue;
+        }
+        out += ch;
+      } else {
+        if (ch === '"') inString = true;
+        out += ch;
+      }
+    }
+    return JSON.parse(out);
+  }
+}
+
+/**
  * Calls Gemini Senior Newsroom Editor to audit brief coverage, fact-check against live extracted
  * source snippets, and perform a faithful light copy-edit + Signal Box generation.
  */
@@ -858,10 +951,10 @@ YOUR EDITORIAL RULES:
    - Set verdict to "READY_FOR_APPROVAL".
    - Perform a FAITHFUL, LIGHT COPY-EDIT in "editedBody":
      * PRESERVE the intern's voice, reporting structure, paragraphs, and EVERY valid inline markdown link [anchor](url). NEVER delete valid links or rewrite the whole piece into generic AI prose!
-     * Fix any typos, grammar slips, awkward phrasing, or missing "## " Heading 2 markers on section subheadings.
-     * Ensure ZERO em dashes (—) anywhere in headline, excerpt, signal, or editedBody (use commas, colons, or periods).
+     * Fix any typos, grammar slips, unmatched quotation marks, awkward phrasing, or missing "## " Heading 2 markers on section subheadings (insert 2-4 crisp "## " subheadings if the intern forgot subheadings).
+     * Ensure ZERO em dashes (—) or spaced en dashes ( – ) anywhere in headline, excerpt, signal, or editedBody (use commas, colons, or periods).
      * Ensure "${assignedKeyword}" appears naturally in "editedHeadline" and the opening paragraph if specified.
-     * Clean any tracking params from inline URLs.
+     * Clean any tracking params or AMP suffixes from inline URLs.
    - Generate a complete 120-155 char SEO "excerpt", 3-part "signal" box (whatHappened, whyItMatters, whatsNext), and 4-5 clean topic "tags" (NEVER put "Photo:" in tags).
 3. FEEDBACK & WHATSAPP MESSAGE:
    - Write "sheetFeedback" in Saad's warm, specific, high-standards newsroom coaching voice (praising what the intern did well first, then listing exact numbered fixes if CHANGES_NEEDED, or praising their sourcing if READY_FOR_APPROVAL).
@@ -918,7 +1011,7 @@ Return ONLY valid JSON matching this schema:
       const json = await res.json();
       const parts = json?.candidates?.[0]?.content?.parts || [];
       const textPart = parts.find((p) => !p.thought && p.text) || parts[0];
-      const parsed = JSON.parse(textPart?.text || '{}');
+      const parsed = parseGeminiJsonSafe(textPart?.text || '{}');
       if (parsed && (parsed.verdict === 'READY_FOR_APPROVAL' || parsed.verdict === 'CHANGES_NEEDED')) {
         console.log(`[intern-desk] Gemini Senior Editor review completed via "${model}" -> ${parsed.verdict}`);
         return { ...parsed, modelUsed: model };
@@ -961,12 +1054,31 @@ async function sendEditorEmail({ subject, html, dryRun = false }) {
   return false;
 }
 
+function findExistingStagedDraft(storyId) {
+  if (!storyId || !fs.existsSync(DRAFTS_DIR)) return null;
+  for (const f of fs.readdirSync(DRAFTS_DIR).filter((x) => x.endsWith('.md'))) {
+    const p = path.join(DRAFTS_DIR, f);
+    const raw = fs.readFileSync(p, 'utf8');
+    const m = raw.match(/^internStoryId:\s*["']?([^"'\n]+)["']?/m);
+    if (m && m[1].trim().toUpperCase() === String(storyId).toUpperCase()) {
+      return p;
+    }
+  }
+  return null;
+}
+
 /**
  * Core deterministic + live audit of a single intern submission.
  */
-export async function processInternSubmission(item, { dryRun = false } = {}) {
+export async function processInternSubmission(item, { dryRun = false, forceExplicit = false } = {}) {
   const { row, storyId, intern, desk, brief, storyType, deadline, stage, docUrl, submittedOn } = item;
   const firstName = intern.split(' ')[0];
+
+  const existingDraftPath = findExistingStagedDraft(storyId);
+  if (existingDraftPath && !process.env.INTERN_SUBMISSION_B64 && !forceExplicit) {
+    console.log(`[intern-desk] Skipping ${storyId} (${intern}): verified draft already staged at ${path.basename(existingDraftPath)} awaiting Editor-in-Chief approval.`);
+    return null;
+  }
 
   console.log(`\n[intern-desk] === Reviewing ${storyId} · ${intern} (${desk} · Stage=${stage}) ===`);
   const docRes = await fetchInternGoogleDoc(docUrl);
@@ -1183,8 +1295,16 @@ export async function processInternSubmission(item, { dryRun = false } = {}) {
   // ============================================================================
   // OUTCOME B: VERIFIED & COPY-EDITED -> Stage Draft + Send 1-Click Approval Email
   // ============================================================================
-  const finalHeadline = (geminiReview?.editedHeadline || parsed.headline)
-    .replace(/\s*—\s*/g, ': ')
+  const briefTitleFallback = String(brief || '').split(':')[0].trim();
+  const rawCandidateHeadline =
+    (geminiReview?.editedHeadline && geminiReview.editedHeadline.trim().length >= 18
+      ? geminiReview.editedHeadline
+      : parsed.headline && parsed.headline.trim().length >= 18
+        ? parsed.headline
+        : briefTitleFallback) || `${desk} Report ${storyId}`;
+
+  const finalHeadline = rawCandidateHeadline
+    .replace(/\s*[—–]\s*/g, ': ')
     .replace(/^["']|["']$/g, '')
     .trim();
   const finalSlug = slugify(finalHeadline, 90);
@@ -1294,6 +1414,33 @@ export async function processInternSubmission(item, { dryRun = false } = {}) {
   if (!dryRun) {
     if (!fs.existsSync(DRAFTS_DIR)) fs.mkdirSync(DRAFTS_DIR, { recursive: true });
     fs.writeFileSync(draftPath, draftMarkdown, 'utf8');
+
+    // Guarantee 100% lint:articles compliance BEFORE updating Sheet or emailing Editor-in-Chief
+    try {
+      execFileSync('node', ['scripts/lint-articles.mjs'], { stdio: 'pipe', encoding: 'utf8' });
+    } catch (lintErr) {
+      if (fs.existsSync(draftPath)) fs.unlinkSync(draftPath);
+      const out = String(lintErr?.stderr || lintErr?.stdout || lintErr?.message || '');
+      throw new Error(`Staged draft failed pre-email lint check (unlinked cleanly): ${out}`);
+    }
+
+    // When running in GitHub Actions, push the verified draft + hero image BEFORE emailing so
+    // both the Gmail hero preview image and 1-click Approve button are live the instant the email arrives
+    if (process.env.GITHUB_ACTIONS === 'true') {
+      try {
+        execSync('git config user.name "Signal 24 Intern Desk"', { stdio: 'inherit' });
+        execSync('git config user.email "news@signal24.info"', { stdio: 'inherit' });
+        execSync('git add content/ public/uploads/', { stdio: 'inherit' });
+        execSync(`git commit -m "[intern-desk] Stage verified intern draft ${storyId} (${finalSlug}) [skip ci]"`, {
+          stdio: 'inherit',
+        });
+        execSync('git pull --rebase origin main', { stdio: 'inherit' });
+        execSync('git push origin HEAD:main', { stdio: 'inherit' });
+      } catch (gitErr) {
+        console.warn('[intern-desk] Inline git push note (will retry in workflow step):', gitErr.message);
+      }
+    }
+
     console.log(`[intern-desk] Staged verified & copy-edited draft: content/drafts/${finalSlug}.md`);
   } else {
     console.log(`[intern-desk] (dry-run) Would write verified draft: content/drafts/${finalSlug}.md`);
@@ -1420,7 +1567,7 @@ export async function runInternDeskWatchdog({ dryRun = false, filterStoryId = ''
   const results = [];
   for (const item of submissions) {
     try {
-      const res = await processInternSubmission(item, { dryRun });
+      const res = await processInternSubmission(item, { dryRun, forceExplicit: Boolean(filterStoryId) });
       if (res) results.push(res);
     } catch (err) {
       console.error(`[intern-desk] Error processing ${item.storyId} (${item.intern}):`, err);
