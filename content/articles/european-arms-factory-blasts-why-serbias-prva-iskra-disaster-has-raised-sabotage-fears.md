@@ -1,6 +1,6 @@
 ---
 title: 'European arms factory blasts: why Serbia''s Prva Iskra disaster has raised sabotage fears'
-scheduled: ''
+scheduled: ""
 excerpt: Explosions at Serbia's Prva Iskra plant have killed 14 people and put the spotlight on a surge of fires and sabotage scares at European arms factories.
 category: explainers
 storyType: explainer
@@ -22,9 +22,6 @@ signal:
   whatHappened: 'A massive explosion at Serbia''s Prva Iskra explosives plant killed at least 14 people and injured more than 1,700 on December 12.'
   whyItMatters: 'Prva Iskra is a key European producer of military TNT, highlighting vulnerabilities in ammunition supply chains as Europe rearms.'
   whatsNext: EU and NATO officials are preparing emergency security protocols and expanding domestic TNT production to harden defence supply chains.
-internStoryId: S24-113
-internSheetRow: 114
-internFeedback: 'Excellent work, Maira! You executed this Explainer brilliantly, addressing all four requested angles with precision, deep sourcing, and strict adherence to signal24.info standards. Your keyword placement is natural, your inline hyperlinking is clean and helpful, and you maintained perfect zero em dash compliance. Excellent job linking back to our original Serbia report as well.'
 ---
 European arms factory blasts are back in focus after [explosions destroyed Serbia's Prva Iskra explosives plant](https://apnews.com/article/serbia-explosion-arms-factory-baric-e6940789caa2282d1989085cf315694d) on 12 December, [killing at least 14 people](https://www.aljazeera.com/news/2026/12/13/serbia-mourns-as-factory-explosions-death-toll-rises-to-13) and [injuring more than 1,700](https://reuters.com/world/powerful-explosions-rip-through-industrial-area-serbia-2026-12-12/). [Officials have not said what caused it](https://www.reuters.com/3fec1b0a85a0/world/europe/serbia-seeks-cause-blasts-explosives-plant-residents-sift-rubble-2026-12-13), and [sabotage has not been ruled out](https://www.theguardian.com/world/2026/dec/12/huge-blast-at-serbian-explosives-factory-injures-hundreds-and-rips-through-industrial-area). The blast is [the latest at a European arms factory](https://www.aljazeera.com/news/2026/12/14/serbia-blast-is-latest-at-a-european-arms-factory-whats-going-on), and it follows [other incidents at European defence sites](https://apnews.com/article/serbia-explosions-europe-defense-incidents-6e781ec22341cf89205b27059c907f9e).
 
