@@ -32,26 +32,66 @@ function escapeHtml(str = '') {
     .replace(/"/g, '&quot;');
 }
 
+function splitFrontmatter(markdown = '') {
+  const m = String(markdown).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!m) return { fm: '', body: markdown };
+  return { fm: m[1], body: m[2] };
+}
+
+function extractYamlTopLevelField(fm = '', key = '') {
+  const lines = fm.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(new RegExp(`^${key}:\\s*(.*)$`));
+    if (!m) continue;
+    const first = m[1].trim();
+    if (first && !/^[>|][+-]?$/.test(first)) {
+      const cont = [];
+      for (let j = i + 1; j < lines.length && /^[ \t]+\S/.test(lines[j]); j++) {
+        cont.push(lines[j].trim());
+      }
+      return [first, ...cont].join(' ').trim().replace(/^['"]|['"]$/g, '');
+    }
+    const blockLines = [];
+    for (let j = i + 1; j < lines.length && (/^[ \t]+/.test(lines[j]) || lines[j].trim() === ''); j++) {
+      if (lines[j].trim()) blockLines.push(lines[j].trim());
+    }
+    return blockLines.join(' ').trim();
+  }
+  return '';
+}
+
 function parseInternDraftMeta(markdown = '') {
-  const extract = (key) => {
-    const m = markdown.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'));
-    if (!m) return '';
-    return m[1].trim().replace(/^['"]|['"]$/g, '');
-  };
+  const { fm } = splitFrontmatter(markdown);
   return {
-    internStoryId: extract('internStoryId'),
-    internSheetRow: Number(extract('internSheetRow') || 0),
-    internFeedback: extract('internFeedback'),
-    author: extract('author'),
-    title: extract('title'),
+    internStoryId: extractYamlTopLevelField(fm, 'internStoryId'),
+    internSheetRow: Number(extractYamlTopLevelField(fm, 'internSheetRow') || 0),
+    internFeedback: extractYamlTopLevelField(fm, 'internFeedback'),
+    author: extractYamlTopLevelField(fm, 'author'),
+    title: extractYamlTopLevelField(fm, 'title'),
   };
 }
 
 function stripInternalStagingFrontmatter(markdown = '') {
-  return markdown
-    .replace(/^internStoryId:\s*.*\n?/gm, '')
-    .replace(/^internSheetRow:\s*.*\n?/gm, '')
-    .replace(/^internFeedback:\s*.*\n?/gm, '');
+  const { fm, body } = splitFrontmatter(markdown);
+  if (!fm) return markdown;
+  const dropKeys = new Set(['internStoryId', 'internSheetRow', 'internFeedback']);
+  const lines = fm.split(/\r?\n/);
+  const kept = [];
+  let skippingBlock = false;
+  for (const line of lines) {
+    const topKeyMatch = line.match(/^([A-Za-z0-9_-]+):/);
+    if (topKeyMatch) {
+      skippingBlock = dropKeys.has(topKeyMatch[1]);
+      if (!skippingBlock) kept.push(line);
+      continue;
+    }
+    if (skippingBlock && (/^[ \t]+/.test(line) || line.trim() === '')) {
+      continue;
+    }
+    skippingBlock = false;
+    kept.push(line);
+  }
+  return `---\n${kept.join('\n')}\n---\n${body}`;
 }
 
 const DEFAULT_SHEET_BRIDGE_URL =

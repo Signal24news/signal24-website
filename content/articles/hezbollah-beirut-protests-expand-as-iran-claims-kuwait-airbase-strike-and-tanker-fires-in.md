@@ -36,12 +36,6 @@ signal:
   whatsNext: >-
     Lebanese authorities brace for further demonstrations outside the Justice
     Ministry as international diplomats push for urgent de-escalation channels.
-  Fantastic work on this submission, Andaleb! You captured every required angle
-  from the brief with precision, maintained excellent attribution on contested
-  claims, and wove in our internal site link smoothly. Your sourcing and
-  handling of the multi-front regional tensions reflect solid newsroom
-  instincts. Just keep an eye out for stray em dashes during drafting, but
-  otherwise this is ready to publish.
 ---
 Hezbollah Beirut protests continued on Monday with supporters blocking roads close to the Central Bank and Interior Ministry offices, with Hezbollah lawmaker Hassan Fadlallah saying there would be more demonstrations if the government did not react to its demands in the case of an explosives-smuggling group affiliated to the Iran-backed movement. In the meantime, Iran declared its own attacks on a US drone communications centre in Kuwait and said four of its tankers had been hit by naval mines in the Strait of Hormuz, resulting in fires.
 

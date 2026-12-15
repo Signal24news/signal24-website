@@ -1383,9 +1383,12 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
     .filter((t) => t && !/\b(Photo|Wikimedia|Commons|CC BY)\b/i.test(t))
     .slice(0, 5);
 
-  const publishPraiseFeedback =
+  const publishPraiseFeedback = String(
     geminiReview?.sheetFeedback ||
-    `Strong, well-sourced reporting on ${storyId}, ${firstName}! Verified across ${externalInlineLinks.length} inline sources and approved for Signal 24.`;
+      `Strong, well-sourced reporting on ${storyId}, ${firstName}! Verified across ${externalInlineLinks.length} inline sources and approved for Signal 24.`,
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
 
   const draftFrontmatter = {
     title: finalHeadline,
@@ -1408,7 +1411,7 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
     internFeedback: publishPraiseFeedback,
   };
 
-  const draftMarkdown = matter.stringify(`${editedBody}\n`, draftFrontmatter);
+  const draftMarkdown = matter.stringify(`${editedBody}\n`, draftFrontmatter, { lineWidth: -1 });
   const draftPath = path.join(DRAFTS_DIR, `${finalSlug}.md`);
 
   if (!dryRun) {
