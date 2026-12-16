@@ -1,6 +1,6 @@
 ---
 title: 'India coal mine explosion: Death toll rises to 18 as toxic gases hamper rescue of about 40 trapped miners in West Bengal'
-scheduled: ''
+scheduled: ""
 excerpt: The death toll from the West Bengal coal mine explosion rises to 18 as toxic gases and unstable shafts severely hamper rescue efforts for trapped miners.
 category: world
 storyType: news
@@ -22,9 +22,6 @@ signal:
   whatHappened: Eighteen people have been confirmed dead following a devastating methane blast at the Chinakuri No. 3 underground colliery in West Bengal.
   whyItMatters: 'The disaster exposes severe safety lapses, regulatory failures, and dangerous gas hazards persisting across India''s ageing eastern coalfield belt.'
   whatsNext: 'Rescue teams, army engineering units, and international specialists are racing against time and toxic fumes to reach more than 40 trapped workers.'
-internStoryId: S24-116
-internSheetRow: 117
-internFeedback: 'Fantastic work on S24-116, Maira! You hit all four required brief angles cleanly, integrated strong live source links, and handled the breaking casualty figures with rigorous detail. I made a few light copy-edits to eliminate em dashes and tighten the prose for our AP style standard. Keep up this level of thorough reporting!'
 ---
 The death toll from Sunday's blast at the [Chinakuri No. 3 underground colliery](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349197) in West Bengal's Kulti has [risen to 18](https://www.indiatoday.in/india/west-bengal/story/asansol-coal-mine-blast-live-updates-west-bengal-death-toll-trapped-workers-rescue-operation-suvendu-adhikari-3061419-2026-12-15), with [about 40 workers still trapped](https://www.newindianexpress.com/states/west-bengal/2026/Dec/16/63-hours-on-bengal-mine-blast-toll-rises-to-18-decomposed-bodies-pose-identification-challenge) underground for more than 63 hours, according to [Eastern Coalfields Limited (ECL)](https://x.com/easterncoal/status/2133047412826820937), the Coal India subsidiary that owns the mine.
 
