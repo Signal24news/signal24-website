@@ -1,6 +1,6 @@
 ---
 title: 'An oil tanker docked at the Al Basrah Oil Terminal, with workers from the Southern Oil Company operating the terminal. Al Basrah Oil Terminal, Persian Gulf, approximately 30 miles off Iraq''s coast. 10 September 2009\. Photographer: Spc. Darryl Montgomery. Original dimensions: 1,200 × 804 pixels (landscape).'
-scheduled: ''
+scheduled: ""
 excerpt: |-
   By Andaleb Youns, 17 Dec, 2026
 
@@ -26,9 +26,6 @@ signal:
     Basra oil Tanker Drone attacks struck two oil tankers near Iraq’s Basra port on Wednesday, December 16, setting one vessel ablaze and
   whyItMatters: 'The development carries immediate implications for middle east policy, regional stability, and international observers.'
   whatsNext: Officials and markets are watching the next round of formal responses and implementation steps in the coming days.
-internStoryId: S24-118
-internSheetRow: 119
-internFeedback: 'Strong, well-sourced reporting on S24-118, Andaleb! Verified across 8 inline sources and approved for Signal 24.'
 ---
 # ****
 
