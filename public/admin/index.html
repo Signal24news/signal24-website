@@ -11,5 +11,49 @@
   <body>
     <!-- Decap CMS (formerly Netlify CMS) -->
     <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+    <script>
+      // Client-side editorial gate check in CMS review UI (blocks publishing only so editors
+      // can save work-in-progress drafts freely; messages stay in UI only, never in content files).
+      (function () {
+        if (!window.CMS || typeof window.CMS.registerEventListener !== 'function') return;
+        const CAPTION_RE = /\b(photographer\s*:|original\s+dimensions\s*:|file\s+photo\b|pixels\s*\((?:landscape|portrait)\))/i;
+        const ALT_BAD_RE = /^(?:#\.?|file(?:\s+photo)?|image|photo|untitled|tbd|todo|n\/a)$/i;
+        const STOP_TAGS = new Set(['of', 'the', 'in', 'on', 'at', 'to', 'for', 'and', 'or', 'a', 'an']);
+
+        window.CMS.registerEventListener({
+          name: 'prePublish',
+          handler: function ({ entry }) {
+            if (entry.get('collection') !== 'articles') return;
+            const data = entry.get('data');
+            const errors = [];
+            const title = String(data.get('title') || '').trim();
+            const body = String(data.get('body') || '');
+            const alt = String(data.get('imageAlt') || '').trim();
+            const altDesc = alt.replace(/\s*(?<!\bFile\s)\b(Photo|Image|Map|Graphic):\s*.*$/i, '').trim();
+            const author = String(data.get('author') || '').trim();
+            const rawTags = data.get('tags');
+            const tags = rawTags && typeof rawTags.toJS === 'function' ? rawTags.toJS() : [];
+
+            if (!title || title.length > 90) errors.push('Headline must be between 1 and 90 characters.');
+            if (CAPTION_RE.test(title)) errors.push('Headline looks like an image caption.');
+            if (/^#\s+\S/m.test(body)) errors.push('Body contains an H1 (# ) heading — use ## subheadings only.');
+            if (/\*{4,}/.test(body)) errors.push('Body contains leftover "****" markdown artefact.');
+            if (!alt || !altDesc || ALT_BAD_RE.test(altDesc)) errors.push('Image alt text is missing or a placeholder (e.g. "#." or "File").');
+            if (!author) errors.push('Author/byline is required.');
+            if (tags.some((t) => STOP_TAGS.has(String(t || '').trim().toLowerCase()))) {
+              errors.push('Tags contain split single-word fragments (keep multi-word phrases whole, e.g. "Bank of England").');
+            }
+            const internalLinks = (body.match(/\]\((?:https?:\/\/signal24\.info)?\/(?:article|topic|category)\/[a-z0-9-]+/gi) || []).length;
+            if (internalLinks < 2) errors.push('Add at least 2 internal Signal 24 links (/article/... or /topic/...).');
+
+            if (errors.length > 0) {
+              const msg = 'Signal 24 Editorial Gate Check:\n\n• ' + errors.join('\n• ');
+              window.alert(msg);
+              throw new Error(msg);
+            }
+          },
+        });
+      })();
+    </script>
   </body>
 </html>

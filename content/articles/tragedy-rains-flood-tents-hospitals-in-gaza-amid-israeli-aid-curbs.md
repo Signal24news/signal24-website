@@ -5,7 +5,7 @@ excerpt: "Heavy winter downpours flooded tens of thousands of makeshift tents an
 category: middle-east
 storyType: news
 date: 2026-12-03T14:31:00.000Z
-updated: 2026-12-04T11:00:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-tragedy-rains-flood-tents-hospitals-in-g.jpg

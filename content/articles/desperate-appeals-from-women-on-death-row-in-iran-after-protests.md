@@ -5,7 +5,7 @@ excerpt: "Human rights monitors warn of urgent appeals from women facing executi
 category: middle-east
 storyType: news
 date: 2026-12-03T12:01:26.741Z
-updated: 2026-12-04T11:00:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-desperate-appeals-from-women-on-death-ro.jpg

@@ -1,5 +1,5 @@
 /** Signal 24 is edited in Pakistan, so dates and times are shown in Pakistan time (PKT). */
-const TIME_ZONE = 'Asia/Karachi';
+export const TIME_ZONE = 'Asia/Karachi';
 
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', {
@@ -23,6 +23,55 @@ export function formatDateTime(iso: string): string {
 }
 
 /**
+ * Returns the calendar date in Asia/Karachi as UTC midnight timestamp (ms)
+ * so calendar day differences ("Today", "Yesterday", "2 days ago") match PKT dates exactly.
+ */
+function pktCalendarDayUtcMs(timestampMs: number): number {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(timestampMs));
+
+  const year = Number(parts.find((p) => p.type === 'year')?.value ?? 1970);
+  const month = Number(parts.find((p) => p.type === 'month')?.value ?? 1);
+  const day = Number(parts.find((p) => p.type === 'day')?.value ?? 1);
+  return Date.UTC(year, month - 1, day);
+}
+
+/**
+ * Calendar-accurate relative time labels anchored to Asia/Karachi (PKT) dates.
+ * Example on 18 Dec PKT:
+ *   - 18 Dec (same PKT day) -> "Just now" / "X min ago" / "X hours ago"
+ *   - 17 Dec PKT            -> "Yesterday"
+ *   - 16 Dec PKT            -> "2 days ago"
+ *   - 15 Dec PKT            -> "3 days ago"
+ *   - <= 11 Dec PKT (7+ d)  -> "Dec 11, 2026"
+ */
+export function relativeTimePkt(iso: string, now = Date.now()): string {
+  const targetMs = new Date(iso).getTime();
+  if (Number.isNaN(targetMs)) return '';
+
+  const diffMs = now - targetMs;
+  if (diffMs < 0) return formatDate(iso);
+
+  const dayDiff = Math.round((pktCalendarDayUtcMs(now) - pktCalendarDayUtcMs(targetMs)) / 86_400_000);
+
+  if (dayDiff <= 0) {
+    const min = Math.floor(diffMs / 60_000);
+    if (min < 1) return 'Just now';
+    if (min < 60) return `${min} min ago`;
+    const hrs = Math.floor(min / 60);
+    return `${hrs} ${hrs === 1 ? 'hour' : 'hours'} ago`;
+  }
+
+  if (dayDiff === 1) return 'Yesterday';
+  if (dayDiff < 7) return `${dayDiff} days ago`;
+  return formatDate(iso);
+}
+
+/**
  * Strips trailing "Photo: ...", "Image: ...", "Map: ...", or "Graphic: ..."
  * credit lines from imageAlt so card thumbnails and screen-reader alt text stay
  * concise and never render truncated "Photo: Name /" strings, while full
@@ -32,8 +81,7 @@ export function stripPhotoCredit(alt?: string, fallback = ''): string {
   if (!alt) return fallback;
   const cleaned = alt
     .replace(/\s+/g, ' ')
-    .replace(/\s*\b(Photo|Image|Map|Graphic):\s*.*$/i, '')
+    .replace(/\s*(?<!\bFile\s)\b(Photo|Image|Map|Graphic):\s*.*$/i, '')
     .trim();
   return cleaned || fallback;
 }
-

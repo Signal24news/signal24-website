@@ -20,8 +20,8 @@ logo_url: /favicon.svg
 media_folder: "public/uploads"
 public_folder: "/uploads"
 
-# Direct publishing — no editorial review queue.
-# Switch back to `publish_mode: editorial_workflow` once you have more than one author.
+# Editorial workflow — drafts require explicit human review & publish sign-off.
+publish_mode: editorial_workflow
 
 collections:
   - name: "articles"
@@ -55,8 +55,8 @@ collections:
         field: category
         pattern: business
     fields:
-      - { label: "Title", name: "title", widget: "string" }
-      - { label: "⏰ Schedule (optional)", name: "scheduled", widget: "datetime", required: false, default: "", hint: "Leave empty to publish now. To schedule, pick the date and time (Pakistan time), then click Publish now: the story stays hidden on the site until that time and goes live within about 10 minutes of it. Never schedule breaking news." }
+      - { label: "Title", name: "title", widget: "string", pattern: ['^.{15,90}$', "Headline must be 15 to 90 characters (never paste an image caption)."], hint: "Clear single-story news headline (max 90 chars, ideally <= 70 chars)." }
+      - { label: "⏰ Schedule (optional)", name: "scheduled", widget: "datetime", required: false, default: "", hint: "Leave empty to publish now. To schedule, pick the date and time (Pakistan time), then publish: the story stays hidden on the site until that time and goes live within about 10 minutes of it. Never schedule breaking news." }
       - { label: "Excerpt", name: "excerpt", widget: "text", required: false, hint: "1–2 sentence summary. Used for cards, social shares, and SEO." }
       - label: "Category"
         name: "category"
@@ -83,7 +83,8 @@ collections:
           - { label: "Opinion", value: "opinion" }
         default: "news"
       - { label: "Publish date", name: "date", widget: "datetime" }
-      - { label: "Last updated", name: "updated", widget: "datetime", required: false, default: "", hint: "Leave empty for new stories. Set it only when you add new facts to a published story (for example the Claim Tracker)." }
+      - { label: "Last updated", name: "updated", widget: "datetime", required: false, default: "", hint: "Leave empty for new stories. Set it only when you add new facts or major changes after publication." }
+      - { label: "Update note (optional)", name: "updateNote", widget: "string", required: false, default: "", hint: "Short 1-line note shown under the timestamp on developing stories when updated after publication (e.g. 'Updated with revised casualty count and official statement')." }
       - label: "Corrections and clarifications"
         name: "corrections"
         widget: "list"
@@ -96,12 +97,13 @@ collections:
           - { label: "Type", name: "kind", widget: "select", options: [{ label: "Correction", value: "correction" }, { label: "Clarification", value: "clarification" }], default: "correction" }
           - { label: "What was wrong and what we changed", name: "text", widget: "text", hint: "e.g. An earlier version of this story said the match was in Karachi. It was in Lahore." }
           - { label: "Also show at the top of the story", name: "top", widget: "boolean", default: false, required: false, hint: "Only for serious errors that change the meaning of the story." }
-      - { label: "Author", name: "author", widget: "relation", collection: "authors", search_fields: ["name"], value_field: "name", display_fields: ["name", "role"], default: "Saad Ali", hint: "Pick the writer. Add new writers under Authors first." }
+      - { label: "Author", name: "author", widget: "relation", collection: "authors", search_fields: ["name"], value_field: "name", display_fields: ["name", "role"], required: true, hint: "Required: pick the actual writer (never leave blank or default to another editor). Add new writers under Authors first." }
       - { label: "Featured image", name: "image", widget: "image", hint: "Use a 16:9 image, 1600×900 or larger." }
-      - { label: "Image caption / alt", name: "imageAlt", widget: "string", required: false }
+      - { label: "Image caption / alt", name: "imageAlt", widget: "string", required: true, hint: "Descriptive caption + credit (never '#.' or 'File'), e.g. 'Tankers moored off Basra. Photo: Name / Wikimedia Commons (Public Domain)'." }
       - { label: "Featured on homepage", name: "featured", widget: "boolean", default: false, hint: "The 3 newest featured stories fill the top of the homepage. The newest one gets the big slot." }
       - { label: "Breaking news", name: "breaking", widget: "boolean", default: false }
-      - { label: "Tags", name: "tags", widget: "list", required: false, default: [], hint: "One word per tag, no spaces, e.g. IranWar, OilPrices. Separate tags with commas." }
+      - { label: "Tags", name: "tags", widget: "list", required: true, default: [], hint: "Use 2–5 whole-phrase tags from the controlled tag list (Site settings → Controlled tags), e.g. 'Middle East', 'Bank of England', 'Oil Markets'. Never split multi-word phrases into single words." }
+      - { label: "Primary source links", name: "primarySources", widget: "list", required: false, default: [], hint: "Direct URLs of primary sources (official statements, government/agency filings, or original reporting). At least one primary source link is required." }
       - label: "Signal Box"
         name: "signal"
         widget: "object"
@@ -115,7 +117,7 @@ collections:
       - { label: "Fact Check: Claim reviewed (optional)", name: "claimReviewed", widget: "string", required: false, hint: "For Fact Check stories only: the exact viral claim being checked (used for Google ClaimReview schema)." }
       - { label: "Fact Check: Claim author / source (optional)", name: "claimAuthor", widget: "string", required: false, hint: "For Fact Check stories only: who made or shared the claim, e.g. 'Social media posts' or a public figure." }
       - { label: "Fact Check: Verdict (optional)", name: "claimVerdict", widget: "select", required: false, options: ["False", "Misleading", "Unproven", "Mostly True", "True"], hint: "For Fact Check stories only: verdict shown in Google Fact Check rich results." }
-      - { label: "Body", name: "body", widget: "markdown" }
+      - { label: "Body", name: "body", widget: "markdown", hint: "Use ## subheadings only (never # H1), include at least 2 internal Signal 24 links and primary-source links, and never paste editor notes into body text." }
 
   - name: "authors"
     label: "Authors"
@@ -176,3 +178,9 @@ collections:
           - { label: "Applications open", name: "open", widget: "boolean", default: true, hint: "Turn off after the deadline. The Apply buttons will say applications are closed." }
           - { label: "Google Form link", name: "formUrl", widget: "string", required: false, hint: "Paste the full Google Form link. Until this is filled, the Apply buttons say 'Applications open soon'." }
           - { label: "Apply by (text)", name: "applyBy", widget: "string", default: "24 October 2026" }
+      - name: "tags"
+        label: "Controlled tags"
+        file: "content/settings/tags.json"
+        fields:
+          - { label: "Description", name: "description", widget: "string" }
+          - { label: "Allowed whole-phrase tags", name: "tags", widget: "list", hint: "Keep tags as whole phrases (e.g. 'Bank of England', 'Middle East')." }

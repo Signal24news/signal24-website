@@ -4,16 +4,7 @@ on:
   schedule:
     # Hourly native backup (GitHub throttles sub-hourly schedules; use /api/watchdog-trigger for 20-30 min cadence)
     - cron: '0 * * * *'
-  workflow_dispatch:
-    inputs:
-      auto_publish:
-        description: 'Auto-publish Tier-1 multi-source verified updates directly to main'
-        required: false
-        default: 'false'
-        type: choice
-        options:
-          - 'false'
-          - 'true'
+  workflow_dispatch: {}
 
 permissions:
   contents: write
@@ -38,32 +29,32 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run 15-Minute Breaking News Watchdog
+      - name: Run 15-Minute Breaking News Watchdog (drafts only — human approval required)
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           WATCHDOG_SECRET: ${{ secrets.WATCHDOG_SECRET }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           WATCHDOG_NOTIFY_EMAIL: 'news@signal24.info'
-          WATCHDOG_AUTO_PUBLISH: ${{ github.event.inputs.auto_publish || vars.WATCHDOG_AUTO_PUBLISH || 'false' }}
+          WATCHDOG_AUTO_PUBLISH: 'false'
           NEXT_PUBLIC_SITE_URL: 'https://signal24.info'
         run: node scripts/breaking-watchdog.mjs --max=1
 
       - name: Validate all articles with lint:articles
         run: npm run lint:articles
 
-      - name: Commit & push new draft or auto-published story
+      - name: Commit & push new pending draft (never publishes directly)
         run: |
           git config user.name "Signal 24 Watchdog"
           git config user.email "news@signal24.info"
-          if [ -n "$(git status --porcelain content/ public/uploads/)" ]; then
-            git add content/ public/uploads/
-            if [ -n "$(git status --porcelain content/articles/)" ]; then
-              git commit -m "[watchdog] Auto-publish verified breaking news story"
-            else
-              git commit -m "[watchdog] Add pending breaking news draft [skip ci]"
-            fi
+          if [ -n "$(git status --porcelain content/articles/)" ]; then
+            echo "ERROR: Automation must never modify content/articles/ directly." >&2
+            exit 1
+          fi
+          if [ -n "$(git status --porcelain content/drafts/ public/uploads/)" ]; then
+            git add content/drafts/ public/uploads/
+            git commit -m "[watchdog] Add pending breaking news draft for human approval [skip ci]"
             git pull --rebase origin main
             git push origin HEAD:main
           else
-            echo "No new breaking news files to commit."
+            echo "No new breaking news draft files to commit."
           fi

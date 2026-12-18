@@ -90,7 +90,11 @@ export async function generateMetadata(
       title: article.title,
       description: article.excerpt,
       publishedTime: article.date,
-      modifiedTime: article.updated ?? article.date,
+      modifiedTime:
+        [article.updated, ...article.corrections.map((c) => c.date)]
+          .filter((d): d is string => Boolean(d) && new Date(d!).getTime() > new Date(article.date).getTime())
+          .sort()
+          .pop() ?? article.date,
       section: CATEGORIES.find((c) => c.slug === article.category)?.name,
       tags: article.tags,
       authors: [findAuthor(article.author)?.name ?? article.author],
@@ -116,11 +120,12 @@ export default async function ArticlePage({ params }: { params: { slug: string }
   const authorName = author?.name ?? article.author;
   const type = STORY_TYPES[article.storyType];
   const sources = extractSources(article.body);
-  const lastChange = [article.updated, ...article.corrections.map((c) => c.date)]
-    .filter((d): d is string => Boolean(d))
+  const pubMs = new Date(article.date).getTime();
+  const updatedAfterPubIso = [article.updated, ...article.corrections.map((c) => c.date)]
+    .filter((d): d is string => Boolean(d) && new Date(d!).getTime() > pubMs)
     .sort()
     .pop();
-  const modifiedIso = lastChange && lastChange > article.date ? lastChange : article.date;
+  const modifiedIso = updatedAfterPubIso ?? article.date;
 
   const publisherOrg = {
     '@type': 'NewsMediaOrganization',
@@ -293,12 +298,12 @@ export default async function ArticlePage({ params }: { params: { slug: string }
                 )}
               </p>
               <p className="text-xs text-neutral-500">
-                <LocalTime iso={article.date} />
-                {article.updated && (
+                <span>Published <LocalTime iso={article.date} /></span>
+                {updatedAfterPubIso && (
                   <>
                     <span aria-hidden> · </span>
                     <span className="font-semibold text-neutral-700 dark:text-neutral-300">
-                      Updated <LocalTime iso={article.updated} />
+                      Updated <LocalTime iso={updatedAfterPubIso} />
                     </span>
                   </>
                 )}
@@ -311,6 +316,12 @@ export default async function ArticlePage({ params }: { params: { slug: string }
             <ShareButtons url={url} title={article.title} />
           </div>
         </div>
+        {updatedAfterPubIso && article.updateNote && (
+          <p className="mt-3 text-xs text-neutral-600 dark:text-neutral-400">
+            <strong className="font-semibold text-neutral-800 dark:text-neutral-200">Update note:</strong>{' '}
+            {article.updateNote}
+          </p>
+        )}
       </header>
 
       <figure className="mx-auto mt-8 max-w-5xl px-4">
@@ -368,7 +379,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
                 key={t}
                 className="rounded-full bg-neutral-100 px-3 py-1 text-xs text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
               >
-                #{t}
+                {t}
               </span>
             ))}
           </div>

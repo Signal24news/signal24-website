@@ -5,7 +5,7 @@ excerpt: "The New York City Council approved a six-bill safety package banning t
 category: world
 storyType: news
 date: 2026-12-04T04:18:32.845Z
-updated: 2026-12-04T11:00:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-new-york-city-to-ban-fast-e-bikes-after.jpg

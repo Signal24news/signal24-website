@@ -8,6 +8,8 @@ export type Article = {
   date: string;
   /** Set when a story is updated after publishing (CMS field "Last updated"). */
   updated?: string;
+  /** Optional short 1-line note explaining what changed in a developing story update. */
+  updateNote?: string;
   /** Go-live time set in the CMS "Schedule" field; hidden until then. */
   scheduled?: string;
   author: string;
@@ -16,6 +18,8 @@ export type Article = {
   featured?: boolean;
   breaking?: boolean;
   tags?: string[];
+  /** Direct primary-source URLs recorded for the article. */
+  primarySources?: string[];
   signal?: SignalBox;
   /** News, Analysis, Explainer, Fact Check or Opinion (CMS field "Story type"). */
   storyType: StoryType;

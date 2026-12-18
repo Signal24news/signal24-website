@@ -54,6 +54,8 @@ import { execFileSync, execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
 import { fetchNewsImage } from './fetch-news-image.mjs';
+import { buildCleanSlug, validatePublishGates } from './lib/publish-gates.mjs';
+import { CONTROLLED_TAGS, normalizeControlledTag } from './lib/controlled-tags.mjs';
 
 const USER_AGENT = 'Signal24Newsroom/2.0 (https://signal24.info; news@signal24.info)';
 const SHEET_ID = process.env.SIGNAL24_SHEET_ID || '1VK6aJUaAiP8h-3Kf4EEXQ3IYyF1XdvjuZE2_Vi3ouuY';
@@ -217,9 +219,13 @@ export function parseInternDocStructure(normalizedMd = '') {
   const BYLINE_LINE_RE =
     /^\s*\*?(?:By\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,4}(?:\s*[,|·-].*)?|[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,4}\s*[,|·-]\s*[A-Za-z &]+\s*Desk.*)\*?\s*$/i;
 
+  const INLINE_CAPTION_META_RE =
+    /\b(photographer\s*:|original\s+dimensions\s*:|file\s+photo\b|pixels\s*\((?:landscape|portrait)\)|wikimedia\s+commons)/i;
+  const STRAY_ASTERISK_DIVIDER_RE = /^#{0,6}\s*\*{3,}\s*$/;
+
   const isPhotoMetaLine = (s = '') => {
     const t = s.trim();
-    return PHOTO_META_LINE_RE.test(t) || COMMONS_LINK_ONLY_RE.test(t);
+    return PHOTO_META_LINE_RE.test(t) || COMMONS_LINK_ONLY_RE.test(t) || INLINE_CAPTION_META_RE.test(t);
   };
 
   let inBottomPhotoSection = false;
@@ -232,8 +238,8 @@ export function parseInternDocStructure(normalizedMd = '') {
       continue;
     }
 
-    // Skip stray markdown image tags if any survived
-    if (/^!\[/.test(trimmed)) continue;
+    // Skip stray markdown image tags or horizontal asterisk artefacts like "# ****"
+    if (/^!\[/.test(trimmed) || STRAY_ASTERISK_DIVIDER_RE.test(trimmed)) continue;
 
     // Detect dedicated "## Photo" / "**Wikimedia Commons Photo**" section header
     if (/^(?:#{1,4}\s*)?(?:\*\*)?(Wikimedia Commons Photo|Photo Credit|Featured Image|Photo Details|Image Details)(?:\*\*)?:?\s*$/i.test(trimmed)) {
@@ -244,11 +250,17 @@ export function parseInternDocStructure(normalizedMd = '') {
 
     if (isPhotoMetaLine(trimmed)) {
       photoMetaLines.push(trimmed);
+      if (!unlabeledTopCaption && INLINE_CAPTION_META_RE.test(trimmed)) {
+        unlabeledTopCaption = trimmed
+          .replace(/\\([.])/g, '$1')
+          .replace(/\s*\b(Photographer|Original dimensions|Credit|Licence|License)\s*:.*$/i, '')
+          .trim();
+      }
       continue;
     }
 
     // If headline is not set yet, check whether the next 1-4 non-empty lines are photo metadata
-    // (handles interns like Andaleb who paste an unlabeled photo caption above Photographer/Licence/Commons URL at the very top!)
+    // (handles interns who paste an unlabeled photo caption above Photographer/Licence/Commons URL at the very top!)
     if (!headline) {
       const lookahead = [];
       for (let k = i + 1; k < lines.length && lookahead.length < 4; k++) {
@@ -261,7 +273,7 @@ export function parseInternDocStructure(normalizedMd = '') {
       }
 
       const strippedHeading = trimmed.replace(/^#{1,3}\s+/, '').replace(/^\*\*|\*\*$/g, '').trim();
-      if (strippedHeading.length >= 15) {
+      if (strippedHeading.length >= 15 && !/^[#*.]+$/.test(strippedHeading)) {
         headline = strippedHeading;
         continue;
       }
@@ -1307,7 +1319,7 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
     .replace(/\s*[—–]\s*/g, ': ')
     .replace(/^["']|["']$/g, '')
     .trim();
-  const finalSlug = slugify(finalHeadline, 90);
+  const finalSlug = buildCleanSlug(finalHeadline, 6) || slugify(storyId, 40);
 
   // Ensure hero image is downloaded at finalSlug (or auto-upgraded via fetchNewsImage if Commons image was <1200px)
   let heroImage = photoCheck;
@@ -1330,6 +1342,7 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
 
   let editedBody = (geminiReview?.editedBody || parsed.proseMarkdown)
     .replace(/\s*—\s*/g, ', ')
+    .replace(/^#{0,6}\s*\*{3,}\s*$/gm, '')
     .trim();
 
   // Clean canonical URLs inside editedBody
@@ -1375,13 +1388,27 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
       .trim(),
   };
 
-  const cleanTags = (Array.isArray(geminiReview?.tags) && geminiReview.tags.length >= 2
-    ? geminiReview.tags
-    : [desk, ...(assignedKeyword ? [assignedKeyword] : []), 'Signal24']
-  )
-    .map((t) => String(t).trim())
-    .filter((t) => t && !/\b(Photo|Wikimedia|Commons|CC BY)\b/i.test(t))
-    .slice(0, 5);
+  // Map tags strictly to the controlled tag list (whole phrases, never split into single words)
+  const rawCandidateTags = [
+    ...(Array.isArray(geminiReview?.tags) ? geminiReview.tags : []),
+    desk,
+    ...(assignedKeyword ? [assignedKeyword] : []),
+  ];
+  const controlledMatches = rawCandidateTags
+    .map((t) => normalizeControlledTag(t))
+    .filter(Boolean);
+  const hayForTags = ` ${finalHeadline} ${excerpt} `.toLowerCase();
+  for (const tag of CONTROLLED_TAGS) {
+    if (controlledMatches.length >= 5) break;
+    if (controlledMatches.includes(tag)) continue;
+    const esc = tag.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`\\b${esc}\\b`, 'i').test(hayForTags)) {
+      controlledMatches.push(tag);
+    }
+  }
+  const cleanTags = [...new Set(controlledMatches)].slice(0, 5);
+
+  const primarySources = [...new Set(externalInlineLinks.map(([, , u]) => cleanCanonicalUrl(u)))].slice(0, 5);
 
   const publishPraiseFeedback = String(
     geminiReview?.sheetFeedback ||
@@ -1398,6 +1425,7 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
     storyType: normalizedStoryType,
     date: new Date().toISOString(),
     updated: '',
+    updateNote: '',
     corrections: [],
     author: authorName,
     image: heroImage.image,
@@ -1405,11 +1433,52 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
     featured: false,
     breaking: false,
     tags: cleanTags,
+    primarySources,
     signal,
     internStoryId: storyId,
     internSheetRow: row || 0,
     internFeedback: publishPraiseFeedback,
   };
+
+  // HARD PRE-PUBLISH VALIDATION GATES: block staging and return to draft/review if any gate fails.
+  const gateCheck = validatePublishGates({
+    slug: finalSlug,
+    frontmatter: draftFrontmatter,
+    body: editedBody,
+    options: {
+      expectedAuthor: authorName,
+    },
+  });
+  if (!gateCheck.passed) {
+    const gateReasons = gateCheck.failures.map((f) => `[${f.label}] ${f.reason}`);
+    const numbered = gateReasons.map((r, i) => `(${i + 1}) ${r}`).join('; ');
+    const gateFeedback = `Thank you for submitting ${storyId}, ${firstName}. Automated pre-publish checks blocked this draft before editor review — please fix: ${numbered}. Update your Google Doc and set Stage back to Submitted.`;
+    await updateSheetRow(
+      {
+        row,
+        storyId,
+        stage: 'Changes needed',
+        submittedOn: submittedOn || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+        editorFeedback: gateFeedback,
+        status: 'Changes needed',
+      },
+      { dryRun },
+    );
+    await sendEditorEmail({
+      dryRun,
+      subject: `🛑 [Intern Desk · Blocked by Validation Gates] ${storyId} · ${intern}`,
+      html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:660px;margin:0 auto;padding:24px;border:1px solid #fecaca;border-radius:12px;">
+        <span style="display:inline-block;background:#DC2626;color:#fff;font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;text-transform:uppercase;">Publishing Blocked · ${gateCheck.failures.length} Gate(s) Failed</span>
+        <h2 style="margin:12px 0 8px;">${escapeHtml(storyId)} · ${escapeHtml(intern)} (${escapeHtml(desk)})</h2>
+        <p style="font-size:13.5px;color:#374151;">The draft was returned to <strong>Changes needed</strong> and was NOT staged for publication. Failed gates:</p>
+        <ul style="font-size:13px;color:#991B1B;line-height:1.6;">
+          ${gateCheck.failures.map((f) => `<li><strong>${escapeHtml(f.label)}:</strong> ${escapeHtml(f.reason)}</li>`).join('')}
+        </ul>
+        <p style="font-size:13px;"><a href="${escapeHtml(docUrl)}" style="color:#4467FE;font-weight:700;">Open ${escapeHtml(firstName)}'s Google Doc →</a></p>
+      </div>`,
+    });
+    return { storyId, intern, outcome: 'blocked-by-gates', blockers: gateReasons };
+  }
 
   const draftMarkdown = matter.stringify(`${editedBody}\n`, draftFrontmatter, { lineWidth: -1 });
   const draftPath = path.join(DRAFTS_DIR, `${finalSlug}.md`);

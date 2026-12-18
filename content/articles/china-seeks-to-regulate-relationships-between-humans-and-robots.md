@@ -5,7 +5,7 @@ excerpt: "Chinese regulators proposed strict new rules governing emotional bound
 category: ai-tech
 storyType: news
 date: 2026-12-04T03:48:07.288Z
-updated: 2026-12-04T11:00:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-china-seeks-to-regulate-relationships-be.jpg

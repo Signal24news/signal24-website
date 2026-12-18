@@ -5,7 +5,7 @@ excerpt: "The bodies of four Syrian officers, including navy chief Major General
 category: middle-east
 storyType: news
 date: 2026-12-04T13:32:51.254Z
-updated: 2026-12-04T20:18:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-bodies-of-syrian-officers-killed-in-saud.jpg

@@ -83,18 +83,33 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
       data.updated && !Number.isNaN(new Date(data.updated).getTime())
         ? new Date(data.updated).toISOString()
         : undefined,
-    author: data.author ?? 'Saad Ali',
+    updateNote:
+      typeof data.updateNote === 'string' && data.updateNote.trim()
+        ? data.updateNote.trim()
+        : undefined,
+    author:
+      typeof data.author === 'string' && data.author.trim()
+        ? data.author.trim()
+        : 'Signal 24 Desk',
     image: data.image ?? '/og-default.png',
     imageAlt: data.imageAlt ?? data.title,
     featured: Boolean(data.featured),
     breaking:
       Boolean(data.breaking) &&
       Date.now() - new Date(scheduled ?? (data.date || Date.now())).getTime() <= 4.5 * 60 * 60 * 1000,
-    // Tags typed as one line ("Tag1 Tag2" or "Tag1, Tag2") are split into separate tags.
-    tags: (Array.isArray(data.tags) ? data.tags : data.tags ? [data.tags] : [])
-      .flatMap((t: unknown) => String(t).split(/[\s,]+/))
-      .map((t: string) => t.replace(/^#/, '').trim())
-      .filter(Boolean),
+    // Keep multi-word phrase tags intact (e.g. "Bank of England"); only split comma-separated strings.
+    tags: Array.from(
+      new Map(
+        (Array.isArray(data.tags) ? data.tags : data.tags ? [data.tags] : [])
+          .flatMap((t: unknown) => String(t).split(','))
+          .map((t: string) => t.replace(/^#/, '').replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+          .map((t: string) => [t.toLowerCase(), t] as const),
+      ).values(),
+    ),
+    primarySources: Array.isArray(data.primarySources)
+      ? data.primarySources.map((u: unknown) => String(u ?? '').trim()).filter(Boolean)
+      : undefined,
     signal:
       data.signal && (data.signal.whatHappened || data.signal.whyItMatters || data.signal.whatsNext)
         ? {

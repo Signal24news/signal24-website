@@ -5,7 +5,7 @@ excerpt: "UN Secretary-General Antonio Guterres strongly condemned a suspected d
 category: world
 storyType: news
 date: 2026-12-04T02:51:00.000Z
-updated: 2026-12-04T11:00:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-un-chief-condemns-drone-strike-on-humani.jpg

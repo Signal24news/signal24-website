@@ -37,10 +37,15 @@ function buildSearchIndex() {
 
       const date = scheduled ?? (data.date ? new Date(data.date).toISOString() : new Date().toISOString());
       const rt = readingTime(content);
-      const tags = (Array.isArray(data.tags) ? data.tags : data.tags ? [data.tags] : [])
-        .flatMap((t) => String(t).split(/[\s,]+/))
-        .map((t) => t.replace(/^#/, '').trim())
-        .filter(Boolean);
+      const tags = Array.from(
+        new Map(
+          (Array.isArray(data.tags) ? data.tags : data.tags ? [data.tags] : [])
+            .flatMap((t) => String(t).split(','))
+            .map((t) => t.replace(/^#/, '').replace(/\s+/g, ' ').trim())
+            .filter(Boolean)
+            .map((t) => [t.toLowerCase(), t]),
+        ).values(),
+      );
 
       items.push({
         slug,
@@ -48,7 +53,7 @@ function buildSearchIndex() {
         excerpt: data.excerpt ?? stripMarkdown(content).slice(0, 180) + '...',
         category: data.category ?? 'world',
         date,
-        author: data.author ?? 'Saad Ali',
+        author: typeof data.author === 'string' && data.author.trim() ? data.author.trim() : 'Signal 24 Desk',
         image: data.image ?? '/og-default.png',
         imageAlt: data.imageAlt ?? data.title ?? 'Untitled',
         featured: Boolean(data.featured),

@@ -5,7 +5,7 @@ excerpt: "President Donald Trump warned the federal government will \"act accord
 category: world
 storyType: news
 date: 2026-12-03T11:01:16.988Z
-updated: 2026-12-03T11:46:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-trump-condemns-decision-to-strip-john-wa.jpg
