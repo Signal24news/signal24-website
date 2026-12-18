@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { ArticleCard } from '@/components/ArticleCard';
 import { SignalCheckBanner } from '@/components/SignalCheckBanner';
 import { getArticlesByCategory } from '@/lib/articles';
-import { CATEGORIES, type CategorySlug } from '@/lib/constants';
+import { CATEGORIES, SITE, type CategorySlug } from '@/lib/constants';
 
 export const dynamicParams = false;
 
@@ -14,10 +14,17 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const cat = CATEGORIES.find((c) => c.slug === params.slug);
   if (!cat) return {};
+  const url = `${SITE.url}/category/${cat.slug}`;
   return {
     title: `${cat.name} news`,
     description: `${cat.blurb} Latest ${cat.name} stories from Signal 24.`,
-    alternates: { canonical: `/category/${cat.slug}` },
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'website',
+      url,
+      title: `${cat.name} news | ${SITE.name}`,
+      description: `${cat.blurb} Latest ${cat.name} stories from Signal 24.`,
+    },
   };
 }
 

@@ -32,6 +32,8 @@ import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
 import { fetchNewsImage } from './fetch-news-image.mjs';
+import { buildCleanSlug, validatePublishGates } from './lib/publish-gates.mjs';
+import { CONTROLLED_TAGS } from './lib/controlled-tags.mjs';
 
 const USER_AGENT = 'Signal24Newsroom/1.0 (https://signal24.info; news@signal24.info)';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://signal24.info';
@@ -211,20 +213,31 @@ function extractImageQuery(title = '') {
 }
 
 function extractTags(title = '', desk = 'world') {
-  const words = title
-    .replace(/[^A-Za-z0-9\s]/g, ' ')
-    .split(/\s+/)
-    .filter((w) => /^[A-Z]/.test(w) && w.length >= 3 && !STOPWORDS.has(w.toLowerCase()));
-  const uniq = [...new Set(words)].slice(0, 4);
+  const hay = ` ${String(title || '').toLowerCase()} `;
   const deskTag =
     desk === 'middle-east'
-      ? 'MiddleEast'
+      ? 'Middle East'
       : desk === 'ai-tech'
-        ? 'AITech'
+        ? 'AI & Tech'
         : desk === 'business'
           ? 'Business'
-          : 'WorldNews';
-  return [...new Set([deskTag, ...uniq])].slice(0, 5);
+          : desk === 'sports'
+            ? 'Sports'
+            : desk === 'fact-check'
+              ? 'Fact Check'
+              : desk === 'explainers'
+                ? 'Explainers'
+                : 'World';
+
+  const matched = [];
+  for (const tag of CONTROLLED_TAGS) {
+    if (tag === deskTag) continue;
+    const escaped = tag.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`\\b${escaped}\\b`, 'i').test(hay)) {
+      matched.push(tag);
+    }
+  }
+  return [...new Set([deskTag, ...matched])].slice(0, 5);
 }
 
 function loadExistingArticles() {
@@ -674,7 +687,7 @@ ${sourceList}
   };
 }
 
-function buildDraftMarkdown({ title, excerpt, desk, image, imageAlt, tags, signal, body, isUrgent }) {
+function buildDraftMarkdown({ title, excerpt, desk, image, imageAlt, tags, signal, body, isUrgent, primarySources = [] }) {
   const nowIso = new Date().toISOString();
 
   const fm = [
@@ -686,14 +699,19 @@ function buildDraftMarkdown({ title, excerpt, desk, image, imageAlt, tags, signa
     'storyType: news',
     `date: ${nowIso}`,
     'updated: ""',
+    'updateNote: ""',
     'corrections: []',
-    'author: Saad Ali',
+    'author: ""',
+    'automatedDraft: true',
     `image: ${image}`,
     `imageAlt: ${JSON.stringify(imageAlt)}`,
     `featured: ${isUrgent ? 'true' : 'false'}`,
     `breaking: ${isUrgent ? 'true' : 'false'}`,
     'tags:',
-    ...tags.map((t) => `  - ${t}`),
+    ...tags.map((t) => `  - ${JSON.stringify(t)}`),
+    ...(primarySources.length
+      ? ['primarySources:', ...primarySources.map((u) => `  - ${JSON.stringify(u)}`)]
+      : ['primarySources: []']),
     'signal:',
     `  whatHappened: ${JSON.stringify(signal.whatHappened)}`,
     `  whyItMatters: ${JSON.stringify(signal.whyItMatters)}`,
@@ -862,11 +880,7 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
     const lead = cluster.lead;
     const desk = classifyDesk(`${lead.title} ${lead.description}`, lead.defaultDesk);
     const isHardBreaking = HARD_BREAKING_RE.test(lead.title) && !EXPLAINER_OR_FEATURE_RE.test(lead.title);
-    const slug = lead.title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 80);
+    const slug = buildCleanSlug(lead.title, 6) || `story-${Date.now()}`;
 
     const imgQuery = extractImageQuery(lead.title);
     const fallbackQuery = extractTags(lead.title, desk).slice(1, 3).join(' ');
@@ -943,8 +957,12 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
 
     const wordCount = report.body.trim().split(/\s+/).filter(Boolean).length;
     const tags = extractTags(lead.title, desk);
+    const primarySources = allSources
+      .map((s) => s.link)
+      .filter((u) => u && !/news\.google\.com/i.test(u))
+      .slice(0, 3);
     const markdown = buildDraftMarkdown({
-      title: lead.title,
+      title: lead.title.slice(0, 90).trim(),
       excerpt: report.excerpt,
       desk,
       image: imgMeta.image,
@@ -953,22 +971,33 @@ export async function runWatchdog({ dryRun = false, autoPublish = false, max = 1
       signal: report.signal,
       body: report.body,
       isUrgent,
+      primarySources,
     });
 
-    const isTier1Verified =
-      cluster.sources.filter((s) => s.tier1).length >= 2 ||
-      (lead.tier1 && cluster.sources.length >= 2);
-    const shouldAutoPublish = Boolean(autoPublish && isTier1Verified && wordCount >= 280);
+    // Hard policy: automation may ONLY prepare drafts and NEVER publish directly.
+    if (autoPublish) {
+      console.warn('[watchdog] Direct auto-publish is disabled by editorial policy; staging draft for named human approval instead.');
+    }
+    const shouldAutoPublish = false;
+
+    const parsedDraft = matter(markdown);
+    const gateCheck = validatePublishGates({
+      slug,
+      frontmatter: parsedDraft.data,
+      body: parsedDraft.content,
+      options: { isAutomatedDraft: true },
+    });
+    if (!gateCheck.passed) {
+      console.log(
+        `[watchdog] Draft "${slug}" requires human editor completion before publishing (${gateCheck.failures.map((f) => f.gate).join(', ')}).`,
+      );
+    }
 
     if (!dryRun) {
-      const targetDir = shouldAutoPublish ? ARTICLES_DIR : DRAFTS_DIR;
-      if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
-      const targetPath = path.join(targetDir, `${slug}.md`);
+      if (!fs.existsSync(DRAFTS_DIR)) fs.mkdirSync(DRAFTS_DIR, { recursive: true });
+      const targetPath = path.join(DRAFTS_DIR, `${slug}.md`);
       fs.writeFileSync(targetPath, markdown, 'utf8');
-      console.log(`[watchdog] Wrote ${shouldAutoPublish ? 'auto-published article' : 'pending draft'} (${wordCount}w, urgent=${isUrgent}, mode=${report.reportMode}): ${targetPath}`);
-
-      // Run pre-publish quality linter to verify zero errors
-      execSync('npm run lint:articles', { stdio: 'inherit' });
+      console.log(`[watchdog] Wrote pending draft (${wordCount}w, urgent=${isUrgent}, mode=${report.reportMode}): ${targetPath}`);
     } else {
       console.log(`[watchdog] (dry-run) Candidate: "${lead.title}" [${desk}] | ${wordCount}w (${report.reportMode}) | urgent=${isUrgent} | sources=${allSources.length} | photo="${imgMeta.imageAlt.slice(0, 80)}"`);
     }
@@ -1000,11 +1029,10 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve
 if (isMain) {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
-  const autoPublish = args.includes('--auto-publish') || process.env.WATCHDOG_AUTO_PUBLISH === 'true';
   const maxArg = args.find((a) => a.startsWith('--max='));
   const max = maxArg ? Math.max(1, Number(maxArg.split('=')[1]) || 1) : 1;
 
-  runWatchdog({ dryRun, autoPublish, max })
+  runWatchdog({ dryRun, autoPublish: false, max })
     .then((res) => {
       console.log(`[watchdog] Completed (${res.length} candidate(s) processed).`);
     })

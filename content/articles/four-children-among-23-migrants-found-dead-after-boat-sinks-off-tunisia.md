@@ -5,7 +5,7 @@ excerpt: "At least 23 migrants, including four children, died after a boat sank 
 category: world
 storyType: news
 date: 2026-12-05T00:01:31.223Z
-updated: 2026-12-05T11:34:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-four-children-among-23-migrants-found-de.jpg

@@ -5,7 +5,7 @@ excerpt: "India's Rajya Sabha passed Prime Minister Narendra Modi's delimitation
 category: world
 storyType: news
 date: 2026-12-03T11:31:19.133Z
-updated: 2026-12-03T11:46:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-modi-s-bills-to-dramatically-expand-parl.jpg

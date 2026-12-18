@@ -1,6 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.signal24.info" }],
+      "destination": "https://signal24.info/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/article/an-oil-tanker-docked-at-the-al-basrah-oil-terminal-with-workers-from-the-southern-oil-comp",
+      "destination": "/article/basra-oil-tanker-drone-attacks-iraq",
+      "statusCode": 301
+    }
+  ],
   "rewrites": [
     { "source": "/admin", "destination": "/admin/index.html" }
   ],

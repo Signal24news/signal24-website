@@ -1,7 +1,15 @@
-// Cloudflare Pages Function: GET /api/watchdog
-// 1-Click Approve / Schedule (+2h) / Hold endpoint for BOTH:
+// Cloudflare Pages Function: GET & POST /api/watchdog
+// Human-Gated Approval / Schedule (+2h) / Hold endpoint for BOTH:
 //   1) Signal 24 Breaking News Watchdog drafts
-//   2) Signal 24 Autonomous Intern Desk drafts (auto-syncing Google Sheet row + Interns leaderboard!)
+//   2) Signal 24 Autonomous Intern Desk drafts (auto-syncing Google Sheet row + Interns leaderboard)
+//
+// Security & Editorial Integrity:
+//   - GET NEVER publishes directly (prevents email link prefetchers & automated bots from publishing).
+//   - Every draft MUST pass all Signal 24 Phase 1 validation gates before publishing.
+//   - Publishing requires a named human approver submitted via POST.
+//   - Failed gates block publishing and render a clear checklist in this review UI — NEVER inside CMS content files.
+
+import { validatePublishGates } from '../../scripts/lib/publish-gates.mjs';
 
 async function signToken(slug, action, secret) {
   const enc = new TextEncoder();
@@ -38,6 +46,14 @@ function splitFrontmatter(markdown = '') {
   return { fm: m[1], body: m[2] };
 }
 
+function stripYamlQuotes(val = '') {
+  const t = String(val || '').trim();
+  if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) {
+    return t.slice(1, -1).replace(/''/g, "'").replace(/\\"/g, '"');
+  }
+  return t;
+}
+
 function extractYamlTopLevelField(fm = '', key = '') {
   const lines = fm.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
@@ -49,32 +65,74 @@ function extractYamlTopLevelField(fm = '', key = '') {
       for (let j = i + 1; j < lines.length && /^[ \t]+\S/.test(lines[j]); j++) {
         cont.push(lines[j].trim());
       }
-      return [first, ...cont].join(' ').trim().replace(/^['"]|['"]$/g, '');
+      return stripYamlQuotes([first, ...cont].join(' ').trim());
     }
     const blockLines = [];
     for (let j = i + 1; j < lines.length && (/^[ \t]+/.test(lines[j]) || lines[j].trim() === ''); j++) {
       if (lines[j].trim()) blockLines.push(lines[j].trim());
     }
-    return blockLines.join(' ').trim();
+    return stripYamlQuotes(blockLines.join(' ').trim());
   }
   return '';
 }
 
-function parseInternDraftMeta(markdown = '') {
-  const { fm } = splitFrontmatter(markdown);
+function extractYamlListField(fm = '', key = '') {
+  const lines = fm.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(new RegExp(`^${key}:\\s*(.*)$`));
+    if (!m) continue;
+    const inline = m[1].trim();
+    if (inline.startsWith('[') && inline.endsWith(']')) {
+      return inline
+        .slice(1, -1)
+        .split(',')
+        .map((s) => stripYamlQuotes(s))
+        .filter(Boolean);
+    }
+    const items = [];
+    for (let j = i + 1; j < lines.length; j++) {
+      const line = lines[j];
+      if (/^[A-Za-z0-9_-]+:/.test(line)) break;
+      const itemMatch = line.match(/^\s*-\s+(.*)$/);
+      if (itemMatch) items.push(stripYamlQuotes(itemMatch[1]));
+    }
+    return items.filter(Boolean);
+  }
+  return [];
+}
+
+function parseDraftFrontmatter(markdown = '') {
+  const { fm, body } = splitFrontmatter(markdown);
   return {
-    internStoryId: extractYamlTopLevelField(fm, 'internStoryId'),
-    internSheetRow: Number(extractYamlTopLevelField(fm, 'internSheetRow') || 0),
-    internFeedback: extractYamlTopLevelField(fm, 'internFeedback'),
-    author: extractYamlTopLevelField(fm, 'author'),
-    title: extractYamlTopLevelField(fm, 'title'),
+    frontmatter: {
+      title: extractYamlTopLevelField(fm, 'title'),
+      excerpt: extractYamlTopLevelField(fm, 'excerpt'),
+      category: extractYamlTopLevelField(fm, 'category'),
+      date: extractYamlTopLevelField(fm, 'date'),
+      updated: extractYamlTopLevelField(fm, 'updated'),
+      author: extractYamlTopLevelField(fm, 'author'),
+      image: extractYamlTopLevelField(fm, 'image'),
+      imageAlt: extractYamlTopLevelField(fm, 'imageAlt'),
+      tags: extractYamlListField(fm, 'tags'),
+      primarySources: extractYamlListField(fm, 'primarySources'),
+      automatedDraft: extractYamlTopLevelField(fm, 'automatedDraft') === 'true',
+      internStoryId: extractYamlTopLevelField(fm, 'internStoryId'),
+      internSheetRow: Number(extractYamlTopLevelField(fm, 'internSheetRow') || 0),
+      internFeedback: extractYamlTopLevelField(fm, 'internFeedback'),
+    },
+    body,
   };
 }
 
 function stripInternalStagingFrontmatter(markdown = '') {
   const { fm, body } = splitFrontmatter(markdown);
   if (!fm) return markdown;
-  const dropKeys = new Set(['internStoryId', 'internSheetRow', 'internFeedback']);
+  const dropKeys = new Set([
+    'internStoryId',
+    'internSheetRow',
+    'internFeedback',
+    'automatedDraft',
+  ]);
   const lines = fm.split(/\r?\n/);
   const kept = [];
   let skippingBlock = false;
@@ -123,22 +181,30 @@ async function syncGoogleSheetOnApproval(env, secret, { storyId, row, feedback, 
   }
 }
 
-function htmlPage(title, badgeColor, badgeText, message, linkHref, extraHtml = '') {
+function htmlPage(title, badgeColor, badgeText, message, linkHref, extraHtml = '', status = 200) {
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>${escapeHtml(title)} · Signal 24 Watchdog</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <title>${escapeHtml(title)} · Signal 24 Editorial Gate</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0E1733; color: #fff; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; }
-    .card { max-width: 560px; width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 16px; padding: 28px; box-sizing: border-box; }
+    .card { max-width: 620px; width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 16px; padding: 28px; box-sizing: border-box; }
     .badge { display: inline-block; background: ${badgeColor}; color: #fff; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; padding: 4px 10px; border-radius: 6px; }
     h1 { font-size: 22px; margin: 14px 0 10px; line-height: 1.3; }
-    p { font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.82); margin: 0 0 18px; }
+    p { font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.84); margin: 0 0 16px; }
     .wa-box { background: rgba(255,255,255,0.08); border-left: 4px solid #16A34A; border-radius: 8px; padding: 12px 14px; margin: 0 0 18px; font-size: 13.5px; line-height: 1.55; color: #f3f4f6; }
+    .fail-list { background: rgba(220,38,38,0.14); border: 1px solid rgba(248,113,113,0.45); border-radius: 10px; padding: 14px 18px; margin: 0 0 18px; }
+    .fail-list ul { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: #fecaca; }
+    .meta-box { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 14px 16px; margin: 0 0 18px; font-size: 13.5px; line-height: 1.6; }
+    label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.75); margin-bottom: 6px; }
+    input[type="text"] { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); background: rgba(15,23,42,0.8); color: #fff; font-size: 14px; margin-bottom: 14px; }
     a.btn, button.btn { display: inline-block; background: #4467FE; color: #fff; text-decoration: none; border: none; cursor: pointer; font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 8px; margin-right: 8px; margin-bottom: 8px; }
+    button.btn-approve { background: #16A34A; }
     button.btn-copy { background: #16A34A; }
+    button.btn-danger { background: #DC2626; }
   </style>
 </head>
 <body>
@@ -152,9 +218,27 @@ function htmlPage(title, badgeColor, badgeText, message, linkHref, extraHtml = '
 </body>
 </html>`;
   return new Response(html, {
-    status: 200,
+    status,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
   });
+}
+
+function renderGateFailuresHtml(failures) {
+  return `
+    <div class="fail-list">
+      <strong>Failed validation gates (${failures.length}):</strong>
+      <ul>
+        ${failures
+          .map(
+            (f) =>
+              `<li><strong>${escapeHtml(f.label)}:</strong> ${escapeHtml(f.reason)}</li>`,
+          )
+          .join('')}
+      </ul>
+    </div>
+    <p style="font-size:13px;color:rgba(255,255,255,0.72);">
+      This draft remains in <code>content/drafts/</code> and was NOT published. Fix the failed gates above in review/CMS and re-submit.
+    </p>`;
 }
 
 async function githubApi(repo, endpoint, token, init = {}) {
@@ -208,6 +292,27 @@ async function commitSingleTreeChange(repo, branch, token, message, treeItems) {
   if (!updateRefRes.ok) throw new Error(`Failed to update branch ref (${updateRefRes.status})`);
 }
 
+async function loadDraftOrError({ repo, branch, ghToken, slug }) {
+  const draftPath = `content/drafts/${slug}.md`;
+  const draftRes = await githubApi(repo, `contents/${draftPath}?ref=${branch}`, ghToken);
+  if (!draftRes.ok) {
+    return {
+      errorResponse: htmlPage(
+        'Draft Already Processed or Not Found',
+        '#2563EB',
+        'Notice',
+        `Could not find ${escapeHtml(draftPath)} on branch ${escapeHtml(branch)}. It may have already been approved or held.`,
+        `https://signal24.info/article/${slug}`,
+        '',
+        404,
+      ),
+    };
+  }
+  const draftJson = await draftRes.json();
+  const rawMarkdown = decodeBase64Utf8(draftJson.content);
+  return { draftPath, rawMarkdown };
+}
+
 export async function onRequestGet({ request, env }) {
   const repo = env.GITHUB_REPO || 'Signal24news/signal24-website';
   const branch = env.GITHUB_BRANCH || 'main';
@@ -220,53 +325,178 @@ export async function onRequestGet({ request, env }) {
   const ghToken = env.GITHUB_TOKEN || env.GH_TOKEN || '';
 
   if (!slug || !['approve', 'schedule2h', 'hold'].includes(action)) {
-    return htmlPage('Invalid Request', '#DC2626', 'Error', 'Missing or invalid watchdog action or story slug.');
+    return htmlPage('Invalid Request', '#DC2626', 'Error', 'Missing or invalid watchdog action or story slug.', '', '', 400);
   }
-
   if (!secret) {
     return htmlPage(
       'Watchdog Secret Not Configured',
       '#D97706',
       'Configuration',
-      'Set WATCHDOG_SECRET and GITHUB_TOKEN in your Cloudflare Pages environment variables to enable 1-click email approvals.',
+      'Set WATCHDOG_SECRET and GITHUB_TOKEN in your Cloudflare Pages environment variables to enable approvals.',
+      '',
+      '',
+      500,
     );
   }
-
   const expected = await signToken(slug, action, secret);
   if (token !== expected) {
-    return htmlPage('Invalid or Expired Signature', '#DC2626', 'Unauthorized', 'The approval link signature did not match.');
+    return htmlPage('Invalid or Expired Signature', '#DC2626', 'Unauthorized', 'The approval link signature did not match.', '', '', 401);
   }
-
   if (!ghToken) {
     return htmlPage(
       'GitHub Token Missing',
       '#D97706',
       'Configuration',
-      'Signature verified, but GITHUB_TOKEN is not set in Cloudflare Pages environment variables to move the draft in GitHub.',
+      'Signature verified, but GITHUB_TOKEN is not set in Cloudflare Pages environment variables.',
+      '',
+      '',
+      500,
     );
   }
 
-  const draftPath = `content/drafts/${slug}.md`;
-  const livePath = `content/articles/${slug}.md`;
+  const loaded = await loadDraftOrError({ repo, branch, ghToken, slug });
+  if (loaded.errorResponse) return loaded.errorResponse;
 
-  const draftRes = await githubApi(repo, `contents/${draftPath}?ref=${branch}`, ghToken);
-  if (!draftRes.ok) {
+  const { frontmatter, body } = parseDraftFrontmatter(loaded.rawMarkdown);
+
+  // If approving or scheduling, run all hard validation gates BEFORE showing the human sign-off form
+  if (action === 'approve' || action === 'schedule2h') {
+    const gateResult = validatePublishGates({
+      slug,
+      frontmatter,
+      body,
+      options: {
+        isAutomatedDraft: Boolean(frontmatter.automatedDraft),
+        requireApprover: false,
+      },
+    });
+
+    if (!gateResult.passed) {
+      return htmlPage(
+        'Publishing Blocked — Validation Gates Failed',
+        '#DC2626',
+        `Blocked · ${gateResult.failures.length} Failed Gate${gateResult.failures.length === 1 ? '' : 's'}`,
+        `Draft <code>${escapeHtml(slug)}</code> failed mandatory Signal 24 pre-publish checks and was returned to draft/review.`,
+        'https://signal24.info/admin',
+        renderGateFailuresHtml(gateResult.failures),
+        422,
+      );
+    }
+
+    const actionLabel = action === 'schedule2h' ? 'Approve & Schedule (+2h)' : 'Approve & Publish Now';
+    const formHtml = `
+      <div class="meta-box">
+        <strong>Headline:</strong> ${escapeHtml(frontmatter.title)} (${frontmatter.title.length} chars)<br/>
+        <strong>Slug:</strong> <code>/article/${escapeHtml(slug)}</code><br/>
+        <strong>Author:</strong> ${escapeHtml(frontmatter.author)}<br/>
+        <strong>Tags:</strong> ${escapeHtml((frontmatter.tags || []).join(', '))}<br/>
+        <strong>Checks passed:</strong> ✓ Headline · ✓ Single H1 &amp; clean markdown · ✓ Short slug · ✓ Alt text · ✓ Controlled tags · ✓ Primary source (${gateResult.summary.primarySourceCount}) · ✓ Internal links (${gateResult.summary.internalLinkCount}) · ✓ Single story · ✓ Byline
+      </div>
+      <form method="POST" action="/api/watchdog">
+        <input type="hidden" name="action" value="${escapeHtml(action)}" />
+        <input type="hidden" name="slug" value="${escapeHtml(slug)}" />
+        <input type="hidden" name="token" value="${escapeHtml(token)}" />
+        <label for="approvedBy">Named Human Approver (required)</label>
+        <input id="approvedBy" name="approvedBy" type="text" required minlength="3" placeholder="e.g. Saad Ali" autocomplete="name" />
+        <button class="btn btn-approve" type="submit">✓ Confirm ${escapeHtml(actionLabel)}</button>
+      </form>`;
+
     return htmlPage(
-      'Draft Already Processed or Not Found',
-      '#2563EB',
-      'Notice',
-      `Could not find ${escapeHtml(draftPath)} on branch ${escapeHtml(branch)}. It may have already been approved or held.`,
-      `https://signal24.info/article/${slug}`,
+      'Human Editorial Sign-Off Required',
+      '#16A34A',
+      'All Validation Gates Passed',
+      'Review the metadata below, enter your full name as the approving editor, and confirm to publish.',
+      '',
+      formHtml,
+      200,
     );
   }
 
-  const draftJson = await draftRes.json();
-  const rawMarkdown = decodeBase64Utf8(draftJson.content);
-  const internMeta = parseInternDraftMeta(rawMarkdown);
+  // Hold action confirmation form (POST so email prefetchers cannot accidentally discard a draft)
+  const holdFormHtml = `
+    <form method="POST" action="/api/watchdog">
+      <input type="hidden" name="action" value="hold" />
+      <input type="hidden" name="slug" value="${escapeHtml(slug)}" />
+      <input type="hidden" name="token" value="${escapeHtml(token)}" />
+      <label for="approvedBy">Editor Name (optional)</label>
+      <input id="approvedBy" name="approvedBy" type="text" placeholder="e.g. Saad Ali" />
+      <button class="btn btn-danger" type="submit">✕ Confirm Hold &amp; Remove Draft</button>
+    </form>`;
+
+  return htmlPage(
+    `Hold Draft "${slug}"?`,
+    '#D97706',
+    'Confirm Hold',
+    'Confirm below to remove this draft from the publishing queue (0 builds triggered).',
+    '',
+    holdFormHtml,
+    200,
+  );
+}
+
+export async function onRequestPost({ request, env }) {
+  const repo = env.GITHUB_REPO || 'Signal24news/signal24-website';
+  const branch = env.GITHUB_BRANCH || 'main';
+  const secret = env.WATCHDOG_SECRET || env.GITHUB_CLIENT_SECRET || '';
+  const ghToken = env.GITHUB_TOKEN || env.GH_TOKEN || '';
+
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return htmlPage('Invalid Request Body', '#DC2626', 'Error', 'Expected form submission.', '', '', 400);
+  }
+
+  const action = String(form.get('action') || '').trim();
+  const slug = String(form.get('slug') || '').replace(/[^a-z0-9-]/gi, '');
+  const token = String(form.get('token') || '').trim();
+  const approvedBy = String(form.get('approvedBy') || '').trim();
+
+  if (!slug || !['approve', 'schedule2h', 'hold'].includes(action)) {
+    return htmlPage('Invalid Request', '#DC2626', 'Error', 'Missing or invalid watchdog action or story slug.', '', '', 400);
+  }
+  if (!secret || !ghToken) {
+    return htmlPage('Configuration Error', '#D97706', 'Configuration', 'WATCHDOG_SECRET and GITHUB_TOKEN must be configured.', '', '', 500);
+  }
+  const expected = await signToken(slug, action, secret);
+  if (token !== expected) {
+    return htmlPage('Invalid or Expired Signature', '#DC2626', 'Unauthorized', 'The approval signature did not match.', '', '', 401);
+  }
+
+  const loaded = await loadDraftOrError({ repo, branch, ghToken, slug });
+  if (loaded.errorResponse) return loaded.errorResponse;
+
+  const { draftPath, rawMarkdown } = loaded;
+  const livePath = `content/articles/${slug}.md`;
+  const { frontmatter, body } = parseDraftFrontmatter(rawMarkdown);
   const cleanMarkdown = stripInternalStagingFrontmatter(rawMarkdown);
   const liveArticleUrl = `https://signal24.info/article/${slug}`;
 
   if (action === 'approve' || action === 'schedule2h') {
+    // Re-run ALL validation gates including mandatory named human approver
+    const gateResult = validatePublishGates({
+      slug,
+      frontmatter,
+      body,
+      options: {
+        isAutomatedDraft: Boolean(frontmatter.automatedDraft),
+        requireApprover: true,
+        approvedBy,
+      },
+    });
+
+    if (!gateResult.passed) {
+      return htmlPage(
+        'Publishing Blocked — Validation Gates Failed',
+        '#DC2626',
+        `Blocked · ${gateResult.failures.length} Failed Gate${gateResult.failures.length === 1 ? '' : 's'}`,
+        `Draft <code>${escapeHtml(slug)}</code> failed mandatory Signal 24 pre-publish checks and remains in draft/review.`,
+        'https://signal24.info/admin',
+        renderGateFailuresHtml(gateResult.failures),
+        422,
+      );
+    }
+
     const isScheduled = action === 'schedule2h';
     const scheduledIso = isScheduled ? new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() : '';
     let liveMarkdown = cleanMarkdown.replace(/^scheduled:\s*.*$/m, `scheduled: "${scheduledIso}"`);
@@ -280,42 +510,27 @@ export async function onRequestGet({ request, env }) {
     ];
 
     try {
-      const commitTag = internMeta.internStoryId
-        ? `Publish ${internMeta.author} (${internMeta.internStoryId}): ${slug}`
-        : `[watchdog] ${isScheduled ? `Schedule ${slug} (+2h: ${scheduledIso})` : `Approve & publish ${slug}`}`;
+      const commitTag = frontmatter.internStoryId
+        ? `Publish ${frontmatter.author} (${frontmatter.internStoryId}): ${slug} [Approved-By: ${approvedBy}]`
+        : `[watchdog] ${isScheduled ? `Schedule ${slug} (+2h: ${scheduledIso})` : `Approve & publish ${slug}`} [Approved-By: ${approvedBy}]`;
       await commitSingleTreeChange(repo, branch, ghToken, commitTag, treeUpdates);
     } catch (err) {
-      try {
-        const liveCheck = await githubApi(repo, `contents/${livePath}?ref=${branch}`, ghToken);
-        if (liveCheck.ok) {
-          return htmlPage(
-            isScheduled ? 'Story Already Scheduled (+2 Hours)' : 'Story Already Approved & Live',
-            isScheduled ? '#2563EB' : '#16A34A',
-            'Success',
-            `Good news: "${escapeHtml(slug)}" was already committed to Signal 24 (duplicate browser prefetch ignored).`,
-            isScheduled ? 'https://signal24.info' : liveArticleUrl,
-          );
-        }
-      } catch {
-        // fall through
-      }
-      return htmlPage('Failed to Publish Draft', '#DC2626', 'GitHub Error', escapeHtml(String(err?.message || err)));
+      return htmlPage('Failed to Publish Draft', '#DC2626', 'GitHub Error', escapeHtml(String(err?.message || err)), '', '', 500);
     }
 
-    // Sync Google Sheet row automatically if this was an Intern Desk submission!
     let sheetSyncHtml = '';
-    if (internMeta.internStoryId) {
+    if (frontmatter.internStoryId) {
       const syncRes = await syncGoogleSheetOnApproval(env, secret, {
-        storyId: internMeta.internStoryId,
-        row: internMeta.internSheetRow,
-        feedback: internMeta.internFeedback,
+        storyId: frontmatter.internStoryId,
+        row: frontmatter.internSheetRow,
+        feedback: frontmatter.internFeedback,
         liveUrl: liveArticleUrl,
         isScheduled,
       });
-      const firstName = (internMeta.author || 'there').split(' ')[0];
+      const firstName = (frontmatter.author || 'there').split(' ')[0];
       const waMsg = isScheduled
-        ? `Hi ${firstName}, your ${internMeta.internStoryId} report passed final approval and is scheduled to publish shortly at: ${liveArticleUrl}`
-        : `Hi ${firstName}, great work on ${internMeta.internStoryId}! Your report is now approved and live on Signal 24: ${liveArticleUrl}`;
+        ? `Hi ${firstName}, your ${frontmatter.internStoryId} report passed final approval and is scheduled to publish shortly at: ${liveArticleUrl}`
+        : `Hi ${firstName}, great work on ${frontmatter.internStoryId}! Your report is now approved and live on Signal 24: ${liveArticleUrl}`;
 
       sheetSyncHtml = `
         <div class="wa-box" id="waText">${escapeHtml(waMsg)}</div>
@@ -325,48 +540,45 @@ export async function onRequestGet({ request, env }) {
           </button>
         </div>
         <p style="font-size:12.5px;color:rgba(255,255,255,0.68);margin-top:6px;">
-          ${syncRes.synced ? `✓ Google Sheet row ${escapeHtml(internMeta.internStoryId)} &amp; Interns leaderboard updated automatically.` : `Tip: Add SHEET_BRIDGE_URL in Cloudflare Pages env vars to auto-mark ${escapeHtml(internMeta.internStoryId)} Published on the Google Sheet.`}
+          ${syncRes.synced ? `✓ Google Sheet row ${escapeHtml(frontmatter.internStoryId)} &amp; Interns leaderboard updated automatically.` : `Tip: Add SHEET_BRIDGE_URL in Cloudflare Pages env vars to auto-mark ${escapeHtml(frontmatter.internStoryId)} Published on the Google Sheet.`}
         </p>`;
     }
 
     if (isScheduled) {
       return htmlPage(
-        internMeta.internStoryId
-          ? `${internMeta.internStoryId} (${internMeta.author}) Scheduled (+2h)`
+        frontmatter.internStoryId
+          ? `${frontmatter.internStoryId} (${frontmatter.author}) Scheduled (+2h)`
           : 'Story Scheduled for +2 Hours',
         '#2563EB',
-        'Scheduled · Auto-Publish',
-        `The story "${escapeHtml(slug)}" will go live automatically at ${escapeHtml(scheduledIso)} (2 hours from now).`,
+        `Scheduled · Approved by ${approvedBy}`,
+        `The story "${escapeHtml(slug)}" was approved by <strong>${escapeHtml(approvedBy)}</strong> and will go live at ${escapeHtml(scheduledIso)}.`,
         'https://signal24.info',
         sheetSyncHtml,
       );
     }
 
-    const isBreakingStory = /^breaking:\s*true\s*$/m.test(liveMarkdown);
     return htmlPage(
-      internMeta.internStoryId
-        ? `${internMeta.internStoryId} (${internMeta.author}) Approved & Live!`
-        : isBreakingStory
-          ? 'Breaking Story Published (1 Build)'
-          : 'Standard Story Published (1 Build)',
+      frontmatter.internStoryId
+        ? `${frontmatter.internStoryId} (${frontmatter.author}) Approved & Live!`
+        : 'Story Approved & Published',
       '#16A34A',
-      internMeta.internStoryId
-        ? `Approved · ${internMeta.internStoryId} Live`
-        : isBreakingStory
-          ? 'Approved · Breaking Live'
-          : 'Approved · Standard Live',
-      `Committed to <code>content/articles/${escapeHtml(slug)}.md</code> in 1 atomic build. Cloudflare Pages is deploying it live now.`,
+      `Approved by ${approvedBy}`,
+      `Committed to <code>content/articles/${escapeHtml(slug)}.md</code> by <strong>${escapeHtml(approvedBy)}</strong>. Cloudflare Pages is deploying it live now.`,
       liveArticleUrl,
       sheetSyncHtml,
     );
   }
 
   try {
-    await commitSingleTreeChange(repo, branch, ghToken, `[watchdog] Hold/discard draft ${slug} [skip ci]`, [
-      { path: draftPath, mode: '100644', type: 'blob', sha: null },
-    ]);
+    await commitSingleTreeChange(
+      repo,
+      branch,
+      ghToken,
+      `[watchdog] Hold/discard draft ${slug}${approvedBy ? ` [By: ${approvedBy}]` : ''} [skip ci]`,
+      [{ path: draftPath, mode: '100644', type: 'blob', sha: null }],
+    );
   } catch (err) {
-    return htmlPage('Failed to Hold Draft', '#DC2626', 'Error', escapeHtml(String(err?.message || err)));
+    return htmlPage('Failed to Hold Draft', '#DC2626', 'Error', escapeHtml(String(err?.message || err)), '', '', 500);
   }
 
   return htmlPage(

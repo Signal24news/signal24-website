@@ -5,7 +5,7 @@ excerpt: "Egyptian prosecutors detained a 21-year-old driver after a high-speed 
 category: middle-east
 storyType: news
 date: 2026-12-03T14:57:09.293Z
-updated: 2026-12-04T11:00:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-egyptian-authorities-arrest-motorist-ove.jpg

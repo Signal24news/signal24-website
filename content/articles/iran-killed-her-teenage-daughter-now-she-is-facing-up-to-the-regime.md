@@ -5,7 +5,7 @@ excerpt: "Grieving Iranian mothers whose teenage children were killed during the
 category: middle-east
 storyType: news
 date: 2026-12-03T15:25:48.176Z
-updated: 2026-12-04T11:00:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-iran-killed-her-teenage-daughter-now-she.jpg

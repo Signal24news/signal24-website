@@ -45,7 +45,6 @@ function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
   const allowed =
     origin === 'https://signal24.info' ||
-    origin === 'https://www.signal24.info' ||
     /^https:\/\/[a-z0-9-]+\.signal24-website\.pages\.dev$/i.test(origin) ||
     /^http:\/\/localhost:\d+$/.test(origin);
   return {

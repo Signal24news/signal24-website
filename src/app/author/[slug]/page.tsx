@@ -15,11 +15,18 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const author = getAuthorBySlug(params.slug);
   if (!author) return {};
+  const url = `${SITE.url}/author/${author.slug}`;
   return {
     title: `${author.name}, ${author.role}`,
     description: author.shortBio,
-    alternates: { canonical: `/author/${author.slug}` },
-    openGraph: { type: 'profile', images: [{ url: author.image }] },
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'profile',
+      url,
+      title: `${author.name}, ${author.role} | ${SITE.name}`,
+      description: author.shortBio,
+      images: [{ url: author.image }],
+    },
   };
 }
 

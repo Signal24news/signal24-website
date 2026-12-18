@@ -5,7 +5,7 @@ excerpt: "President Donald Trump signed the Bipartisan American Affordability an
 category: world
 storyType: news
 date: 2026-12-04T00:31:00.000Z
-updated: 2026-12-04T11:00:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-trump-signs-permitting-bill-for-developm.jpg

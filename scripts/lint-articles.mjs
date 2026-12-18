@@ -10,6 +10,7 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import { validatePublishGates } from './lib/publish-gates.mjs';
 
 const ARTICLES_DIR = path.join(process.cwd(), 'content', 'articles');
 const DRAFTS_DIR = path.join(process.cwd(), 'content', 'drafts');
@@ -129,7 +130,12 @@ for (const [label, dir] of [
 ]) {
   if (!fs.existsSync(dir)) continue;
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {
-    targets.push({ label: label === 'drafts' ? `drafts/${f}` : f, fullPath: path.join(dir, f) });
+    targets.push({
+      isDraft: label === 'drafts',
+      slug: f.replace(/\.md$/, ''),
+      label: label === 'drafts' ? `drafts/${f}` : f,
+      fullPath: path.join(dir, f),
+    });
   }
 }
 
@@ -144,8 +150,11 @@ const PLACEHOLDER_RE = /\[(YEAR|DATE|TODO|TBD|AUTHOR|SOURCE|LINK|INSERT[^\]]*)\]
 const CREDIT_RE = /\b(Photo|Image|Map|Graphic):\s+\S+/i;
 const LICENSE_RE =
   /(Wikimedia Commons|public domain|CC BY|CC0|Creative Commons|Signal 24|Kremlin\.ru|US Navy|US Air Force|NASA)/i;
+const CAPTION_HEADLINE_RE =
+  /\b(photographer\s*:|original\s+dimensions\s*:|file\s+photo\b|pixels\s*\((?:landscape|portrait)\))/i;
+const PLACEHOLDER_ALT_DESC_RE = /^(?:#\.?|file(?:\s+photo)?|image|photo|untitled|tbd|todo|n\/a)$/i;
 
-for (const { label: file, fullPath } of targets) {
+for (const { isDraft, slug, label: file, fullPath } of targets) {
   const raw = fs.readFileSync(fullPath, 'utf8');
   const { data, content } = matter(raw);
 
@@ -158,6 +167,8 @@ for (const { label: file, fullPath } of targets) {
   // 2. Basic required frontmatter
   if (!data.title || String(data.title).trim().length < 15) {
     fail(file, 'Missing or too-short title');
+  } else if (CAPTION_HEADLINE_RE.test(String(data.title))) {
+    fail(file, 'Title looks like an image caption (contains Photographer:/Original dimensions/File photo)');
   }
   if (!data.excerpt || String(data.excerpt).trim().length < 30) {
     fail(file, 'Missing or too-short excerpt');
@@ -168,7 +179,7 @@ for (const { label: file, fullPath } of targets) {
   if (!data.date || Number.isNaN(new Date(data.date).getTime())) {
     fail(file, `Invalid publish date "${data.date}"`);
   }
-  if (!data.author || !validAuthors.has(String(data.author).trim().toLowerCase())) {
+  if (!isDraft && (!data.author || !validAuthors.has(String(data.author).trim().toLowerCase()))) {
     fail(file, `Author "${data.author}" does not match any profile in content/authors/*.json`);
   }
 
@@ -186,9 +197,13 @@ for (const { label: file, fullPath } of targets) {
 
   // 4. Photo credit & tags hygiene
   const alt = String(data.imageAlt ?? '').trim();
+  const altDesc = alt.replace(/\s*(?<!\bFile\s)\b(Photo|Image|Map|Graphic):\s*.*$/i, '').trim();
   if (!alt) {
     fail(file, 'Missing imageAlt caption');
   } else {
+    if (!altDesc || PLACEHOLDER_ALT_DESC_RE.test(altDesc)) {
+      fail(file, `imageAlt description is missing or a placeholder ("${alt}")`);
+    }
     if (!CREDIT_RE.test(alt)) {
       fail(file, `imageAlt missing "Photo: / Image: / Map: / Graphic:" credit ("${alt}")`);
     }
@@ -225,9 +240,33 @@ for (const { label: file, fullPath } of targets) {
     }
   }
 
-  // 6. Body & inline sources check
+  // 6. Body structure & artefact checks (applies to all articles)
   if (!content || content.trim().length < 200) {
     fail(file, 'Article body is too short (< 200 chars)');
+  }
+  if (/^#\s+\S/m.test(content)) {
+    fail(file, 'Article body contains an H1 (# ) heading — only the page title may be H1');
+  }
+  if (/\*{4,}/.test(content)) {
+    fail(file, 'Article body contains leftover "****" markdown artefact');
+  }
+
+  // 7. Full Phase 1 pre-publish validation gates on all staged drafts
+  if (isDraft) {
+    const gateResult = validatePublishGates({
+      slug,
+      frontmatter: data,
+      body: content,
+      options: {
+        validAuthors,
+        isAutomatedDraft: Boolean(data.automatedDraft),
+      },
+    });
+    if (!gateResult.passed) {
+      for (const f of gateResult.failures) {
+        fail(file, `[gate:${f.gate}] ${f.reason}`);
+      }
+    }
   }
 }
 
@@ -236,6 +275,6 @@ if (errors > 0) {
   process.exit(1);
 } else {
   console.log(
-    `✓ [lint:articles] All ${targets.length} articles passed Signal Box, Wikimedia/PD photo credit, >=1200px hero image, and placeholder checks (0 errors).`,
+    `✓ [lint:articles] All ${targets.length} articles passed Signal Box, photo credit, >=1200px hero image, H1/artefact, and publish gate checks (0 errors).`,
   );
 }

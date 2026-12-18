@@ -6,6 +6,7 @@ category: middle-east
 storyType: news
 date: 2026-12-16T18:45:00.000Z
 updated: 2026-12-17T09:00:00.000Z
+updateNote: "Updated after the confirmed death toll rose from two to four UNDOF peacekeepers and the IDF announced an investigation."
 corrections: []
 author: Saad Ali
 image: /uploads/mount-hermon-golan-syria-un.jpg

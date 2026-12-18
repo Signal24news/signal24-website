@@ -5,7 +5,7 @@ excerpt: "Former US national security adviser John Bolton faces sentencing in fe
 category: world
 storyType: news
 date: 2026-12-04T02:52:00.000Z
-updated: 2026-12-04T11:00:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-john-bolton-sentencing-could-trump-s-for.jpg

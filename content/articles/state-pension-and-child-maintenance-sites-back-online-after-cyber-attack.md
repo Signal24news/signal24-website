@@ -5,7 +5,7 @@ excerpt: "The UK Department for Work and Pensions has restored online state pens
 category: ai-tech
 storyType: news
 date: 2026-12-04T20:01:54.798Z
-updated: 2026-12-04T20:18:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-state-pension-and-child-maintenance-site.jpg

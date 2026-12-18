@@ -5,7 +5,7 @@ excerpt: "A truck fire inside the Jikeng Tunnel in China's Fujian province trapp
 category: world
 storyType: news
 date: 2026-12-05T08:01:39.588Z
-updated: 2026-12-05T11:34:00.000Z
+updated: ""
 corrections: []
 author: Saad Ali
 image: /uploads/watchdog-highway-tunnel-fire-in-china-kills-26-st.jpg
