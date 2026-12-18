@@ -12,7 +12,8 @@
     <!-- Decap CMS (formerly Netlify CMS) -->
     <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
     <script>
-      // Client-side editorial gate check in CMS review UI (messages stay in UI only, never in content files).
+      // Client-side editorial gate check in CMS review UI (blocks publishing only so editors
+      // can save work-in-progress drafts freely; messages stay in UI only, never in content files).
       (function () {
         if (!window.CMS || typeof window.CMS.registerEventListener !== 'function') return;
         const CAPTION_RE = /\b(photographer\s*:|original\s+dimensions\s*:|file\s+photo\b|pixels\s*\((?:landscape|portrait)\))/i;
@@ -20,7 +21,7 @@
         const STOP_TAGS = new Set(['of', 'the', 'in', 'on', 'at', 'to', 'for', 'and', 'or', 'a', 'an']);
 
         window.CMS.registerEventListener({
-          name: 'preSave',
+          name: 'prePublish',
           handler: function ({ entry }) {
             if (entry.get('collection') !== 'articles') return;
             const data = entry.get('data');

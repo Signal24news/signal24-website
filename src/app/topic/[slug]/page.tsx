@@ -41,11 +41,25 @@ export default async function TopicHubPage({ params }: { params: { slug: string 
   const articles = await getArticlesByTopic(topic.slug);
   const url = `${SITE.url}/topic/${topic.slug}`;
 
-  const middleEastCount = articles.filter((a) => a.category === 'middle-east').length;
-  const businessCount = articles.filter((a) => a.category === 'business').length;
-  const explainerCount = articles.filter(
-    (a) => a.category === 'explainers' || a.storyType === 'explainer' || a.storyType === 'analysis',
-  ).length;
+  const deskBreakdown = CATEGORIES.map((c) => ({
+    slug: c.slug,
+    name: c.name,
+    count: articles.filter((a) => a.category === c.slug).length,
+  }))
+    .filter((d) => d.count > 0)
+    .sort((a, b) => b.count - a.count);
+
+  const latestHubIso = articles.length
+    ? new Date(
+        Math.max(
+          ...articles.map((a) => {
+            const pubMs = new Date(a.date).getTime();
+            const updMs = a.updated ? new Date(a.updated).getTime() : 0;
+            return Math.max(pubMs, Number.isNaN(updMs) ? 0 : updMs);
+          }),
+        ),
+      ).toISOString()
+    : undefined;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -83,7 +97,8 @@ export default async function TopicHubPage({ params }: { params: { slug: string 
               Developing Focus
             </span>
             <span className="font-bold uppercase tracking-[0.14em] text-brand-300">
-              {articles.length} verified reports across Middle East, Business &amp; Explainers
+              {articles.length} verified reports across {deskBreakdown.length}{' '}
+              {deskBreakdown.length === 1 ? 'desk' : 'desks'}
             </span>
           </div>
 
@@ -103,10 +118,10 @@ export default async function TopicHubPage({ params }: { params: { slug: string 
                   The conflict and oil shock in 60 seconds
                 </h2>
               </div>
-              {articles[0] && (
+              {latestHubIso && (
                 <p className="text-xs text-white/70">
-                  Latest update: <strong className="text-white">{formatDate(articles[0].date)}</strong> (
-                  <TimeAgo date={articles[0].date} />)
+                  Latest update: <strong className="text-white">{formatDate(latestHubIso)}</strong> (
+                  <TimeAgo date={latestHubIso} />)
                 </p>
               )}
             </div>
@@ -153,27 +168,18 @@ export default async function TopicHubPage({ params }: { params: { slug: string 
             </dl>
           </div>
 
-          {/* Desk breakdown pills */}
+          {/* Desk breakdown pills (mutually exclusive by primary category, summing to total) */}
           <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
             <span className="font-bold uppercase tracking-wider text-white/60">Coverage by desk:</span>
-            <Link
-              href="/category/middle-east"
-              className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-semibold text-white transition hover:bg-white/20"
-            >
-              Middle East ({middleEastCount})
-            </Link>
-            <Link
-              href="/category/business"
-              className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-semibold text-white transition hover:bg-white/20"
-            >
-              Business &amp; Oil ({businessCount})
-            </Link>
-            <Link
-              href="/category/explainers"
-              className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-semibold text-white transition hover:bg-white/20"
-            >
-              Explainers &amp; Analysis ({explainerCount})
-            </Link>
+            {deskBreakdown.map((desk) => (
+              <Link
+                key={desk.slug}
+                href={`/category/${desk.slug}`}
+                className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-semibold text-white transition hover:bg-white/20"
+              >
+                {desk.name} ({desk.count})
+              </Link>
+            ))}
           </div>
         </div>
       </section>

@@ -17,7 +17,7 @@ export type TopicConfig = {
 };
 
 const IRAN_HORMUZ_RE =
-  /\b(iran|iranian|irans|hormuz|tehran|houthi|houthis|riyadh|opec|khor mor|qeshm|natanz|pickaxe|iron gate|pacific archer|raf fairford|ali al-salem|ali al salem)\b/i;
+  /\b(iran|iranian|irans|hormuz|tehran|houthi|houthis|riyadh|opec|khor mor|qeshm|natanz|pickaxe|iron gate|pacific archer|raf fairford|ali al-salem|ali al salem|basra|al basrah)\b/i;
 
 export const TOPICS: TopicConfig[] = [
   {
