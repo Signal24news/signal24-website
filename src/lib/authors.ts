@@ -7,6 +7,13 @@ const AUTHORS_DIR = path.join(process.cwd(), 'content', 'authors');
 
 let cache: Author[] | null = null;
 
+function normalizeExternalUrl(raw?: string): string | undefined {
+  const s = (raw ?? '').trim();
+  if (!s) return undefined;
+  if (/^https?:\/\//i.test(s)) return s;
+  return `https://${s.replace(/^\/+/, '')}`;
+}
+
 /** All author profiles from content/authors, founder first. */
 export function getAuthors(): Author[] {
   if (cache) return cache;
@@ -33,7 +40,7 @@ export function getAuthors(): Author[] {
         desk: data.desk || undefined,
         shortBio: data.shortBio ?? '',
         bio: Array.isArray(data.bio) ? data.bio.filter(Boolean) : [],
-        linkedin: data.linkedin || undefined,
+        linkedin: normalizeExternalUrl(data.linkedin),
         email: data.email || undefined,
         order: typeof data.order === 'number' ? data.order : 100,
       } satisfies Author;
