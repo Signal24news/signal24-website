@@ -175,16 +175,23 @@ export function normalizeGoogleDocMarkdown(rawMd = '') {
     .replace(/https?\\:\/\//gi, (m) => m.replace('\\:', ':'));
 
   // Unescape backslash-escaped characters inside Markdown link URLs: [text](url)
-  md = md.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, anchor, rawUrl) => {
+  // Support balanced parentheses inside URLs (common in Wikimedia Commons File:...(12345).jpg links)
+  md = md.replace(/\[([^\]]+)\]\((https?:\/\/(?:[^\s()]+|\\\(|\\\)|\([^\s()]+\))+)\)/g, (_, anchor, rawUrl) => {
     const cleanAnchor = anchor
       .replace(/^\*\*|\*\*$/g, '')
-      .replace(/\\([_~*#&?=%+:-])/g, '$1')
+      .replace(/\\([()._~*#&?=%+:$!\[\]-])/g, '$1')
       .trim();
-    return `[${cleanAnchor}](${rawUrl.replace(/\\([_~*#&?=%+-])/g, '$1')})`;
+    const cleanUrl = rawUrl.replace(/\\([()._~*#&?=%+:$!\[\]-])/g, '$1');
+    return `[${cleanAnchor}](${cleanUrl})`;
   });
 
-  // Unescape bare URLs (such as Wikimedia Commons File: URLs)
-  md = md.replace(/https?:\/\/[^\s)>\]]+/g, (u) => u.replace(/\\([_~*#&?=%+-])/g, '$1'));
+  // Unescape bare URLs (such as Wikimedia Commons File: URLs with escaped parentheses)
+  md = md.replace(/https?:\/\/(?:[^\s<>"()\[\]]+|\\\(|\\\)|\([^\s<>"]+\))+/g, (u) =>
+    u.replace(/\\([()._~*#&?=%+:$!\[\]-])/g, '$1'),
+  );
+
+  // Unescape Google Docs markdown backslash escapes in normal prose (e.g. `\.`, `\*`, `\-`, `\(`, `\)`, `\$`, `\+`)
+  md = md.replace(/\\([.*()_\-+$!#\[\]])/g, '$1');
 
   // Convert plain-text quoted citations `"Anchor text" (https://example.com/...)` into Markdown links
   let convertedPlainLinks = 0;
@@ -304,10 +311,14 @@ export function parseInternDocStructure(normalizedMd = '') {
     .trim();
 
   // Extract Commons File URL or title if present anywhere in photoMetaLines or document
-  const fullPhotoText = `${photoMetaLines.join('\n')}\n${normalizedMd}`;
-  const commonsMatch = fullPhotoText.match(/commons\.wikimedia\.org\/wiki\/(File:[^\s)\]>"]+)/i);
-  const commonsFileTitle = commonsMatch ? decodeURIComponent(commonsMatch[1].replace(/_/g, ' ')).trim() : '';
-  const commonsUrl = commonsMatch ? `https://commons.wikimedia.org/wiki/${commonsMatch[1]}` : '';
+  // Support balanced parentheses in Wikimedia Commons filenames (e.g. File:Lords_Chamber_(State_Opening_2023).jpg)
+  const fullPhotoText = `${photoMetaLines.join('\n')}\n${normalizedMd}`.replace(/\\([()])/g, '$1');
+  const commonsMatch = fullPhotoText.match(
+    /commons\.wikimedia\.org\/wiki\/(File:(?:[^\s<>"()\[\]]+|\([^\s<>"()\[\]]+\))+)/i,
+  );
+  const rawCommonsFile = commonsMatch ? commonsMatch[1].replace(/[.,;:]+$/, '') : '';
+  const commonsFileTitle = rawCommonsFile ? decodeURIComponent(rawCommonsFile.replace(/_/g, ' ')).trim() : '';
+  const commonsUrl = rawCommonsFile ? `https://commons.wikimedia.org/wiki/${rawCommonsFile}` : '';
 
   const captionMatch = photoMetaLines
     .map((l) => l.replace(/^\*\*|\*\*$/g, ''))
@@ -1315,10 +1326,14 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
         ? parsed.headline
         : briefTitleFallback) || `${desk} Report ${storyId}`;
 
-  const finalHeadline = rawCandidateHeadline
+  const rawFinalHeadline = rawCandidateHeadline
     .replace(/\s*[—–]\s*/g, ': ')
     .replace(/^["']|["']$/g, '')
     .trim();
+  const finalHeadline =
+    rawFinalHeadline.length <= 88
+      ? rawFinalHeadline
+      : rawFinalHeadline.slice(0, 88).replace(/\s+\S*$/, '').replace(/[,:;-]+$/, '').trim();
   const finalSlug = buildCleanSlug(finalHeadline, 6) || slugify(storyId, 40);
 
   // Ensure hero image is downloaded at finalSlug (or auto-upgraded via fetchNewsImage if Commons image was <1200px)
@@ -1343,6 +1358,7 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
   let editedBody = (geminiReview?.editedBody || parsed.proseMarkdown)
     .replace(/\s*—\s*/g, ', ')
     .replace(/^#{0,6}\s*\*{3,}\s*$/gm, '')
+    .replace(/\\([.*()_\-+$!#\[\]])/g, '$1')
     .trim();
 
   // Clean canonical URLs inside editedBody
@@ -1362,6 +1378,17 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
   const category = DESK_TO_CATEGORY[desk.toLowerCase()] || 'world';
   const normalizedStoryType = STORY_TYPE_MAP[storyType.toLowerCase()] || 'news';
   const authorName = resolveOrEnsureAuthorProfile(intern, desk, { dryRun });
+
+  // Ensure at least 2 distinct internal Signal 24 links so valid drafts are not blocked solely over a missing 2nd link
+  const existingInternalLinks = new Set(
+    [...editedBody.matchAll(/\(((?:https?:\/\/(?:www\.)?signal24\.info)?\/(?:article|topic|category)\/[a-z0-9-]+)\/?\)/gi)].map(
+      (m) => m[1].replace(/^https?:\/\/(?:www\.)?signal24\.info/i, '').toLowerCase(),
+    ),
+  );
+  if (existingInternalLinks.size < 2 && !existingInternalLinks.has(`/category/${category}`)) {
+    editedBody += `\n\nFollow ongoing coverage on the [Signal 24 ${desk} desk](/category/${category}).`;
+    autoFixes.push(`added desk hub internal link to /category/${category}`);
+  }
 
   const excerpt = (
     geminiReview?.excerpt ||
@@ -1450,6 +1477,15 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
     },
   });
   if (!gateCheck.passed) {
+    // Clean up any downloaded hero image so blocked drafts never leave orphan files in public/uploads/
+    if (!dryRun && heroImage?.image) {
+      const orphanImg = path.join(process.cwd(), 'public', heroImage.image);
+      if (fs.existsSync(orphanImg)) {
+        try {
+          fs.unlinkSync(orphanImg);
+        } catch {}
+      }
+    }
     const gateReasons = gateCheck.failures.map((f) => `[${f.label}] ${f.reason}`);
     const numbered = gateReasons.map((r, i) => `(${i + 1}) ${r}`).join('; ');
     const gateFeedback = `Thank you for submitting ${storyId}, ${firstName}. Automated pre-publish checks blocked this draft before editor review — please fix: ${numbered}. Update your Google Doc and set Stage back to Submitted.`;
