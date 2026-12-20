@@ -1390,14 +1390,18 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
     autoFixes.push(`added desk hub internal link to /category/${category}`);
   }
 
-  const excerpt = (
+  const rawExcerpt = (
     geminiReview?.excerpt ||
     editedBody.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/^#+\s+.*$/gm, '').trim().split(/(?<=[.!?])\s+/)[0] ||
     finalHeadline
   )
     .replace(/\s*—\s*/g, ', ')
-    .slice(0, 165)
+    .replace(/\s+/g, ' ')
     .trim();
+  const excerpt =
+    rawExcerpt.length <= 165
+      ? rawExcerpt
+      : `${rawExcerpt.slice(0, 162).replace(/\s+\S*$/, '').replace(/[,;:-]+$/, '').trim()}...`;
 
   const signal = {
     whatHappened: (geminiReview?.signal?.whatHappened || excerpt).replace(/\s*—\s*/g, ', ').trim(),
