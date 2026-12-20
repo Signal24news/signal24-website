@@ -1,6 +1,6 @@
 ---
 title: 'Avengers Doomsday refunds: why China cancelled over 1 million tickets'
-scheduled: ''
+scheduled: ""
 excerpt: 'Avengers: Doomsday refunds reached about 1.077 million tickets on the film''s China opening day, roughly 16 percent of advance bookings, according to figures attribut'
 category: world
 storyType: news
@@ -26,9 +26,6 @@ signal:
   whatHappened: 'Avengers: Doomsday refunds reached about 1.077 million tickets on the film''s China opening day, roughly 16 percent of advance bookings, according to figures attribut'
   whyItMatters: 'The development carries immediate implications for world policy, regional stability, and international observers.'
   whatsNext: Officials and markets are watching the next round of formal responses and implementation steps in the coming days.
-internStoryId: S24-128
-internSheetRow: 129
-internFeedback: 'Strong, well-sourced reporting on S24-128, Maira! Verified across 32 inline sources and approved for Signal 24.'
 ---
 Avengers: Doomsday refunds reached about [1.077 million tickets on the film's China opening day](https://www.yahoo.com/entertainment/movies/box-office-results/articles/avengers-doomsday-sees-over-million-092617393.html), roughly [16 percent of advance bookings](https://www.moneycontrol.com/entertainment/avengers-doomsday-sees-1-07-million-ticket-refunds-in-china-amid-40-rotten-tomatoes-score-and-negative-reviews-article-14107044.html), according to figures attributed to the ticketing platform [Maoyan](https://www.cnbctv18.com/entertainment/avengers-doomsday-faces-box-office-trouble-over-1-million-china-tickets-refunded-report-20057169.htm). The film opened in mainland China on [Wednesday 16 December](https://www.screendaily.com/news/avengers-doomsday-posts-101-3m-international-opening-day-box-office-led-by-china-uk-record/5223512.article), two days before its [North American release on Friday 18 December](https://www.afp.com/en/dunesday-fans-hit-theaters-dune-and-avengers-doomsday). It still posted one of the biggest Marvel launches the market has seen, with a [$39.1 million opening day](https://www.screendaily.com/news/avengers-doomsday-posts-101-3m-international-opening-day-box-office-led-by-china-uk-record/5223512.article), the third-highest Marvel opening day there behind Endgame and Infinity War. The refund wave came amid poor reviews, with the film [at 40% on Rotten Tomatoes](https://www.rottentomatoes.com/m/avengers_doomsday) and an [84% audience score](https://www.rottentomatoes.com/m/avengers_doomsday). 
 
