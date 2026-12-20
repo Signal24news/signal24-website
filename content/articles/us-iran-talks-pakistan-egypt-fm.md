@@ -1,6 +1,6 @@
 ---
 title: 'US-Iran talks Pakistan: Egypt FM discusses resuming negotiations'
-scheduled: ''
+scheduled: ""
 excerpt: Egypt and Pakistan discussed resuming US-Iran talks as Islamabad emerges as a key diplomatic channel amid ongoing regional security tensions.
 category: middle-east
 storyType: news
@@ -28,9 +28,6 @@ signal:
   whatHappened: Egypt Foreign Minister Badr Abdelatty discussed resuming US-Iran talks with his Pakistani counterpart Mohammad Ishaq Dar.
   whyItMatters: Pakistan has emerged as a key diplomatic channel bridging regional actors and European partners amid Persian Gulf tensions.
   whatsNext: Further regional consultations and preparations for the joint ministerial committee meeting are expected.
-internStoryId: S24-129
-internSheetRow: 130
-internFeedback: 'Great work on this submission, Andaleb! You followed the brief meticulously, capturing the diplomatic context between Egypt and Pakistan, integrating the required internal links, and structuring the ''What we know'' and ''What we do not know'' boxes cleanly. Your timeline and source attribution are spot on. Approved for publication.'
 ---
 On Sunday, December 20, Egypt's Foreign Minister [Badr Abdelatty](https://www.timesofisrael.com/liveblog_entry/egypt-fm-says-he-discussed-resuming-us-iran-talks-with-pakistani-counterpart/) met his Pakistani counterpart Mohammad Ishaq Dar and had a discussion on restarting negotiations between the United States and Iran, according to the foreign ministry. The talks also included economic, trade and investment relations, as well as measures to reduce tension in the region, Abdelatty's post on X states.
 
