@@ -68,6 +68,62 @@ const GENERIC_TOPIC_WORDS = new Set([
 const MULTI_STORY_PIVOT_RE =
   /^(?:in the meantime|meanwhile,?\s+(?:at|in|on)|separately,?|in other news,?|elsewhere,?)\b/i;
 
+const INTERNAL_BRIEF_PATTERNS = [
+  { label: 'supplied reports', re: /\bsupplied\s+(?:reports?|sources?|materials?|links?)\b/i },
+  { label: 'provided reports', re: /\b(?:the\s+)?(?:provided|attached)\s+(?:reports?|sources?|brief)\b/i },
+  {
+    label: 'internal report reference',
+    re: /\bthe\s+reports?\s+(?:do|did)\s+not\s+(?:contain|mention|include|specify|provide)\b/i,
+  },
+  { label: 'assignment', re: /\bassignment\b/i },
+  {
+    label: 'internal brief',
+    re: /\b(?:story|assignment|editorial|internal|newsroom|writer|intern|desk|attached|provided|supplied)\s+briefs?\b/i,
+  },
+  {
+    label: 'brief reference',
+    re: /\b(?:in|from|per|according\s+to|see|check|follow|outlined\s+in|noted\s+in|mentioned\s+in)\s+(?:the\s+|this\s+|your\s+|our\s+)?brief\b/i,
+  },
+  {
+    label: 'brief wording',
+    re: /\b(?:the|this)\s+brief\s+(?:says|states|notes|mentions|lists|includes|asks|requires|specifies|did\s+not|does\s+not|contains?|covers?)\b/i,
+  },
+  { label: 'Brief:', re: /(?:^|\n)\s*brief\s*:/i },
+  { label: 'BRIEF', re: /\bBRIEF\b/ },
+  { label: 'Column J / sheet column', re: /\bcolumn\s+[a-z]\b/i },
+  { label: 'DUE', re: /\bDUE\b/ },
+  { label: 'Due:', re: /\bdue\s*:/i },
+  { label: 'checklist', re: /\bchecklist\b/i },
+];
+
+/**
+ * Detects leaked internal newsroom/brief wording in reader-facing article text
+ * (headline, excerpt, Signal Box, and body, ignoring URLs and code fences).
+ */
+export function detectInternalBriefWording(frontmatter = {}, body = '') {
+  const cleanBody = extractBodyContentWithoutCode(body).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  const sig = frontmatter.signal || {};
+  const readerText = [
+    frontmatter.title,
+    frontmatter.excerpt,
+    sig.whatHappened,
+    sig.whyItMatters,
+    sig.whatsNext,
+    cleanBody,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const hits = [];
+  for (const { re } of INTERNAL_BRIEF_PATTERNS) {
+    const m = readerText.match(re);
+    if (m) {
+      hits.push(m[0].trim());
+    }
+  }
+  return [...new Set(hits)];
+}
+
 /**
  * Generates a clean 5-6 word SEO slug without mid-word truncation.
  */
@@ -610,6 +666,18 @@ export function validatePublishGates({ slug = '', frontmatter = {}, body = '', o
         'Publishing requires a named human approver (automation may prepare drafts, never publish directly).',
       );
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // GATE 11: No internal brief or workflow wording in reader-facing copy
+  // ---------------------------------------------------------------------------
+  const internalBriefHits = detectInternalBriefWording(frontmatter, rawBody);
+  if (internalBriefHits.length > 0) {
+    addFail(
+      'internal_brief_wording',
+      'No internal brief wording',
+      `Reader-facing copy contains internal brief/workflow wording (${internalBriefHits.map((h) => `"${h}"`).join(', ')}). Rewrite in reader-facing news language before publishing.`,
+    );
   }
 
   return {

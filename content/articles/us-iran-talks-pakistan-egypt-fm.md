@@ -5,9 +5,13 @@ excerpt: Egypt and Pakistan discussed resuming US-Iran talks as Islamabad emerge
 category: middle-east
 storyType: news
 date: '2026-12-20T17:36:29.849Z'
-updated: ''
-updateNote: ''
-corrections: []
+updated: '2026-12-20T18:40:00.000Z'
+updateNote: 'Corrected wording and clarified the 18 December Berlin meeting and earlier 13 December phone call between the two ministers.'
+corrections:
+  - date: '2026-12-20T18:40:00.000Z'
+    kind: correction
+    top: true
+    text: 'An earlier version of this article stated that Egyptian Foreign Minister Badr Abdelatty met Pakistani Foreign Minister Mohammad Ishaq Dar on Sunday, 20 December, and also referred to a phone call without distinguishing the two contacts. Primary reporting from Reuters/The Times of Israel, Anadolu Agency and Egypt Today confirms the two ministers spoke by phone on Sunday, 13 December, and met in person in Berlin on Friday, 18 December. This update also removed internal editorial wording, trimmed a repeated shipping sentence, fixed grammar and updated internal links.'
 author: Andaleb Youns
 image: /uploads/us-iran-talks-pakistan-egypt-fm-discusses-resuming-negotiations.jpg
 imageAlt: 'Mohammad Ishaq Dar, Pakistan’s Deputy Prime Minister and Foreign Minister, on the right, and Magnus Brunner. Photo: Sohail Shahzad / Wikimedia Commons (CC BY 4.0)'
@@ -29,19 +33,19 @@ signal:
   whyItMatters: Pakistan has emerged as a key diplomatic channel bridging regional actors and European partners amid Persian Gulf tensions.
   whatsNext: Further regional consultations and preparations for the joint ministerial committee meeting are expected.
 ---
-On Sunday, December 20, Egypt's Foreign Minister [Badr Abdelatty](https://www.timesofisrael.com/liveblog_entry/egypt-fm-says-he-discussed-resuming-us-iran-talks-with-pakistani-counterpart/) met his Pakistani counterpart Mohammad Ishaq Dar and had a discussion on restarting negotiations between the United States and Iran, according to the foreign ministry. The talks also included economic, trade and investment relations, as well as measures to reduce tension in the region, Abdelatty's post on X states.
+Egypt's Foreign Minister [Badr Abdelatty](https://www.timesofisrael.com/liveblog_entry/egypt-fm-says-he-discussed-resuming-us-iran-talks-with-pakistani-counterpart/) met his Pakistani counterpart Mohammad Ishaq Dar in Berlin on Friday, December 18, to discuss restarting negotiations between the United States and Iran, according to the Egyptian Foreign Ministry. The talks also covered economic, trade and investment relations, as well as measures to reduce tensions in the region, Abdelatty said in a post on X.
 
-The discussion comes after a meeting held between Dar and Abdelatty in Berlin on Friday, December 18, on the sidelines of a meeting between Regional Four (R4) and European Four (E4) members. The [two ministers](https://aa.com.tr/en/middle-east/egypt-pakistan-call-for-breaking-deadlock-in-us-iran-negotiations/4164092) urged the US-Iran talks not to be paralyzed and pledged to foster dialogue and avoid further military escalation, the Egyptian Foreign Ministry said. They also reviewed the latest developments in the region and attempted to quell the conflict.
+The bilateral talks took place on the sidelines of a meeting between Regional Four (R4) and European Four (E4) members in Berlin. The [two ministers](https://aa.com.tr/en/middle-east/egypt-pakistan-call-for-breaking-deadlock-in-us-iran-negotiations/4164092) called for breaking the deadlock in US-Iran negotiations, creating conditions for dialogue and avoiding further military escalation, the Egyptian Foreign Ministry said. They also reviewed the latest developments in the region and efforts to contain the conflict.
 
-[Pakistan's](https://signal24.info/article/berlin-hormuz-talks-pakistan) involvement in the diplomatic talks comes at a time when it is playing a role in the R4 grouping which includes Egypt, Saudi Arabia and Türkiye. The grouping has been holding talks with European partners from Germany, France, United Kingdom and Italy in the areas of regional security and diplomatic coordination. Pakistan has also joined in the talks regarding the security of the international shipping routes, especially the Strait of Hormuz.
+Pakistan's involvement comes as it plays a role in the R4 grouping alongside Egypt, Saudi Arabia and Türkiye. During the [Berlin talks on dialogue and Strait of Hormuz security](https://signal24.info/article/berlin-hormuz-talks-pakistan), the grouping met European partners from Germany, France, the United Kingdom and Italy to coordinate on regional security and the protection of international shipping routes.
 
-The diplomatic move follows the ongoing tensions between the United States and Iran, as well as the turmoil in the Persian Gulf. [Pakistan](https://signal24.info/article/berlin-hormuz-talks-pakistan) has also been mentioned in Washington's December 18 sanctions against Iranian petroleum trade, which named Salam and Co for importing around $14.5 million of Iranian-origin petroleum products from January 2025 to August 2026. The designation was part of a broader sanctions action against a company, individuals and a vessel.
+The diplomatic move follows ongoing tensions in the [US-Iran conflict](https://signal24.info/topic/iran-war) and turmoil in the Persian Gulf. Pakistan was also named in Washington's December 18 [US sanctions targeting Iranian oil trade](https://signal24.info/article/us-sanctions-pakistan-firm-iranian-oil), which designated Salam and Co for importing around $14.5 million of Iranian-origin petroleum products from January 2025 to August 2026. The designation was part of a broader sanctions action against a company, individuals and a vessel.
 
-Regional security has been impacted by the broader conflict, as well as shipping disruptions in the Strait of Hormuz and commercial vessel attacks. The wider conflict has had implications for regional security and international energy markets, including shipping disruptions in the Strait of Hormuz and reports of attacks on commercial vessels. The [Strait](https://signal24.info/article/us-sanctions-pakistan-firm-iranian-oil) typically transports around a fifth of all oil and LNG. The developments have also had a negative effect on concerns about energy prices and global food costs.
+The wider conflict has had implications for regional security and international energy markets, including shipping disruptions in the Strait of Hormuz and reports of attacks on commercial vessels. The strait typically transports around a fifth of all oil and LNG, heightening concerns over energy prices and global food costs.
 
-[Abdelatty and Dar](https://www.egypttoday.com/Article/1/151113/Egypt-Pakistan-FMs-call-for-breaking-deadlock-in-US-Iran) also spoke at the same time about plans for further co-ordination between the regional and European groupings. The Foreign Ministers also discussed bilateral relations and invited to hold the fourth meeting of the joint Egyptian-Pakistani ministerial committee at the earliest opportunity, the Egyptian FM's said. They also spoke about the setting up of the Egyptian-Pakistani Business Council to boost economic, trade and investment relations.
+On bilateral ties, Abdelatty and Dar also discussed plans for further coordination between the regional and European groupings. The foreign ministers stressed the need to hold the fourth meeting of the joint Egyptian-Pakistani ministerial committee at the earliest opportunity, the Egyptian Foreign Ministry said. They also spoke about activating the Egyptian-Pakistani Business Council to boost economic, trade and investment relations.
 
-During the phone call the ministers also spoke about the proposals and diplomacy to prevent regional escalation, [Ahram](https://english.ahram.org.eg/NewsContentMulti/566055/Multimedia.aspx) Online reported. These discussions covered coordination between the two countries and preparations for additional regional consultations with other countries in the region including Egypt, Saudi Arabia, Pakistan and Türkiye.
+The Berlin meeting followed an earlier [phone call on Sunday, December 13](https://www.egypttoday.com/Article/1/151113/Egypt-Pakistan-FMs-call-for-breaking-deadlock-in-US-Iran), during which the ministers discussed proposals and diplomacy to prevent regional escalation, [Ahram Online](https://english.ahram.org.eg/NewsContentMulti/566055/Multimedia.aspx) and Egypt Today reported. Those discussions covered coordination between the two countries and preparations for regional consultations with Egypt, Saudi Arabia, Pakistan and Türkiye.
 
 ## What we know
 
@@ -55,16 +59,16 @@ During the phone call the ministers also spoke about the proposals and diplomacy
 
 ## What we do not know
 
-* The supplied reports did not mention any date for the resumption of talks between the United States and Iran.
+* No date has been announced for a resumption of US-Iran talks.
 
 * There has not been a confirmed venue for another round of negotiations.
 
-* The reports do not contain any positive confirmation of a new round of talks from Washington or Tehran.
+* Neither Washington nor Tehran has confirmed a new round of talks.
 
 ## Timeline
 
-* On Dec. 18 Ishaq Dar met Badr Abdelatty in Berlin and urged the conditions to be made conducive for the resumption of US-Iran talks.
+* On December 13, Badr Abdelatty and Mohammad Ishaq Dar held a phone call urging efforts to break the deadlock in US-Iran talks and discussing preparations for the R4 and E4 meetings in Berlin.
 
-* On 18 December, foreign ministers of the R4 and E4 groups met in Berlin to discuss regional tensions and international shipping security.
+* On December 18, foreign ministers of the R4 and E4 groups met in Berlin to discuss regional tensions and international shipping security.
 
-* According to his post on X reported by The Times of Israel, Abdelatty has spoken with Dar about restarting US-Iran talks in December.
+* On December 18, Abdelatty met Dar bilaterally in Berlin and posted on X, as reported by The Times of Israel, that they discussed restarting US-Iran talks alongside economic, trade and investment ties.
