@@ -1,6 +1,6 @@
 ---
 title: Houthi drone Jeddah strike on gas facility escalates Red Sea risk
-scheduled: ''
+scheduled: ""
 excerpt: 'A Saudi-led coalition reports a Houthi drone strike on a Jeddah gas facility, escalating maritime security risks across the Red Sea.'
 category: world
 storyType: news
@@ -29,9 +29,6 @@ signal:
   whatHappened: 'A Houthi drone struck the Khazeen Gas Co facility in Jeddah on Sunday, according to the Saudi-led coalition.'
   whyItMatters: The strike escalates regional tensions and threatens vital shipping lanes and energy infrastructure along the Red Sea.
   whatsNext: Authorities are inspecting the site while shipping companies monitor regional security and potential trade disruptions.
-internStoryId: S24-132
-internSheetRow: 133
-internFeedback: 'Fantastic work on this assignment, Maira. You captured all required angles clearly, attributed statements correctly to the coalition and Houthi spokespersons, and integrated strong financial context alongside a thorough breakdown of what remains unconfirmed. Your inline sourcing is clean and precise.'
 ---
 Houthi drone Jeddah attack: a drone launched by Yemen's Houthis [struck Khazeen Gas Co](https://www.reuters.com/world/middle-east/saudi-led-coalition-says-houthi-drone-struck-gas-company-jeddah-2026-12-20) in the Red Sea city of Jeddah on Sunday 20 December, the Saudi-led coalition said. The claim came a day after the Houthis threatened to hit Jeddah port and other Saudi Red Sea ports.
 
