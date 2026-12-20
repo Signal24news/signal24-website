@@ -222,7 +222,7 @@ export function parseInternDocStructure(normalizedMd = '') {
   const PHOTO_META_LINE_RE =
     /^\s*(?:[-*]\s*)?(?:\*\*)?(Photo|Image|Wikimedia(?:\s+Commons)?(?:\s+photo)?|File\s*URL|Commons\s*URL|Photo\s*URL|Image\s*URL|Author|Photographer|Credit|Dimensions|Resolution|Image\s*Size|Licen[cs]e(?:\s+details)?|Caption)\s*:?\s*(?:\*\*)?\s*:?\s*(.*)$/i;
   const COMMONS_LINK_ONLY_RE =
-    /^\s*(?:\[https?:\/\/commons\.wikimedia\.org\/wiki\/File:[^\]]+\]\([^)]+\)|https?:\/\/commons\.wikimedia\.org\/wiki\/File:\S+)\s*$/i;
+    /^\s*(?:\[https?:\/\/commons\.wikimedia\.org\/wiki\/File(?:%3A|:)[^\]]+\]\([^)]+\)|https?:\/\/commons\.wikimedia\.org\/wiki\/File(?:%3A|:)\S+)(?:,.*)?\s*$/i;
   const BYLINE_LINE_RE =
     /^\s*\*?(?:By\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,4}(?:\s*[,|·-].*)?|[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,4}\s*[,|·-]\s*[A-Za-z &]+\s*Desk.*)\*?\s*$/i;
 
@@ -311,12 +311,14 @@ export function parseInternDocStructure(normalizedMd = '') {
     .trim();
 
   // Extract Commons File URL or title if present anywhere in photoMetaLines or document
-  // Support balanced parentheses in Wikimedia Commons filenames (e.g. File:Lords_Chamber_(State_Opening_2023).jpg)
+  // Support balanced parentheses, URL-encoded File%3A, and trailing query strings (?utm_source=...)
   const fullPhotoText = `${photoMetaLines.join('\n')}\n${normalizedMd}`.replace(/\\([()])/g, '$1');
   const commonsMatch = fullPhotoText.match(
-    /commons\.wikimedia\.org\/wiki\/(File:(?:[^\s<>"()\[\]]+|\([^\s<>"()\[\]]+\))+)/i,
+    /commons\.wikimedia\.org\/wiki\/(File(?:%3A|:)(?:[^\s<>"()\[\]?#,]+|\([^\s<>"()\[\]?#]+\))+)/i,
   );
-  const rawCommonsFile = commonsMatch ? commonsMatch[1].replace(/[.,;:]+$/, '') : '';
+  const rawCommonsFile = commonsMatch
+    ? commonsMatch[1].replace(/^File%3A/i, 'File:').replace(/[.,;:]+$/, '')
+    : '';
   const commonsFileTitle = rawCommonsFile ? decodeURIComponent(rawCommonsFile.replace(/_/g, ' ')).trim() : '';
   const commonsUrl = rawCommonsFile ? `https://commons.wikimedia.org/wiki/${rawCommonsFile}` : '';
 
@@ -418,19 +420,77 @@ async function loadPendingSubmissions({ filterStoryId = '' } = {}) {
   return [];
 }
 
+const APPROVAL_FEEDBACK_RE =
+  /\b(?:approved|ready)\s+(?:for|to)\s+publicat|\bapproved\s+and\s+published\b|\[Desk QA Verified/i;
+
+/**
+ * Strips query parameters (?usp=sharing, ?usp=drivesdk, ?tab=t.0, etc.), fragments,
+ * markdown wrappers, and trailing paths from a Google Docs URL in Column J so
+ * valid links are always read cleanly and never rejected.
+ */
+export function sanitizeGoogleDocUrl(rawUrl = '') {
+  let s = String(rawUrl || '').trim();
+  const mdLink = s.match(/\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/i);
+  if (mdLink) s = mdLink[1];
+  s = s.replace(/^[<"'`]+|[>"'`.,;)]+$/g, '').trim();
+
+  // Strip query string and hash before checking /d/<id>, but keep ?id=<id> fallback
+  let docId = '';
+  const pathMatch = s.split(/[?#]/)[0].match(/\/d\/([a-zA-Z0-9_-]{20,})/);
+  if (pathMatch) {
+    docId = pathMatch[1];
+  } else {
+    try {
+      const parsed = new URL(s);
+      const qId = parsed.searchParams.get('id');
+      if (qId && /^[a-zA-Z0-9_-]{20,}$/.test(qId)) docId = qId;
+    } catch {
+      // ignore invalid URL
+    }
+  }
+
+  if (!docId) {
+    return { ok: false, docId: '', cleanUrl: s };
+  }
+  return {
+    ok: true,
+    docId,
+    cleanUrl: `https://docs.google.com/document/d/${docId}`,
+  };
+}
+
 /**
  * Updates a Story Board row either via `SHEET_BRIDGE_URL` (24/7 cloud) or local `gsheets` CLI.
+ * Enforces Stage / Editor feedback consistency so approval text and "Changes needed" can never contradict.
  */
 async function updateSheetRow(
   { row, storyId, stage, submittedOn, editorFeedback, publishedUrl, status },
   { dryRun = false } = {},
 ) {
+  let safeStage = stage;
+  let safeStatus = status;
+  let safeFeedback = editorFeedback;
+
+  const feedbackLooksApproved = APPROVAL_FEEDBACK_RE.test(String(safeFeedback || ''));
+  if (publishedUrl || String(safeStage || '').toLowerCase() === 'approved') {
+    safeStage = 'Approved';
+    safeStatus = 'Published';
+  } else if (String(safeStage || '').toLowerCase() === 'changes needed' && feedbackLooksApproved) {
+    console.warn(
+      `[intern-desk] Guard blocked contradictory Stage="Changes needed" with approval feedback on ${storyId}; rewriting feedback.`,
+    );
+    safeFeedback = `Thank you for submitting ${storyId}. Automated checks found an issue that must be fixed before publication — please review the details sent to your editor, update the same Google Doc, and set Stage back to Submitted.`;
+  } else if (feedbackLooksApproved && !safeStage) {
+    safeStage = 'Submitted';
+    safeStatus = safeStatus || 'Submitted';
+  }
+
   if (dryRun) {
     console.log(`[intern-desk] (dry-run) Would update Sheet ${storyId} (row ${row}):`, {
-      stage,
-      editorFeedback: editorFeedback ? `${editorFeedback.slice(0, 110)}...` : undefined,
+      stage: safeStage,
+      editorFeedback: safeFeedback ? `${safeFeedback.slice(0, 110)}...` : undefined,
       publishedUrl,
-      status,
+      status: safeStatus,
     });
     return true;
   }
@@ -445,11 +505,11 @@ async function updateSheetRow(
           action: 'update_row',
           row,
           storyId,
-          stage,
+          stage: safeStage,
           submittedOn,
-          editorFeedback,
+          editorFeedback: safeFeedback,
           publishedUrl,
-          status,
+          status: safeStatus,
         }),
       });
       if (res.ok) {
@@ -465,23 +525,19 @@ async function updateSheetRow(
   }
 
   if (hasCli('gsheets') && row) {
-    const vals = [
-      stage ?? '',
-      undefined, // keep Col J Doc URL intact by writing I and K..N separately
-    ];
-    if (stage != null) {
-      execFileSync('gsheets', ['mutate', 'write', SHEET_ID, `Story Board!I${row}:I${row}`, String(stage)], {
+    if (safeStage != null) {
+      execFileSync('gsheets', ['mutate', 'write', SHEET_ID, `Story Board!I${row}:I${row}`, String(safeStage)], {
         stdio: 'inherit',
       });
     }
-    if (editorFeedback != null) {
-      const escapedFb = String(editorFeedback).replace(/,/g, '\\,').replace(/\|/g, '/');
+    if (safeFeedback != null) {
+      const escapedFb = String(safeFeedback).replace(/,/g, '\\,').replace(/\|/g, '/');
       execFileSync('gsheets', ['mutate', 'write', SHEET_ID, `Story Board!L${row}:L${row}`, escapedFb], {
         stdio: 'inherit',
       });
     }
-    if (status != null) {
-      execFileSync('gsheets', ['mutate', 'write', SHEET_ID, `Story Board!N${row}:N${row}`, String(status)], {
+    if (safeStatus != null) {
+      execFileSync('gsheets', ['mutate', 'write', SHEET_ID, `Story Board!N${row}:N${row}`, String(safeStatus)], {
         stdio: 'inherit',
       });
     }
@@ -496,14 +552,14 @@ async function updateSheetRow(
  * Heading 2 subheadings stay 100% intact in GitHub Actions without needing local OAuth.
  */
 async function fetchInternGoogleDoc(docUrl) {
-  const m = String(docUrl || '').match(/\/d\/([a-zA-Z0-9_-]{20,})/);
-  if (!m) {
+  const sanitized = sanitizeGoogleDocUrl(docUrl);
+  if (!sanitized.ok) {
     return {
       ok: false,
       error: 'Not a valid Google Docs URL (please paste a Google Docs link, not Word/OneDrive/PDF).',
     };
   }
-  const docId = m[1];
+  const { docId, cleanUrl } = sanitized;
 
   // Primary: native Google Docs Markdown export (preserves hyperlinks + ## subheadings!)
   try {
@@ -515,7 +571,7 @@ async function fetchInternGoogleDoc(docUrl) {
     if (res.ok) {
       const rawMd = await res.text();
       if (rawMd && !rawMd.trim().startsWith('<!DOCTYPE html')) {
-        return { ok: true, docId, rawMarkdown: rawMd, format: 'md' };
+        return { ok: true, docId, cleanUrl, rawMarkdown: rawMd, format: 'md' };
       }
     }
   } catch {
@@ -1245,12 +1301,20 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
   // ============================================================================
   if (uniqueBlockers.length > 0 || geminiReview?.verdict === 'CHANGES_NEEDED') {
     const numberedIssues = uniqueBlockers.map((b, i) => `(${i + 1}) ${b}`).join('; ');
-    const sheetFeedback =
-      geminiReview?.sheetFeedback ||
-      `Thank you for submitting ${storyId}, ${firstName}! You are close — before we publish, please fix: ${numberedIssues}. Update the same Google Doc and flip Column I back to Submitted.`;
-    const whatsappMsg =
-      geminiReview?.internWhatsappMessage ||
-      `Hi ${firstName}, thank you for submitting ${storyId} ("${parsed.headline || desk}"). I reviewed your draft early — please fix ${uniqueBlockers.length === 1 ? 'this item' : 'these items'} before we publish: ${numberedIssues}. Update the same Google Doc and set Stage back to Submitted on the Story Board.`;
+    const canUseGeminiChangesFeedback =
+      geminiReview?.verdict === 'CHANGES_NEEDED' &&
+      geminiReview?.sheetFeedback &&
+      !APPROVAL_FEEDBACK_RE.test(geminiReview.sheetFeedback);
+    const canUseGeminiWhatsapp =
+      geminiReview?.verdict === 'CHANGES_NEEDED' &&
+      geminiReview?.internWhatsappMessage &&
+      !APPROVAL_FEEDBACK_RE.test(geminiReview.internWhatsappMessage);
+    const sheetFeedback = canUseGeminiChangesFeedback
+      ? geminiReview.sheetFeedback
+      : `Thank you for submitting ${storyId}, ${firstName}! You are close; before we publish, please fix: ${numberedIssues}. Update the same Google Doc and flip Column I back to Submitted.`;
+    const whatsappMsg = canUseGeminiWhatsapp
+      ? geminiReview.internWhatsappMessage
+      : `Hi ${firstName}, thank you for submitting ${storyId} ("${parsed.headline || desk}"). I reviewed your draft early; please fix ${uniqueBlockers.length === 1 ? 'this item' : 'these items'} before we publish: ${numberedIssues}. Update the same Google Doc and set Stage back to Submitted on the Story Board.`;
 
     await updateSheetRow(
       {
@@ -1575,6 +1639,8 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
     {
       row,
       storyId,
+      stage: 'Submitted',
+      status: 'Submitted',
       editorFeedback: `[Desk QA Verified ✓ — Awaiting Final Editor Sign-Off] ${publishPraiseFeedback}`,
     },
     { dryRun },

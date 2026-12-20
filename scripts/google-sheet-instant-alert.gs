@@ -119,19 +119,32 @@ function manualSyncPublishedAndLeaderboard() {
  * Extracts either a plain URL or an embedded Rich Text hyperlink from a cell.
  */
 function extractCellUrl(cell) {
+  let raw = '';
   const rich = cell.getRichTextValue();
   if (rich) {
     const directUrl = rich.getLinkUrl();
-    if (directUrl) return directUrl;
-    const runs = rich.getRuns();
-    for (let i = 0; i < runs.length; i++) {
-      const runUrl = runs[i].getLinkUrl();
-      if (runUrl) return runUrl;
+    if (directUrl) raw = directUrl;
+    if (!raw) {
+      const runs = rich.getRuns();
+      for (let i = 0; i < runs.length; i++) {
+        const runUrl = runs[i].getLinkUrl();
+        if (runUrl) {
+          raw = runUrl;
+          break;
+        }
+      }
     }
   }
-  const text = String(cell.getDisplayValue() || '').trim();
-  const match = text.match(/https?:\/\/\S+/i);
-  return match ? match[0] : text;
+  if (!raw) {
+    const text = String(cell.getDisplayValue() || '').trim();
+    const match = text.match(/https?:\/\/\S+/i);
+    raw = match ? match[0] : text;
+  }
+  const cleanMatch = String(raw || '').split(/[?#]/)[0].match(/https?:\/\/docs\.google\.com\/document\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{20,})/i);
+  if (cleanMatch) {
+    return 'https://docs.google.com/document/d/' + cleanMatch[1];
+  }
+  return String(raw || '').trim();
 }
 
 /**
@@ -596,11 +609,31 @@ function doPost(e) {
           .setMimeType(ContentService.MimeType.JSON);
       }
 
-      if (body.stage != null) sheet.getRange(targetRow, COL_STAGE).setValue(String(body.stage));
+      let nextStage = body.stage != null ? String(body.stage) : null;
+      let nextStatus = body.status != null ? String(body.status) : null;
+      let nextFeedback = body.editorFeedback != null ? String(body.editorFeedback) : null;
+      const approvedFeedbackRe = /\b(?:approved|ready)\s+(?:for|to)\s+publicat|\bapproved\s+and\s+published\b|\[Desk QA Verified/i;
+      const existingFeedback = String(sheet.getRange(targetRow, COL_FEEDBACK).getDisplayValue() || '');
+      const effectiveFeedback = nextFeedback != null ? nextFeedback : existingFeedback;
+
+      if (body.publishedUrl || (nextStage && nextStage.toLowerCase() === 'approved')) {
+        nextStage = 'Approved';
+        nextStatus = 'Published';
+      } else if (approvedFeedbackRe.test(effectiveFeedback)) {
+        const curStage = nextStage != null ? nextStage : String(sheet.getRange(targetRow, COL_STAGE).getDisplayValue() || '');
+        if (curStage.toLowerCase() === 'changes needed') {
+          nextStage = 'Submitted';
+          if (!nextStatus || nextStatus.toLowerCase() === 'changes needed') {
+            nextStatus = 'Submitted';
+          }
+        }
+      }
+
+      if (nextStage != null) sheet.getRange(targetRow, COL_STAGE).setValue(nextStage);
       if (body.submittedOn != null) sheet.getRange(targetRow, COL_SUBMITTED).setValue(String(body.submittedOn));
-      if (body.editorFeedback != null) sheet.getRange(targetRow, COL_FEEDBACK).setValue(String(body.editorFeedback));
+      if (nextFeedback != null) sheet.getRange(targetRow, COL_FEEDBACK).setValue(nextFeedback);
       if (body.publishedUrl != null) sheet.getRange(targetRow, COL_PUB_LINK).setValue(String(body.publishedUrl));
-      if (body.status != null) sheet.getRange(targetRow, COL_STATUS).setValue(String(body.status));
+      if (nextStatus != null) sheet.getRange(targetRow, COL_STATUS).setValue(nextStatus);
 
       if (body.publishedUrl || body.stage === 'Approved') {
         refreshInternLeaderboard(ss);
