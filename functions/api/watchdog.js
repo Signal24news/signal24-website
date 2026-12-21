@@ -162,6 +162,7 @@ async function syncGoogleSheetOnApproval(env, secret, { storyId, row, feedback, 
     const res = await fetch(bridgeUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(4500),
       body: JSON.stringify({
         secret,
         action: 'update_row',
@@ -177,7 +178,7 @@ async function syncGoogleSheetOnApproval(env, secret, { storyId, row, feedback, 
     const data = await res.json().catch(() => ({}));
     return { synced: Boolean(data?.ok) };
   } catch {
-    return { synced: false };
+    return { synced: false, timedOut: true };
   }
 }
 
@@ -296,13 +297,29 @@ async function loadDraftOrError({ repo, branch, ghToken, slug }) {
   const draftPath = `content/drafts/${slug}.md`;
   const draftRes = await githubApi(repo, `contents/${draftPath}?ref=${branch}`, ghToken);
   if (!draftRes.ok) {
+    // Check if the article was already approved and moved to content/articles/
+    const livePath = `content/articles/${slug}.md`;
+    const liveRes = await githubApi(repo, `contents/${livePath}?ref=${branch}`, ghToken);
+    if (liveRes.ok) {
+      return {
+        errorResponse: htmlPage(
+          'Already Approved & Published',
+          '#16A34A',
+          'Already Live',
+          `This story (<code>${escapeHtml(slug)}</code>) has already been approved and committed to <code>${escapeHtml(livePath)}</code>. If you just approved it, Cloudflare Pages takes about 60 seconds to finish deploying the live URL.`,
+          `https://signal24.info/article/${slug}`,
+          '',
+          200,
+        ),
+      };
+    }
     return {
       errorResponse: htmlPage(
         'Draft Already Processed or Not Found',
         '#2563EB',
         'Notice',
-        `Could not find ${escapeHtml(draftPath)} on branch ${escapeHtml(branch)}. It may have already been approved or held.`,
-        `https://signal24.info/article/${slug}`,
+        `Could not find ${escapeHtml(draftPath)} on branch ${escapeHtml(branch)}. It may have already been held or removed.`,
+        `https://signal24.info`,
         '',
         404,
       ),
@@ -392,7 +409,7 @@ export async function onRequestGet({ request, env }) {
         <strong>Tags:</strong> ${escapeHtml((frontmatter.tags || []).join(', '))}<br/>
         <strong>Checks passed:</strong> ✓ Headline · ✓ Single H1 &amp; clean markdown · ✓ Short slug · ✓ Alt text · ✓ Controlled tags · ✓ Primary source (${gateResult.summary.primarySourceCount}) · ✓ Internal links (${gateResult.summary.internalLinkCount}) · ✓ Single story · ✓ Byline
       </div>
-      <form method="POST" action="/api/watchdog">
+      <form method="POST" action="/api/watchdog" onsubmit="var b=this.querySelector('button[type=submit]');b.disabled=true;b.innerText='Publishing... please wait';">
         <input type="hidden" name="action" value="${escapeHtml(action)}" />
         <input type="hidden" name="slug" value="${escapeHtml(slug)}" />
         <input type="hidden" name="token" value="${escapeHtml(token)}" />
@@ -414,7 +431,7 @@ export async function onRequestGet({ request, env }) {
 
   // Hold action confirmation form (POST so email prefetchers cannot accidentally discard a draft)
   const holdFormHtml = `
-    <form method="POST" action="/api/watchdog">
+    <form method="POST" action="/api/watchdog" onsubmit="var b=this.querySelector('button[type=submit]');b.disabled=true;b.innerText='Processing...';">
       <input type="hidden" name="action" value="hold" />
       <input type="hidden" name="slug" value="${escapeHtml(slug)}" />
       <input type="hidden" name="token" value="${escapeHtml(token)}" />
