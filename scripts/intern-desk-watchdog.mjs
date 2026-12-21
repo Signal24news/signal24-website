@@ -311,10 +311,10 @@ export function parseInternDocStructure(normalizedMd = '') {
     .trim();
 
   // Extract Commons File URL or title if present anywhere in photoMetaLines or document
-  // Support balanced parentheses, URL-encoded File%3A, and trailing query strings (?utm_source=...)
+  // Support balanced parentheses, commas inside filenames, URL-encoded File%3A, and trailing query strings (?utm_source=...)
   const fullPhotoText = `${photoMetaLines.join('\n')}\n${normalizedMd}`.replace(/\\([()])/g, '$1');
   const commonsMatch = fullPhotoText.match(
-    /commons\.wikimedia\.org\/wiki\/(File(?:%3A|:)(?:[^\s<>"()\[\]?#,]+|\([^\s<>"()\[\]?#]+\))+)/i,
+    /commons\.wikimedia\.org\/wiki\/(File(?:%3A|:)(?:[^\s<>"()\[\]?#]+|\([^\s<>"()\[\]?#]+\))+)/i,
   );
   const rawCommonsFile = commonsMatch
     ? commonsMatch[1].replace(/^File%3A/i, 'File:').replace(/[.,;:]+$/, '')
