@@ -1,6 +1,6 @@
 ---
 title: Tehran Car Explosion Kills Senior Expert and Driver as Iran Media Reports Suspected
-scheduled: ''
+scheduled: ""
 excerpt: A car explosion in Safadasht kills a senior private sector expert and driver as Iranian media report a suspected targeted assassination.
 category: middle-east
 storyType: news
@@ -24,9 +24,6 @@ signal:
   whatHappened: A pickup truck explosion in Safadasht west of Tehran killed a senior knowledge-based firm expert and his driver on Sunday.
   whyItMatters: 'Iranian media outlets have flagged the incident as a targeted assassination, though authorities stress the cause remains under investigation.'
   whatsNext: Judicial authorities and technical teams continue inspecting the scene as regional diplomatic talks face renewed scrutiny.
-internStoryId: S24-133
-internSheetRow: 134
-internFeedback: 'Great job, Andaleb! You captured all the essential details from the brief, handled the sensitive attribution carefully without assigning blame, and correctly integrated our internal links and tags. Your sourcing from Fars, Tasnim, and Mizan is spot on. Keep up the high standards for Signal 24.'
 ---
 Two persons were killed in a car explosion Sunday, Dec. 20, in the western city of Safadasht, including a high-ranking expert at a private firm that specializes in knowledge-based industries, [Iranian media](https://www.reuters.com/world/middle-east/two-killed-vehicle-explosion-near-irans-capital-2026-12-20/) reports said. The cause of the explosion is still not known and authorities are yet to officially confirm if the explosion was targeted or not.
 
