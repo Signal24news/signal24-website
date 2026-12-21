@@ -509,7 +509,6 @@ async function updateSheetRow(
           submittedOn,
           editorFeedback: safeFeedback,
           publishedUrl,
-          status: safeStatus,
         }),
       });
       if (res.ok) {

@@ -171,7 +171,6 @@ async function syncGoogleSheetOnApproval(env, secret, { storyId, row, feedback, 
         stage: 'Approved',
         editorFeedback: feedback || `Approved and published on Signal 24: ${liveUrl}`,
         publishedUrl: liveUrl,
-        status: isScheduled ? 'Scheduled' : 'Published',
       }),
     });
     if (!res.ok) return { synced: false, status: res.status };
