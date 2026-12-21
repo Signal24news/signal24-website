@@ -1,6 +1,6 @@
 ---
 title: Malaysia's Barisan Nasional quits Anwar Ibrahim government as 13 ministers resign
-scheduled: ''
+scheduled: ""
 excerpt: 'Malaysia''s Barisan Nasional (BN) coalition withdrew support for Prime Minister Anwar Ibrahim''s unity government on Monday 21 December, and all its ministers and...'
 category: world
 storyType: news
@@ -25,9 +25,6 @@ signal:
   whatHappened: 'Malaysia''s Barisan Nasional (BN) coalition withdrew support for Prime Minister Anwar Ibrahim''s unity government on Monday 21 December, and all its ministers and...'
   whyItMatters: 'The development carries immediate implications for world policy, regional stability, and international observers.'
   whatsNext: Officials and markets are watching the next round of formal responses and implementation steps in the coming days.
-internStoryId: S24-134
-internSheetRow: 135
-internFeedback: 'Strong, well-sourced reporting on S24-134, Maira! Verified across 23 inline sources and approved for Signal 24.'
 ---
 Malaysia's Barisan Nasional (BN) coalition [withdrew support for Prime Minister Anwar Ibrahim's unity government](https://www.reuters.com/world/asia-pacific/malaysias-barisan-nasional-coalition-withdraws-support-pm-ministers-resign-2026-12-21/) on Monday 21 December, and all its ministers and deputy ministers agreed to resign. BN chairman Ahmad Zahid Hamidi, who is also UMNO president and deputy prime minister, said in a [statement](https://www.bernama.com/en/news.php?id=2650308) that the coalition had lost confidence in the prime minister. Anwar still has enough lawmakers to stay in office, but loses a two-thirds majority. 
 
