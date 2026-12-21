@@ -345,7 +345,7 @@ function syncPublishedStoriesFromRss(ss) {
         if (shared >= 2) {
           board.getRange(row, COL_STAGE).setValue('Approved');
           board.getRange(row, COL_PUB_LINK).setValue(rs.link);
-          board.getRange(row, COL_STATUS).setValue('Published');
+          // Col N (Status) is computed automatically by the N2 ARRAYFORMULA.
           if (!item.editorFeedback || item.editorFeedback.indexOf('[Desk QA Verified') === 0) {
             board.getRange(row, COL_FEEDBACK).setValue('Approved and published on Signal 24: ' + rs.link);
           }
@@ -633,7 +633,7 @@ function doPost(e) {
       if (body.submittedOn != null) sheet.getRange(targetRow, COL_SUBMITTED).setValue(String(body.submittedOn));
       if (nextFeedback != null) sheet.getRange(targetRow, COL_FEEDBACK).setValue(nextFeedback);
       if (body.publishedUrl != null) sheet.getRange(targetRow, COL_PUB_LINK).setValue(String(body.publishedUrl));
-      if (nextStatus != null) sheet.getRange(targetRow, COL_STATUS).setValue(nextStatus);
+      // Col N (Status) is computed automatically by the N2 ARRAYFORMULA — do not overwrite with static values.
 
       if (body.publishedUrl || body.stage === 'Approved') {
         refreshInternLeaderboard(ss);

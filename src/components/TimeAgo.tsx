@@ -1,19 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { formatDate, formatDateTime, relativeTimePkt } from '@/lib/format';
+import { formatDateTime, formatShortDateTimePkt, relativeTimePkt } from '@/lib/format';
 
 /**
  * Shows relative times anchored strictly to Asia/Karachi (PKT) calendar dates:
- * same-day times as "X hours ago", previous PKT date as "Yesterday", 2-6 PKT
- * calendar days as "X days ago", and formatted PKT date beyond a week.
+ * recent stories (<6h or same PKT day) as "X hours ago", previous PKT date as
+ * "Yesterday", 2-6 PKT calendar days as "X days ago", and formatted PKT date
+ * beyond a week. SSR renders the exact short PKT timestamp so static HTML
+ * always carries explicit PKT time labels.
  */
 export function relativeTime(iso: string, now = Date.now()): string {
   return relativeTimePkt(iso, now);
 }
 
 export function TimeAgo({ date, className }: { date: string; className?: string }) {
-  const [label, setLabel] = useState(() => formatDate(date));
+  const [label, setLabel] = useState(() => formatShortDateTimePkt(date));
 
   useEffect(() => {
     const update = () => setLabel(relativeTimePkt(date));

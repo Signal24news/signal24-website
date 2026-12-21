@@ -59,6 +59,25 @@ const OUTLETS: Record<string, string> = {
   'un.org': 'United Nations',
   'imf.org': 'IMF',
   'worldbank.org': 'World Bank',
+  'iranintl.com': 'Iran International',
+  'tasnimnews.ir': 'Tasnim News Agency',
+  'bernama.com': 'Bernama',
+  'freemalaysiatoday.com': 'Free Malaysia Today',
+  'scmp.com': 'South China Morning Post',
+  'malaysiakini.com': 'Malaysiakini',
+  'malaymail.com': 'Malay Mail',
+  'channelnewsasia.com': 'CNA',
+  'nst.com.my': 'New Straits Times',
+  'thestar.com.my': 'The Star',
+  'theborneopost.com': 'The Borneo Post',
+  'zaobao.com.sg': 'Lianhe Zaobao',
+  'mediaselangor.com': 'Media Selangor',
+  'scoop.my': 'Scoop',
+  'kaohooninternational.com': 'Kaohoon International',
+  'indiatoday.in': 'India Today',
+  'yna.co.kr': 'Yonhap News Agency',
+  'thehindu.com': 'The Hindu',
+  'moneyweb.co.za': 'Moneyweb',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
@@ -75,23 +94,37 @@ function outletName(host: string): string {
   return h;
 }
 
-export function extractSources(html: string, ownHost = 'signal24.info'): Source[] {
+export function extractSources(
+  html: string,
+  ownHost = 'signal24.info',
+  primarySources?: string[],
+): Source[] {
   const seen = new Set<string>();
   const byName = new Map<string, string[]>();
-  const re = /<a\s[^>]*href="(https?:\/\/[^"]+)"/gi;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(html))) {
-    const url = m[1].replace(/&amp;/g, '&');
+
+  const addUrl = (rawUrl: string) => {
+    const url = rawUrl.replace(/&amp;/g, '&').trim();
     let host: string;
     try {
       host = new URL(url).hostname.toLowerCase();
     } catch {
-      continue;
+      return;
     }
-    if (host.endsWith(ownHost) || seen.has(url)) continue;
+    if (host.endsWith(ownHost) || host.endsWith('wikimedia.org') || seen.has(url)) return;
     seen.add(url);
     const name = outletName(host);
     byName.set(name, [...(byName.get(name) ?? []), url]);
+  };
+
+  const re = /<a\s[^>]*href="(https?:\/\/[^"]+)"/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html))) {
+    addUrl(m[1]);
+  }
+  for (const url of primarySources ?? []) {
+    if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+      addUrl(url);
+    }
   }
   return Array.from(byName, ([name, links]) => ({ name, links }));
 }

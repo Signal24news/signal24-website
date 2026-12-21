@@ -536,11 +536,7 @@ async function updateSheetRow(
         stdio: 'inherit',
       });
     }
-    if (safeStatus != null) {
-      execFileSync('gsheets', ['mutate', 'write', SHEET_ID, `Story Board!N${row}:N${row}`, String(safeStatus)], {
-        stdio: 'inherit',
-      });
-    }
+    // Note: Col N (Status) is driven by the N2 ARRAYFORMULA — never overwrite it with static values.
     return true;
   }
 

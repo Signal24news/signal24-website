@@ -43,6 +43,8 @@ export const CONTROLLED_TAGS = [
   'Japan',
   'South Africa',
   'Australia',
+  'Malaysia',
+  'Southeast Asia',
   'Persian Gulf',
   'Strait of Hormuz',
   'Red Sea',

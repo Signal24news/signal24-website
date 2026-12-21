@@ -119,7 +119,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
   const author = findAuthor(article.author);
   const authorName = author?.name ?? article.author;
   const type = STORY_TYPES[article.storyType];
-  const sources = extractSources(article.body);
+  const sources = extractSources(article.body, 'signal24.info', article.primarySources);
   const pubMs = new Date(article.date).getTime();
   const updatedAfterPubIso = [article.updated, ...article.corrections.map((c) => c.date)]
     .filter((d): d is string => Boolean(d) && new Date(d!).getTime() > pubMs)
@@ -373,7 +373,8 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         <RelatedCoverage articles={related} categorySlug={article.category} />
 
         {article.tags && article.tags.length > 0 && (
-          <div className="mt-10 flex flex-wrap gap-2">
+          <div aria-label="Article tags" className="mt-10 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">Tags:</span>
             {article.tags.map((t) => (
               <span
                 key={t}

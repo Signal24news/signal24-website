@@ -22,6 +22,17 @@ export function formatDateTime(iso: string): string {
   return `${s} PKT`;
 }
 
+export function formatShortDateTimePkt(iso: string): string {
+  const s = new Date(iso).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: TIME_ZONE,
+  });
+  return `${s} PKT`;
+}
+
 /**
  * Returns the calendar date in Asia/Karachi as UTC midnight timestamp (ms)
  * so calendar day differences ("Today", "Yesterday", "2 days ago") match PKT dates exactly.
@@ -42,12 +53,8 @@ function pktCalendarDayUtcMs(timestampMs: number): number {
 
 /**
  * Calendar-accurate relative time labels anchored to Asia/Karachi (PKT) dates.
- * Example on 18 Dec PKT:
- *   - 18 Dec (same PKT day) -> "Just now" / "X min ago" / "X hours ago"
- *   - 17 Dec PKT            -> "Yesterday"
- *   - 16 Dec PKT            -> "2 days ago"
- *   - 15 Dec PKT            -> "3 days ago"
- *   - <= 11 Dec PKT (7+ d)  -> "Dec 11, 2026"
+ * Overnight stories published less than 6 hours ago stay as "X hours ago" across
+ * PKT midnight so fresh late-evening coverage is not prematurely labeled "Yesterday".
  */
 export function relativeTimePkt(iso: string, now = Date.now()): string {
   const targetMs = new Date(iso).getTime();
@@ -58,7 +65,7 @@ export function relativeTimePkt(iso: string, now = Date.now()): string {
 
   const dayDiff = Math.round((pktCalendarDayUtcMs(now) - pktCalendarDayUtcMs(targetMs)) / 86_400_000);
 
-  if (dayDiff <= 0) {
+  if (dayDiff <= 0 || diffMs < 6 * 3_600_000) {
     const min = Math.floor(diffMs / 60_000);
     if (min < 1) return 'Just now';
     if (min < 60) return `${min} min ago`;

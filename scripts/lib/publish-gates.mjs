@@ -15,6 +15,7 @@ import {
 export const MAX_HEADLINE_CHARS = 90;
 export const MAX_SLUG_WORDS = 6;
 export const MIN_INTERNAL_LINKS = 2;
+export const MIN_TAGS = 2;
 
 const CAPTION_HEADLINE_RE =
   /\b(photographer\s*:|original\s+dimensions\s*:|file\s+photo\b|wikimedia\s+commons|getty\s+images|reuters\s+photo|ap\s+photo|pixels\s*\((?:landscape|portrait)\)|image\s+credit\s*:|photo\s+credit\s*:|credit\s*:)/i;
@@ -32,6 +33,19 @@ const TRAILING_CUT_WORDS = new Set([
   'a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of',
   'on', 'or', 'over', 'the', 'to', 'with', 'without', 'but', 'than',
 ]);
+
+const TRAILING_HEADLINE_CUT_WORDS = new Set([
+  ...TRAILING_CUT_WORDS,
+  'after', 'alleged', 'amid', 'before', 'claims', 'her', 'his', 'its',
+  'reported', 'reports', 'says', 'suspected', 'tells', 'that', 'their',
+  'under', 'which', 'while', 'who', 'whose',
+]);
+
+const PHOTO_CREDIT_RE = /\b(Photo|Image|Map|Graphic):\s+\S+/i;
+const PHOTO_LICENSE_RE =
+  /(Wikimedia Commons|public domain|CC BY|CC0|Creative Commons|Signal 24|Kremlin\.ru|US Navy|US Air Force|NASA)/i;
+const WHAT_WE_KNOW_HEADING_RE =
+  /^#{2,3}\s+what\s+(?:we\s+know|is\s+(?:known|confirmed)|remains\s+(?:unclear|unconfirmed))\b/im;
 
 const ALT_PLACEHOLDER_RE =
   /^(?:#\.?|file(?:\s+photo)?|image|photo|picture|caption|untitled|tbd|todo|n\/a|none|placeholder|-+|\.+)$/i;
@@ -408,7 +422,7 @@ export function validatePublishGates({ slug = '', frontmatter = {}, body = '', o
   const bodyNoCode = extractBodyContentWithoutCode(rawBody);
 
   // ---------------------------------------------------------------------------
-  // GATE 1: Headline (non-empty, <= 90 chars, not an image caption)
+  // GATE 1: Headline (non-empty, <= 90 chars, not an image caption, not truncated)
   // ---------------------------------------------------------------------------
   if (!title) {
     addFail('headline', 'Headline', 'Headline is empty.');
@@ -430,6 +444,27 @@ export function validatePublishGates({ slug = '', frontmatter = {}, body = '', o
         'Headline',
         'Headline looks like an image caption (contains photographer/dimensions/file-photo/caption-date text).',
       );
+    }
+    if (/(?:\.\.\.|…)\s*$/.test(title)) {
+      addFail(
+        'headline',
+        'Headline',
+        'Headline ends with an ellipsis and appears truncated. Write a complete headline.',
+      );
+    } else {
+      const headlineWords = title
+        .toLowerCase()
+        .replace(/['’‘"“”.,:;!?]+$/g, '')
+        .split(/\s+/)
+        .filter(Boolean);
+      const lastWord = headlineWords[headlineWords.length - 1] || '';
+      if (headlineWords.length >= 4 && TRAILING_HEADLINE_CUT_WORDS.has(lastWord)) {
+        addFail(
+          'headline',
+          'Headline',
+          `Headline ends with dangling word "${lastWord}" and appears truncated. Write a complete headline.`,
+        );
+      }
     }
   }
 
@@ -503,27 +538,48 @@ export function validatePublishGates({ slug = '', frontmatter = {}, body = '', o
   }
 
   // ---------------------------------------------------------------------------
-  // GATE 4: Image alt text (present, descriptive, not placeholder "#." or "File")
+  // GATE 4: Image alt text & photo credit (descriptive + credit + licence/source)
   // ---------------------------------------------------------------------------
   const rawAlt = String(frontmatter.imageAlt ?? '').trim();
   const descAlt = stripPhotoCreditText(rawAlt);
   if (!rawAlt) {
     addFail('image_alt', 'Image alt text', 'Image alt text (imageAlt) is missing.');
-  } else if (!descAlt || ALT_PLACEHOLDER_RE.test(descAlt) || descAlt.length < 12) {
-    addFail(
-      'image_alt',
-      'Image alt text',
-      `Image alt text description ("${descAlt || rawAlt}") is missing or a placeholder (such as "#." or "File"). Write a real description of the image.`,
-    );
+  } else {
+    if (!descAlt || ALT_PLACEHOLDER_RE.test(descAlt) || descAlt.length < 12) {
+      addFail(
+        'image_alt',
+        'Image alt text',
+        `Image alt text description ("${descAlt || rawAlt}") is missing or a placeholder (such as "#." or "File"). Write a real description of the image.`,
+      );
+    }
+    if (!PHOTO_CREDIT_RE.test(rawAlt)) {
+      addFail(
+        'image_alt',
+        'Image credit',
+        'imageAlt is missing a "Photo: / Image: / Map: / Graphic:" credit attribution.',
+      );
+    }
+    if (!PHOTO_LICENSE_RE.test(rawAlt)) {
+      addFail(
+        'image_alt',
+        'Image credit',
+        'imageAlt is missing Wikimedia Commons / Public Domain / CC licence or source attribution.',
+      );
+    }
   }
 
   // ---------------------------------------------------------------------------
-  // GATE 5: Tags (within controlled tag list, no split multi-word tags)
+  // GATE 5: Tags (at least 2 controlled tags, no split multi-word tags)
   // ---------------------------------------------------------------------------
   const tags = normalizeTagsList(frontmatter.tags);
-  if (tags.length === 0) {
-    addFail('tags', 'Controlled tags', 'No tags provided; add 2 to 5 tags from the controlled tag list.');
-  } else {
+  if (tags.length < MIN_TAGS) {
+    addFail(
+      'tags',
+      'Controlled tags',
+      `Found ${tags.length} tag(s); add at least ${MIN_TAGS} (and up to 5) relevant tags from the controlled tag list.`,
+    );
+  }
+  if (tags.length > 0) {
     const splitIssues = detectSplitTags(tags);
     if (splitIssues.length > 0) {
       addFail(
@@ -677,6 +733,34 @@ export function validatePublishGates({ slug = '', frontmatter = {}, body = '', o
       'internal_brief_wording',
       'No internal brief wording',
       `Reader-facing copy contains internal brief/workflow wording (${internalBriefHits.map((h) => `"${h}"`).join(', ')}). Rewrite in reader-facing news language before publishing.`,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // GATE 12: Valid publish date
+  // ---------------------------------------------------------------------------
+  const rawDate = frontmatter.date;
+  const parsedDateMs = rawDate ? new Date(rawDate).getTime() : Number.NaN;
+  if (!rawDate || Number.isNaN(parsedDateMs)) {
+    addFail(
+      'publish_date',
+      'Publish date',
+      `Publish date ("${rawDate ?? ''}") is missing or invalid. Provide a valid ISO-8601 timestamp.`,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // GATE 13: "What we know / What we do not know" section for news drafts
+  // ---------------------------------------------------------------------------
+  const storyType = String(frontmatter.storyType || 'news').trim().toLowerCase();
+  const category = String(frontmatter.category || '').trim().toLowerCase();
+  const isNewsStory =
+    storyType === 'news' && category !== 'explainers' && category !== 'fact-check';
+  if (isNewsStory && !WHAT_WE_KNOW_HEADING_RE.test(bodyNoCode)) {
+    addFail(
+      'what_we_know',
+      'What we know section',
+      'News articles must include a "## What we know and what we do not know" (or "## What we know") section clearly separating confirmed facts from unconfirmed claims.',
     );
   }
 
