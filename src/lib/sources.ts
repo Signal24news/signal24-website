@@ -78,6 +78,12 @@ const OUTLETS: Record<string, string> = {
   'yna.co.kr': 'Yonhap News Agency',
   'thehindu.com': 'The Hindu',
   'moneyweb.co.za': 'Moneyweb',
+  'pbs.org': 'PBS NewsHour',
+  'house.gov': 'US House of Representatives',
+  'govinfo.gov': 'US Government Publishing Office',
+  'independent.co.uk': 'The Independent',
+  'avclub.com': 'The A.V. Club',
+  'rottentomatoes.com': 'Rotten Tomatoes',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
