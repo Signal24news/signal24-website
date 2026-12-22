@@ -87,6 +87,8 @@ const OUTLETS: Record<string, string> = {
   'anthropic.com': 'Anthropic',
   'thenextweb.com': 'TNW',
   'resultsense.com': 'ResultSense',
+  'arabtimesonline.com': 'Arab Times',
+  'iloveqatar.net': 'ILoveQatar',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
