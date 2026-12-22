@@ -84,6 +84,9 @@ const OUTLETS: Record<string, string> = {
   'independent.co.uk': 'The Independent',
   'avclub.com': 'The A.V. Club',
   'rottentomatoes.com': 'Rotten Tomatoes',
+  'anthropic.com': 'Anthropic',
+  'thenextweb.com': 'TNW',
+  'resultsense.com': 'ResultSense',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
