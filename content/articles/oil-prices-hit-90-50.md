@@ -1,6 +1,6 @@
 ---
 title: Oil Prices Hit $90.50 As Hormuz And Red Sea Attack Fears Raise Supply Concerns
-scheduled: ''
+scheduled: ""
 excerpt: Oil prices rose to $90.50 a barrel for Brent crude as persistent security concerns and attacks in the Strait of Hormuz stoke supply worries.
 category: middle-east
 storyType: news
@@ -27,9 +27,6 @@ signal:
   whatHappened: Brent crude rose 48 cents to $90.50 a barrel early Monday while WTI gained 50 cents to $81.19 amid mounting Middle East security fears.
   whyItMatters: Persistent attacks on regional tankers and energy infrastructure threaten vital supply routes and heighten geopolitical risk premiums.
   whatsNext: Markets will continue monitoring tanker traffic through the Strait of Hormuz and shipping rates as conflict resolution talks progress.
-internStoryId: S24-136
-internSheetRow: 137
-internFeedback: 'Fantastic work on S24-136, Andaleb! You nailed the complex market pricing data from Reuters, captured Mukesh Sahdev and Goldman Sachs insights accurately, and correctly integrated all three required internal links along with the What We Know box. Your sourcing is tight and prose flows professionally.'
 ---
 Oil prices rose early Monday to a fresh high of $90.50 a barrel on worries about attacks on energy infrastructure and commercial shipping in the Middle East. [Brent crude](https://www.reuters.com/business/energy/oil-prices-rise-supply-worries-stoked-by-middle-east-attacks-2026-12-21/) futures rose 48 cents, or 0.53%, to $90.50 a barrel by 0116 GMT on Dec. 21, as did US West Texas Intermediate (WTI) futures up 50 cents, or 0.62%, to $81.19 per barrel.
 
