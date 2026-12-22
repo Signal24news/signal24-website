@@ -36,9 +36,8 @@ const TRAILING_CUT_WORDS = new Set([
 
 const TRAILING_HEADLINE_CUT_WORDS = new Set([
   ...TRAILING_CUT_WORDS,
-  'after', 'alleged', 'amid', 'before', 'claims', 'her', 'his', 'its',
-  'reported', 'reports', 'says', 'suspected', 'tells', 'that', 'their',
-  'under', 'which', 'while', 'who', 'whose',
+  'after', 'alleged', 'amid', 'before', 'her', 'his', 'its',
+  'reported', 'suspected', 'that', 'their', 'under', 'which', 'while', 'who', 'whose',
 ]);
 
 const PHOTO_CREDIT_RE = /\b(Photo|Image|Map|Graphic):\s+\S+/i;
