@@ -101,6 +101,8 @@ const OUTLETS: Record<string, string> = {
   'bordermail.com.au': 'The Border Mail',
   'khaama.com': 'Khaama Press',
   'x.com': 'X (Official Statements)',
+  'kyivindependent.com': 'The Kyiv Independent',
+  'cbsnews.com': 'CBS News',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
