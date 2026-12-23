@@ -1,6 +1,6 @@
 ---
 title: 'Strait of Hormuz Oil Prices: Why the Shipping Crisis Matters for Pakistan'
-scheduled: ''
+scheduled: ""
 excerpt: The Strait of Hormuz oil price connection has become increasingly important as attacks on commercial vessels and uncertainty surrounding Gulf shipping threaten...
 category: explainers
 storyType: explainer
@@ -28,9 +28,6 @@ signal:
   whatHappened: The Strait of Hormuz oil price connection has become increasingly important as attacks on commercial vessels and uncertainty surrounding Gulf shipping threaten...
   whyItMatters: 'The development carries immediate implications for explainers policy, regional stability, and international observers.'
   whatsNext: Officials and markets are watching the next round of formal responses and implementation steps in the coming days.
-internStoryId: S24-143
-internSheetRow: 144
-internFeedback: 'Strong, well-sourced reporting on S24-143, Andaleb! Verified across 17 inline sources and approved for Signal 24.'
 ---
 The Strait of Hormuz oil price connection has become increasingly important as attacks on commercial vessels and uncertainty surrounding Gulf shipping threaten one of the world's most critical energy routes. For Pakistan, which imports a substantial share of its crude oil and refined petroleum products, prolonged disruption could increase fuel import costs, put pressure on foreign exchange reserves and contribute to domestic inflation.
 
