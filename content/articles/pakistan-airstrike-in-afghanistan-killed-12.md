@@ -1,6 +1,6 @@
 ---
 title: 'Pakistan airstrike in Afghanistan killed 12 civilians, Taliban government says'
-scheduled: ''
+scheduled: ""
 excerpt: 'The Taliban government says a Pakistani airstrike in Afghanistan''s Paktika province killed 12 civilians, while Islamabad claims 19 militants died.'
 category: world
 storyType: news
@@ -27,9 +27,6 @@ signal:
   whatHappened: 'The Taliban government stated that a Pakistani airstrike killed 12 civilians in Paktika province, while Islamabad reported hitting militant hideouts.'
   whyItMatters: The strikes mark a major escalation in cross-border tensions following recent militant attacks and accusations of cross-border harboring.
   whatsNext: Diplomatic friction between Kabul and Islamabad is expected to intensify as both sides dispute civilian casualty claims and border security.
-internStoryId: S24-146
-internSheetRow: 147
-internFeedback: 'Brilliant work, Maira! You hit every single angle required by the brief, carefully separated the Taliban government''s claims from independent verification, and integrated the Reko Diq context seamlessly. Your inline sourcing and structured sections make this a textbook Signal 24 report. Keep up this high standard of reporting!'
 ---
 A Pakistan airstrike in Afghanistan killed at least 12 civilians, [the Taliban government said on Wednesday](https://x.com/FitratHamd/status/2135659709675774076), while [Pakistan said it had killed 19 militants and denied civilian casualties](https://x.com/TararAttaullah/status/2135631084167794775). 
 
