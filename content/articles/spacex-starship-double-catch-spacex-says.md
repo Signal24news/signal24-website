@@ -1,6 +1,6 @@
 ---
 title: 'SpaceX Starship double catch: SpaceX says first full recovery of an orbital rocket'
-scheduled: ''
+scheduled: ""
 excerpt: Starship has completed what SpaceX calls the first time an orbital launch system was recovered.Its launch tower caught the Super Heavy booster minutes after...
 category: ai-tech
 storyType: news
@@ -26,9 +26,6 @@ signal:
   whatHappened: Starship has completed what SpaceX calls the first time an orbital launch system was recovered.Its launch tower caught the Super Heavy booster minutes after...
   whyItMatters: 'The development carries immediate implications for ai & tech policy, regional stability, and international observers.'
   whatsNext: Officials and markets are watching the next round of formal responses and implementation steps in the coming days.
-internStoryId: S24-145
-internSheetRow: 146
-internFeedback: 'Strong, well-sourced reporting on S24-145, Maira! Verified across 17 inline sources and approved for Signal 24.'
 ---
 Starship has completed what [SpaceX calls the first time an orbital launch system was recovered](https://spaceflightnow.com/2026/12/22/double-catch-historic-milestone-for-spacexs-revolutionary-starship-launcher/).Its launch tower caught the Super Heavy booster minutes after Monday's launch from Starbase, Texas. It then [caught the Starship upper stage on Tuesday 22 December](https://english.news.cn/20261223/4e5d1d5069894c37978422110b7c9574/c.html) after about 22 hours in orbit. SpaceX and its chief executive, Elon Musk, are the [source of the first-in-history claim](https://www.channelnewsasia.com/world/spacex-starship-recovery-elon-musk-rocket-6732821).
 
