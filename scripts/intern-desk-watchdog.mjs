@@ -236,6 +236,7 @@ export function parseInternDocStructure(normalizedMd = '') {
   };
 
   let inBottomPhotoSection = false;
+  const docTags = [];
 
   for (let i = 0; i < lines.length; i++) {
     const rawLine = lines[i];
@@ -247,6 +248,16 @@ export function parseInternDocStructure(normalizedMd = '') {
 
     // Skip stray markdown image tags or horizontal asterisk artefacts like "# ****"
     if (/^!\[/.test(trimmed) || STRAY_ASTERISK_DIVIDER_RE.test(trimmed)) continue;
+
+    // Extract & strip standalone "**Tags:** ..." / "Tags: ..." lines so they don't leak into article bodies
+    const tagsLineMatch = trimmed.match(/^(?:#{1,4}\s*)?(?:\*\*)?Tags\s*:?\s*(?:\*\*)?\s*:?\s*(.+)$/i);
+    if (tagsLineMatch && !/https?:\/\//i.test(tagsLineMatch[1]) && trimmed.length < 180) {
+      for (const piece of tagsLineMatch[1].replace(/\*\*/g, '').split(/[,;|]/)) {
+        const cleanedTag = piece.trim();
+        if (cleanedTag) docTags.push(cleanedTag);
+      }
+      continue;
+    }
 
     // Detect dedicated "## Photo" / "**Wikimedia Commons Photo**" section header
     if (/^(?:#{1,4}\s*)?(?:\*\*)?(Wikimedia Commons Photo|Photo Credit|Featured Image|Photo Details|Image Details)(?:\*\*)?:?\s*$/i.test(trimmed)) {
@@ -334,6 +345,7 @@ export function parseInternDocStructure(normalizedMd = '') {
     commonsFileTitle,
     commonsUrl,
     internCaption: captionMatch ? captionMatch[1].replace(/\*\*/g, '').trim() : unlabeledTopCaption,
+    docTags,
   };
 }
 
@@ -1481,13 +1493,14 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
   // Map tags strictly to the controlled tag list (whole phrases, never split into single words)
   const rawCandidateTags = [
     ...(Array.isArray(geminiReview?.tags) ? geminiReview.tags : []),
+    ...(Array.isArray(parsed?.docTags) ? parsed.docTags : []),
     desk,
     ...(assignedKeyword ? [assignedKeyword] : []),
   ];
   const controlledMatches = rawCandidateTags
     .map((t) => normalizeControlledTag(t))
     .filter(Boolean);
-  const hayForTags = ` ${finalHeadline} ${excerpt} `.toLowerCase();
+  const hayForTags = ` ${finalHeadline} ${excerpt} ${finalBody} `.toLowerCase();
   for (const tag of CONTROLLED_TAGS) {
     if (controlledMatches.length >= 5) break;
     if (controlledMatches.includes(tag)) continue;

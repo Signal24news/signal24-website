@@ -103,6 +103,12 @@ const OUTLETS: Record<string, string> = {
   'x.com': 'X (Official Statements)',
   'kyivindependent.com': 'The Kyiv Independent',
   'cbsnews.com': 'CBS News',
+  'cbc.ca': 'CBC News',
+  'oscars.org': 'Academy of Motion Picture Arts and Sciences',
+  'rferl.org': 'RFE/RL',
+  'gulftoday.ae': 'Gulf Today',
+  'armradio.am': 'Public Radio of Armenia',
+  'thenewregion.com': 'The New Region',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
