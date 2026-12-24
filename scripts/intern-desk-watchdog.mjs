@@ -1411,8 +1411,31 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
   let heroImage = photoCheck;
   if (!heroImage.ok) {
     console.log(`[intern-desk] Upgrading photo for ${storyId} (${photoCheck.reason}) via fetchNewsImage...`);
-    const fallbackQuery = `${assignedKeyword || finalHeadline.split(/\s+/).slice(0, 5).join(' ')}`;
-    heroImage = await fetchNewsImage(fallbackQuery, { slug: finalSlug, dryRun });
+    const cleanedHeadlineQuery = finalHeadline.replace(/[^a-z0-9\s-]/gi, ' ').replace(/\s+/g, ' ').trim();
+    const fallbackQueries = [
+      ...new Set(
+        [
+          assignedKeyword ? assignedKeyword.replace(/[^a-z0-9\s-]/gi, ' ').trim() : '',
+          cleanedHeadlineQuery.split(/\s+/).slice(0, 5).join(' '),
+          cleanedHeadlineQuery.split(/\s+/).slice(0, 3).join(' '),
+          ...(Array.isArray(geminiReview?.tags) ? geminiReview.tags.slice(0, 2) : []),
+          desk,
+        ].filter(Boolean),
+      ),
+    ];
+    let upgraded = null;
+    let lastErr = null;
+    for (const q of fallbackQueries) {
+      try {
+        upgraded = await fetchNewsImage(q, { slug: finalSlug, dryRun });
+        if (upgraded?.image) break;
+      } catch (err) {
+        lastErr = err;
+        console.warn(`[intern-desk] fetchNewsImage fallback "${q}" failed: ${err.message}`);
+      }
+    }
+    if (!upgraded) throw lastErr || new Error(`Could not auto-upgrade hero image for ${storyId}`);
+    heroImage = upgraded;
     autoFixes.push(`replaced photo (${photoCheck.reason}) with verified >=1200px Wikimedia/PD landscape photo`);
   } else if (!dryRun && heroImage.image && !heroImage.image.includes(finalSlug.slice(0, 40))) {
     // Rename downloaded image to match finalSlug cleanly
@@ -1500,7 +1523,7 @@ export async function processInternSubmission(item, { dryRun = false, forceExpli
   const controlledMatches = rawCandidateTags
     .map((t) => normalizeControlledTag(t))
     .filter(Boolean);
-  const hayForTags = ` ${finalHeadline} ${excerpt} ${finalBody} `.toLowerCase();
+  const hayForTags = ` ${finalHeadline} ${excerpt} ${editedBody} `.toLowerCase();
   for (const tag of CONTROLLED_TAGS) {
     if (controlledMatches.length >= 5) break;
     if (controlledMatches.includes(tag)) continue;
