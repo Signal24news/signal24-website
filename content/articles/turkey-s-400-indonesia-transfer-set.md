@@ -1,6 +1,6 @@
 ---
 title: 'Turkey S-400 Indonesia transfer set to clear way for US F-35 jets, sources say'
-scheduled: ''
+scheduled: ""
 excerpt: 'Turkey is set to transfer its Russian S-400 missile systems to Indonesia, paving the way for Ankara to acquire US F-35 fighter jets.'
 category: world
 storyType: news
@@ -28,9 +28,6 @@ signal:
   whatHappened: 'Turkey is preparing to transfer its Russian-made S-400 missile defense systems to Indonesia, according to officials.'
   whyItMatters: Removing the Russian systems could clear the primary hurdle for Ankara to rejoin the US F-35 fighter jet program.
   whatsNext: Official confirmation from Indonesia and formal US congressional certification remain pending.
-internStoryId: S24-150
-internSheetRow: 151
-internFeedback: 'Fantastic work on S24-150, Maira! You captured all four reporting angles cleanly, handled complex multi-source attribution carefully, and followed every formatting and linking rule precisely. Your sourcing and news judgment are spot on. Ready to publish!'
 ---
 Turkey is [set to begin physically transferring](https://www.reuters.com/world/asia-pacific/turkey-set-transfer-russian-s-400-missile-systems-indonesia-sources-say-2026-12-24/) its Russian-made S-400 missile defence systems to Indonesia, two people familiar with the matter, including a US official, said on Thursday 24 December. The move would pave the way for Ankara to buy US-made F-35 fighter jets. Neither government has [publicly confirmed the destination](https://www.reuters.com/world/middle-east/trump-says-turkey-wants-buy-large-number-f-35s-talks-ongoing-2026-12-14/).
 
