@@ -48,7 +48,7 @@ The papal appeal came as Christmas observances across major flashpoints remained
 
 In Europe, Ukrainians marked Christmas under a rare, U.S.-brokered [48-hour Christmas ceasefire with Russia](/article/russia-ukraine-christmas-ceasefire-begins) that paused long-range missile strikes on cities such as Kyiv even as both militaries traded accusations of frontline violations. The pause is scheduled to expire at 21:00 GMT on Friday, ahead of planned New Year and Orthodox Christmas truces in January.
 
-In South Asia, Pakistan's Christian community celebrated Christmas alongside [Quaid-e-Azam Muhammad Ali Jinnah's 150th birth anniversary](/article/pakistan-quaid-e-azam-150th-birth-anniversary), with Pakistani leaders pledging to uphold religious freedom and minority rights.
+In South Asia, Pakistan's Christian community celebrated Christmas alongside [Quaid-e-Azam Muhammad Ali Jinnah's 150th birth anniversary](/article/pakistan-marks-quaid-150th-anniversary), with Pakistani leaders pledging to uphold religious freedom and minority rights.
 
 ## What we know and what we do not know
 
