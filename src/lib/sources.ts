@@ -133,6 +133,8 @@ const OUTLETS: Record<string, string> = {
   'investify.pk': 'Investify',
   'fidelity.com': 'Fidelity / Reuters',
   'armyrecognition.com': 'Army Recognition',
+  'asiatimes.com': 'Asia Times',
+  'troutman.com': 'Troutman Pepper Locke',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
