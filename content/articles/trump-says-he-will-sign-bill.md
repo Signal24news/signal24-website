@@ -1,6 +1,6 @@
 ---
 title: Trump Says He Will Sign Bill Tightening Restrictions on China AI Chips as Beijing
-scheduled: ''
+scheduled: ""
 excerpt: 'President Trump announced he will sign a sweeping bill restricting advanced AI chip exports to China, prompting Beijing to threaten retaliatory measures.'
 category: ai-tech
 storyType: news
@@ -28,9 +28,6 @@ signal:
   whatHappened: US President Donald Trump announced he will sign a bill tightening export controls on advanced AI chips to China.
   whyItMatters: The legislation threatens to disrupt global semiconductor supply chains and provoke retaliatory rare-earth export curbs from Beijing.
   whatsNext: Observers await formal enactment of the bill and China's specific implementation of countermeasures.
-internStoryId: S24-151
-internSheetRow: 152
-internFeedback: 'Fantastic work on S24-151, Andaleb! You captured all four briefing points with clean prose, accurate attribution, and robust sourcing. Your integration of NBC News and Reuters details was seamless, and the formatting strictly adhered to Signal 24 standards. Keep up this high level of reporting!'
 ---
 U.S. President Donald Trump declared on Thursday that he would sign a bill that would further limit China's access to the country's high-tech AI chips, raising the possibility of renewed trade tensions between the world's two largest economies, which have already been intensified by the recent imposition of tariffs on solar panels and washing machines. Trump told [NBC News](https://www.reuters.com/world/trump-sign-chip-export-controls-into-law-soon-nbc-news-reports-2026-12-24/) in a telephone interview that he believes the bill will create a lot of problems, but will sign it anyway. He reiterated his promise at his Mar-a-Lago club, stating that he would read the bill prior to signing it. Trump has yet to be confirmed to have signed the bill.
 
