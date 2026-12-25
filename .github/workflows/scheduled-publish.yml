@@ -2,10 +2,12 @@ name: Scheduled Story Auto-Release (Cloudflare Pages)
 
 on:
   schedule:
-    # Check every 30 minutes whether any scheduled story just crossed its go-live time.
-    # Only triggers a Cloudflare Pages Deploy Hook when a story actually becomes live (0 wasted builds).
+    # Check every 30 minutes whether any scheduled story has crossed its go-live time.
     - cron: '*/30 * * * *'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   check-scheduled:
@@ -13,44 +15,68 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Check for newly live scheduled stories and trigger Cloudflare Pages deploy hook
+      - name: Release due scheduled stories and trigger Cloudflare Pages deploy
         env:
           CLOUDFLARE_DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
         run: |
           node -e '
             const fs = require("fs");
             const path = require("path");
+            const { execSync } = require("child_process");
+
             const dir = path.join(process.cwd(), "content", "articles");
             const now = Date.now();
-            const windowMs = 45 * 60 * 1000; // 45-min lookback window for 30-min cron
-            let due = [];
+            // Ignore legacy pre-Dec-25 scheduled frontmatter entries already live on disk.
+            const minReleaseCutoff = Date.parse("2026-12-25T00:00:00Z");
+            const due = [];
+
             for (const f of fs.readdirSync(dir).filter(x => x.endsWith(".md"))) {
-              const raw = fs.readFileSync(path.join(dir, f), "utf8");
+              const filePath = path.join(dir, f);
+              const raw = fs.readFileSync(filePath, "utf8");
               const m = raw.match(/^scheduled:\s*["'\'']?([^"'\''\n]+)["'\'']?/m);
               if (!m || !m[1].trim()) continue;
               const t = new Date(m[1].trim()).getTime();
-              if (!Number.isNaN(t) && t <= now && now - t <= windowMs) {
-                due.push({ file: f, at: new Date(t).toISOString() });
+              if (!Number.isNaN(t) && t <= now && t >= minReleaseCutoff) {
+                const iso = new Date(t).toISOString();
+                let updated = raw.replace(/^scheduled:\s*.*$/m, "scheduled: \"\"");
+                if (/^date:\s*.*$/m.test(updated)) {
+                  updated = updated.replace(/^date:\s*.*$/m, `date: "${iso}"`);
+                }
+                fs.writeFileSync(filePath, updated, "utf8");
+                due.push({ file: f, at: iso });
               }
             }
+
             if (!due.length) {
-              console.log("[scheduled-publish] No scheduled stories became due in the last 45 minutes.");
+              console.log("[scheduled-publish] No scheduled stories are due right now.");
               process.exit(0);
             }
-            console.log("[scheduled-publish] Newly due stories:", due);
+
+            console.log("[scheduled-publish] Releasing due scheduled stories:", due);
+
+            // Commit & push promoted stories to main so Cloudflare Pages rebuilds automatically.
+            execSync("git config user.name \"signal24-scheduler[bot]\"");
+            execSync("git config user.email \"scheduler@signal24.info\"");
+            for (const item of due) {
+              execSync(`git add "content/articles/${item.file}"`);
+            }
+            const slugs = due.map(d => d.file.replace(/\.md$/, "")).join(", ");
+            execSync(`git commit -m "Release scheduled story: ${slugs}"`);
+            execSync("git pull --rebase origin main");
+            execSync("git push origin main");
+            console.log("[scheduled-publish] Pushed release commit to main.");
+
             const hook = process.env.CLOUDFLARE_DEPLOY_HOOK;
-            if (!hook) {
-              console.log("[scheduled-publish] CLOUDFLARE_DEPLOY_HOOK secret not set yet; skipping trigger.");
-              process.exit(0);
+            if (hook) {
+              fetch(hook, { method: "POST" })
+                .then(r => {
+                  console.log("[scheduled-publish] Also triggered Cloudflare deploy hook, status:", r.status);
+                })
+                .catch(err => {
+                  console.warn("[scheduled-publish] Optional deploy hook warning:", err.message);
+                });
             }
-            fetch(hook, { method: "POST" })
-              .then(r => {
-                console.log("[scheduled-publish] Triggered Cloudflare deploy hook, status:", r.status);
-                if (!r.ok) process.exit(1);
-              })
-              .catch(err => {
-                console.error("[scheduled-publish] Hook error:", err);
-                process.exit(1);
-              });
           '

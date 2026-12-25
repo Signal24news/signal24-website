@@ -135,6 +135,11 @@ const OUTLETS: Record<string, string> = {
   'armyrecognition.com': 'Army Recognition',
   'asiatimes.com': 'Asia Times',
   'troutman.com': 'Troutman Pepper Locke',
+  'unn.ua': 'Ukrainian National News (UNN)',
+  'clashreport.com': 'Clash Report',
+  'ctvnews.ca': 'CTV News',
+  'time.com': 'TIME',
+  'jpost.com': 'The Jerusalem Post',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
