@@ -118,6 +118,10 @@ const OUTLETS: Record<string, string> = {
   'washingtoninstitute.org': 'The Washington Institute',
   'opb.org': 'OPB / Associated Press',
   'latimes.com': 'Los Angeles Times',
+  'nation.com.pk': 'The Nation',
+  'minutemirror.com.pk': 'Minute Mirror',
+  'cmta.com.pk': 'Islamabad Metro',
+  'newagebd.net': 'New Age',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
