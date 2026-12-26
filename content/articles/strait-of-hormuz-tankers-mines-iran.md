@@ -1,6 +1,6 @@
 ---
 title: 'Strait of Hormuz tankers mines: Iran claims strikes, US says IRGC is lying'
-scheduled: ''
+scheduled: ""
 excerpt: 'Iran claims 14 tankers have hit mines near the Strait of Hormuz over two days, while the US dismisses the reports as false.'
 category: middle-east
 storyType: news
@@ -28,9 +28,6 @@ signal:
   whatHappened: 'Iran''s IRGC claimed multiple oil tankers struck mines near the Strait of Hormuz, pushing its reported two-day total to 14 vessels.'
   whyItMatters: Washington has dismissed the claims as false while maritime monitors confirm no independent evidence of mine strikes in the crucial energy corridor.
   whatsNext: Shipping traffic and security monitors will continue tracking vessel movements and assessing safety protocols across the Persian Gulf and Gulf of Oman.
-internStoryId: S24-153
-internSheetRow: 154
-internFeedback: 'Fantastic work on S24-153, Maira! You hit every single angle required by the brief, maintained proper attribution for the contested Iranian claims, and successfully integrated all the complex maritime context without confusing the separate Oman projectile incidents. Your sourcing and link placements are spot on. Ready for publication.'
 ---
 Strait of Hormuz tankers mines: Iran's military says more oil tankers caught fire after hitting naval mines near the Strait of Hormuz, a claim the United States calls a lie and that has not been independently confirmed. The claims came on 24 and 25 December and run counter to evidence from maritime security experts.
 
