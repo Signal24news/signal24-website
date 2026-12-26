@@ -5,14 +5,14 @@ excerpt: "Russian ballistic missiles and 73 drones struck Ukraine shortly after 
 category: world
 storyType: news
 date: "2026-12-25T22:55:00.000Z"
-updated: "2026-12-26T10:12:00.000Z"
-updateNote: "Updated Saturday afternoon with confirmed toll of 1 killed and 13 injured in Kyiv, Ukraine's Air Force count of ballistic missiles and 73 drones (56 intercepted), water and power outages across Kyiv, regional strikes including Ternopil, and Russia's Defense Ministry statement."
+updated: "2026-12-26T17:03:00.000Z"
+updateNote: "Updated Saturday night with nationwide Ukrainian tolls reaching 4 killed and 25 injured across Kyiv, Zaporizhzhia, Donetsk, and Kherson, plus Zhytomyr infrastructure damage and Russia's formal announcement resuming military operations."
 corrections: []
 author: Saad Ali
 image: /uploads/russia-fires-ballistic-missiles-at-kyiv.jpg
 imageAlt: "Independence Square (Maidan Nezalezhnosti) in central Kyiv, Ukraine (file photo). Photo: Juan Antonio Segal / Wikimedia Commons (CC BY-SA 4.0)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - World
   - Breaking News
@@ -23,19 +23,20 @@ tags:
   - Volodymyr Zelenskyy
   - Vladimir Putin
 primarySources:
+  - "https://kyivindependent.com/russian-attacks-across-ukraine-kill-4-injure-25-as-moscow-targets-energy-infrastructure-in-kyiv/"
   - "https://kyivindependent.com/russia-launches-ballistic-missile-at-kyiv-shortly-after-christmas-ceasefire-ends/"
   - "https://www.aa.com.tr/en/russia-ukraine-war/1-killed-in-kyiv-as-russia-ukraine-report-renewed-strikes-after-christmas-ceasefire/4171494"
   - "https://www.theguardian.com/world/2026/dec/26/kyiv-hit-missiles-after-christmas-ceasefire-ends-russia"
   - "https://www.aa.com.tr/en/world/russia-ukraine-christmas-ceasefire-expires/4171438"
   - "https://unn.ua/en/news/the-christmas-truce-has-ended-russians-can-once-again-launch-massive-attacks-on-ukraine"
 signal:
-  whatHappened: "Russian ballistic missiles and 73 attack drones hit Kyiv and other Ukrainian regions shortly after the 48-hour Christmas ceasefire expired, killing one person, injuring 13 in the capital, and knocking out water and power supplies."
-  whyItMatters: "The rapid return to energy-infrastructure strikes shows how fragile the US-brokered holiday truce framework remains ahead of planned New Year and Orthodox Christmas pauses."
+  whatHappened: "Russian ballistic missiles and 73 drones struck Kyiv and other Ukrainian regions after the 48-hour Christmas truce ended, bringing the nationwide Saturday toll to at least 4 killed and 25 injured."
+  whyItMatters: "The rapid return to energy-infrastructure and residential strikes shows how fragile the US-brokered holiday truce framework remains ahead of planned New Year and Orthodox Christmas pauses."
   whatsNext: "Repair crews in Kyiv are working to restore electricity and water across affected districts while diplomats watch whether the second 48-hour holiday ceasefire scheduled for New Year will hold."
 ---
-Russian ballistic missiles and drones struck Kyiv and multiple Ukrainian regions shortly after midnight on Saturday, December 26, killing at least one person, injuring 13 others in the capital, and disrupting water and power supplies roughly an hour after a 48-hour, US-brokered Christmas ceasefire expired.
+Russian ballistic missiles and drones struck Kyiv and multiple Ukrainian regions shortly after midnight on Saturday, December 26, bringing the nationwide toll to at least four people killed and 25 injured while cutting water and power supplies across parts of the capital roughly an hour after a 48-hour, US-brokered Christmas ceasefire expired.
 
-Ukraine's Air Force said Russia launched an unspecified number of Iskander-M, S-400, and KN-23 ballistic missiles alongside 73 Shahed-type attack drones overnight, intercepting 56 of the drones with no missile interceptions reported, according to [The Kyiv Independent](https://kyivindependent.com/russia-launches-ballistic-missile-at-kyiv-shortly-after-christmas-ceasefire-ends/) and [Anadolu Agency](https://www.aa.com.tr/en/russia-ukraine-war/1-killed-in-kyiv-as-russia-ukraine-report-renewed-strikes-after-christmas-ceasefire/4171494).
+Ukraine's Air Force said Russia launched an unspecified number of Iskander-M, S-400, and KN-23 ballistic missiles alongside 73 Shahed-type attack drones overnight, intercepting 56 of the drones with no missile interceptions reported, according to [The Kyiv Independent](https://kyivindependent.com/russian-attacks-across-ukraine-kill-4-injure-25-as-moscow-targets-energy-infrastructure-in-kyiv/) and [Anadolu Agency](https://www.aa.com.tr/en/russia-ukraine-war/1-killed-in-kyiv-as-russia-ukraine-report-renewed-strikes-after-christmas-ceasefire/4171494).
 
 The first explosions rang out in Kyiv at 12:05 a.m. local time (22:05 GMT Friday), followed by a second wave at 2:15 a.m., as Mayor Vitali Klitschko warned residents on Telegram that "the capital is under ballistic missile attack" and urged civilians to remain in shelters, [The Guardian](https://www.theguardian.com/world/2026/dec/26/kyiv-hit-missiles-after-christmas-ceasefire-ends-russia) reported.
 
@@ -43,9 +44,11 @@ The first explosions rang out in Kyiv at 12:05 a.m. local time (22:05 GMT Friday
 
 Ukraine's State Emergency Service and Kyiv's military administration confirmed one fatality and 13 injuries in the capital. Private energy utility DTEK said the strikes targeted energy infrastructure, knocking out electricity mainly on Kyiv's eastern bank, while Klitschko reported that damage to an infrastructure facility cut water supplies across the left bank and parts of the right bank.
 
-City officials said a missile impact damaged nearby multi-story residential buildings and an educational institution on the eastern bank, including a five-story residential building in the Desnianskyi district and additional sites in the Dniprovskyi district. Local officials also reported Russian strikes in Dnipropetrovsk, Odesa, Vinnytsia, and Ternopil, where a woman was injured when a residential building was hit, [Anadolu Agency](https://www.aa.com.tr/en/russia-ukraine-war/1-killed-in-kyiv-as-russia-ukraine-report-renewed-strikes-after-christmas-ceasefire/4171494) reported.
+City officials said a missile impact damaged nearby multi-story residential buildings and an educational institution on the eastern bank, including a five-story residential building in the Desnianskyi district and additional sites in the Dniprovskyi district.
 
-Russia's Defense Ministry confirmed launching a "coordinated strike" after the ceasefire ended, claiming it targeted a combined heat and power plant in Kyiv supplying military production and a cargo vessel allegedly carrying military supplies. Moscow also claimed its air defenses shot down 87 Ukrainian drones across 10 Russian regions and occupied Crimea, including about 50 over Rostov region according to Governor Yury Slyusar.
+Elsewhere across Ukraine, acting regional governor Mykhailo Semikin reported two people killed and seven wounded in Zaporizhzhia Oblast, including a 78-year-old woman killed in an FPV drone strike in Tavriiske and casualties after a morning drone strike sparked a fire across the seventh to ninth floors of a nine-story apartment building. Regional officials also confirmed one fatality from a Russian drone strike in Donetsk Oblast, five injured in Kherson Oblast, a woman injured in Ternopil, and civilian infrastructure damage in Zhytomyr, Dnipropetrovsk, Odesa, and Vinnytsia, according to [The Kyiv Independent](https://kyivindependent.com/russian-attacks-across-ukraine-kill-4-injure-25-as-moscow-targets-energy-infrastructure-in-kyiv/) and [Anadolu Agency](https://www.aa.com.tr/en/russia-ukraine-war/1-killed-in-kyiv-as-russia-ukraine-report-renewed-strikes-after-christmas-ceasefire/4171494).
+
+Russia's Defense Ministry formally announced the resumption of full military operations after the truce expired, confirming a "coordinated strike" that it said targeted a combined heat and power plant in Kyiv and a cargo vessel allegedly carrying military supplies. Moscow also claimed its air defenses shot down 87 Ukrainian drones across 10 Russian regions and occupied Crimea, including about 50 over Rostov region according to Governor Yury Slyusar.
 
 ## Fragile Pause Ends Ahead of New Year Truce
 

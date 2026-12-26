@@ -1,5 +1,5 @@
 ---
-title: 'Strait of Hormuz tankers mines: Iran claims strikes, US says IRGC is lying'
+title: 'Iran claims 14 tankers hit mines near Strait of Hormuz as US calls reports false'
 scheduled: ""
 excerpt: 'Iran claims 14 tankers have hit mines near the Strait of Hormuz over two days, while the US dismisses the reports as false.'
 category: middle-east
@@ -10,7 +10,7 @@ updateNote: ''
 corrections: []
 author: Maira Maqsood
 image: /uploads/strait-of-hormuz-tankers-mines-iran-claims-strikes-us-says-irgc-.jpg
-imageAlt: 'Satellite image of the Strait of Hormuz, 2020.. Photo: MODIS Land Rapid Response Team, NASA GSFC / Wikimedia Commons (public domain)'
+imageAlt: 'Satellite image of the Strait of Hormuz, 2020. Photo: MODIS Land Rapid Response Team, NASA GSFC / Wikimedia Commons (Public Domain)'
 featured: false
 breaking: false
 tags:
@@ -18,6 +18,7 @@ tags:
   - Iran
   - United States
   - Middle East
+  - Maritime Security
 primarySources:
   - 'https://www.aljazeera.com/news/liveblog/2026/12/25/iran-war-live-us-says-iran-lying-about-tankers-hitting-mines-in-hormuz?update=5275797'
   - 'https://www.aninews.in/news/world/middle-east/two-more-tankers-catch-fire-after-hitting-naval-mines-near-strait-of-hormuz-irgc20261225174439/'
@@ -29,7 +30,7 @@ signal:
   whyItMatters: Washington has dismissed the claims as false while maritime monitors confirm no independent evidence of mine strikes in the crucial energy corridor.
   whatsNext: Shipping traffic and security monitors will continue tracking vessel movements and assessing safety protocols across the Persian Gulf and Gulf of Oman.
 ---
-Strait of Hormuz tankers mines: Iran's military says more oil tankers caught fire after hitting naval mines near the Strait of Hormuz, a claim the United States calls a lie and that has not been independently confirmed. The claims came on 24 and 25 December and run counter to evidence from maritime security experts.
+Iran's military says more oil tankers caught fire after hitting naval mines near the Strait of Hormuz, a claim the United States calls a lie and that has not been independently confirmed. The claims came on 24 and 25 December and run counter to evidence from maritime security experts.
 
 ## What Iran says
 
@@ -53,7 +54,7 @@ The UK Maritime Trade Operations agency reported [two separate attacks off Oman 
 
 ## Why it matters
 
-The Strait of Hormuz carried about [a fifth of global oil supplies](https://www.rudaw.net/english/categories/iran/1080772/iran-s-irgc-claims-two-oil-tankers-involved-in-ship-to-ship-transfers-hit-mines-near) before the war and has been [severely disrupted since the US and Israel launched their campaign against Iran on 28 February](https://www.rudaw.net/english/categories/iran/1080772/iran-s-irgc-claims-two-oil-tankers-involved-in-ship-to-ship-transfers-hit-mines-near). For how the disruption is affecting energy markets, see our explainer on [Strait of Hormuz oil prices](https://signal24.info/article/strait-of-hormuz-oil-prices-why).
+The Strait of Hormuz carried about [a fifth of global oil supplies](https://www.rudaw.net/english/categories/iran/1080772/iran-s-irgc-claims-two-oil-tankers-involved-in-ship-to-ship-transfers-hit-mines-near) before the war and has been [severely disrupted since the US and Israel launched their campaign against Iran on 28 February](https://www.rudaw.net/english/categories/iran/1080772/iran-s-irgc-claims-two-oil-tankers-involved-in-ship-to-ship-transfers-hit-mines-near). For how the disruption is affecting energy markets, see our explainer on [Strait of Hormuz oil prices](/article/strait-of-hormuz-oil-prices-why).
 
 ## What we know and what we do not know
 

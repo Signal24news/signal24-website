@@ -143,6 +143,13 @@ const OUTLETS: Record<string, string> = {
   'huffpost.com': 'HuffPost',
   'business-standard.com': 'Business Standard',
   'yenisafak.com': 'Yeni Şafak',
+  'africanews.com': 'Africanews',
+  'socialnews.xyz': 'Social News XYZ',
+  'gcaptain.com': 'gCaptain',
+  'rudaw.net': 'Rudaw',
+  'thedefensepost.com': 'The Defense Post',
+  'trtafrika.com': 'TRT Afrika',
+  'thursdaytimes.com': 'The Thursday Times',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
