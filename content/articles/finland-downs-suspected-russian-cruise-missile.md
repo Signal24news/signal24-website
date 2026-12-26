@@ -1,6 +1,6 @@
 ---
 title: "Finland says downed object likely Russian Kh-101 missile after new airspace breach"
-scheduled: "2026-12-26T06:00:00.000Z"
+scheduled: ""
 excerpt: "Finnish President Alexander Stubb said an armed object shot down by fighter jets was likely a Russian Kh-101 cruise missile, hours before Helsinki reported a second suspected Russian aircraft incursion."
 category: world
 storyType: news

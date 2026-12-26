@@ -1,6 +1,6 @@
 ---
 title: "Pakistan closes Al Jazeera Islamabad bureau over lapsed permits after Balochistan row"
-scheduled: "2026-12-26T03:00:00.000Z"
+scheduled: ""
 excerpt: "Pakistan ordered Al Jazeera to shut its Islamabad liaison office citing lapsed 2016 and 2017 permits, while the Information Ministry criticized the network's coverage of the Reko Diq attack."
 category: world
 storyType: news
