@@ -1,6 +1,6 @@
 ---
 title: 'Yemen Taiz school strike kills seven displaced civilians, medical sources say'
-scheduled: ''
+scheduled: ""
 excerpt: 'Seven displaced civilians were killed in a school strike in Yemen''s Taiz, medical sources say, amid escalating fighting between the Houthis and government forces.'
 category: middle-east
 storyType: news
@@ -28,9 +28,6 @@ signal:
   whatHappened: Seven displaced civilians were killed in a strike on a school in Yemen's central city of Taiz.
   whyItMatters: The strike escalates tensions amid heavy fighting between Iran-aligned Houthis and the Saudi-backed government.
   whatsNext: Desk editors are monitoring for independent casualty verifications and formal responses from all sides.
-internStoryId: S24-155
-internSheetRow: 156
-internFeedback: 'Fantastic work on S24-155, Maira! You handled a highly sensitive conflict attribution story with exceptional care, perfectly balancing the medical sources with the government and Houthi claims while strictly adhering to our sourcing rules. Your links are clean, your context is tight, and your structure is pristine. Ready for the live desk!'
 ---
 Yemen Taiz school strike: Seven displaced civilians were killed in a strike on a school in the central city of Taiz on Saturday 26 December, [two medical sources said](https://www.reuters.com/world/middle-east/seven-killed-strike-school-yemens-taiz-medical-sources-say-2026-12-26/) ([also carried by](https://www.dawn.com/news/2053932) [U.S. News](https://www.usnews.com/news/world/articles/2026-12-26/seven-killed-in-strike-on-school-in-yemens-taiz-medical-sources-say)). Yemen's internationally recognised government [blames the Houthis](https://u.aa.com.tr/en/middle-east/7-civilians-killed-60-injured-in-houthi-attack-on-school-in-yemen-s-taiz-army/4171823), while the group has [denied responsibility](https://www.bignewsnetwork.com/news/279526360/7-killed-60-wounded-in-strike-on-school-in-yemen-taiz) and blamed Saudi airstrikes. Responsibility has not been independently confirmed.
 
