@@ -5,14 +5,14 @@ excerpt: "Baghdad ordered military and security forces nationwide to maximum com
 category: middle-east
 storyType: news
 date: "2026-12-26T17:04:00.000Z"
-updated: ""
-updateNote: ""
+updated: "2026-12-26T21:55:00.000Z"
+updateNote: "Updated late Saturday after a high-level Iraqi delegation led by Badr Organization chief Hadi al-Amiri returned to Baghdad following talks in Tehran with Iranian Supreme National Security Council Secretary Mohsen Rezaei."
 corrections: []
 author: Saad Ali
 image: /uploads/iraq-highest-alert-baghdad-embassy-warning.jpg
 imageAlt: "View along the Tigris River at sunset in Baghdad, Iraq (file photo). Photo: Synaps commons / Wikimedia Commons (CC BY-SA 4.0)"
 featured: true
-breaking: true
+breaking: false
 tags:
   - Middle East
   - Breaking News
@@ -26,8 +26,9 @@ primarySources:
   - "https://www.aa.com.tr/en/middle-east/iraq-orders-highest-alert-for-military-security-forces-after-kataib-hezbollah-threats/4171874"
   - "https://www.cbc.ca/news/world/iraq-hezbollah-threat-us-embassy-9.7475004"
   - "https://www.jpost.com/middle-east/article-919397"
+  - "https://www.iranintl.com/en/liveblog/202612267802"
 signal:
-  whatHappened: "Iraq placed all military and security forces on maximum alert nationwide Saturday after Iran-backed militia Kataib Hezbollah told residents near the US Embassy in Baghdad to move away and threatened Prime Minister Ali al-Zaidi's business partners."
+  whatHappened: "Iraq placed all military and security forces on maximum alert nationwide Saturday after Kataib Hezbollah warned residents near the US Embassy in Baghdad, while an Iraqi delegation led by Hadi al-Amiri returned from security talks in Tehran."
   whyItMatters: "The confrontation marks the sharpest test yet of US-backed Prime Minister Ali al-Zaidi's campaign to disarm powerful Iran-aligned militias as regional war tensions spill into Baghdad."
   whatsNext: "Security deployments across Baghdad are tightening ahead of Kataib Hezbollah's three-day ultimatum to bank depositors and company staff linked to al-Zaidi, while Tehran urged restraint in talks with Iraqi officials."
 ---
@@ -45,9 +46,11 @@ The escalation comes a day after Kataib Hezbollah [claimed responsibility for a 
 
 Al-Zaidi, backed by US President Donald Trump in a bid to curb oil smuggling and bring armed factions under state control, set a deadline earlier this month ordering Kataib Hezbollah to withdraw from its longtime stronghold in Jurf al-Sakhar, about 60 kilometers southwest of Baghdad, and disarm. The militia defied the order, setting up a direct showdown with the central government.
 
-## Iran Appeals for Restraint as Tensions Mount
+## Iran Appeals for Restraint as Iraqi Delegation Returns From Tehran
 
 Amid fears of armed clashes inside Iraq, Iranian Foreign Minister Abbas Araghchi telephoned Iraqi Foreign Minister Fuad Hussein on Saturday to appeal for calm, national cohesion, and restraint, offering Tehran's help to mediate between Iraqi factions, according to Iranian state news agency IRNA cited by [The Jerusalem Post](https://www.jpost.com/middle-east/article-919397).
+
+Later Saturday, a high-level Iraqi delegation headed by Badr Organization leader Hadi al-Amiri returned to Baghdad following talks in Tehran with Iranian Supreme National Security Council Secretary Mohsen Rezaei, [Iran International](https://www.iranintl.com/en/liveblog/202612267802) reported. Al-Zaidi had dispatched the delegation after attacks on oil tankers in Iraqi waters that Baghdad says caused $700 million in losses; Amiri's office described the Tehran meetings as held in a "positive atmosphere" while releasing no details of any agreements.
 
 The crisis in Baghdad compounds wider regional instability across the Persian Gulf and Red Sea, where [contested maritime incidents near the Strait of Hormuz](/article/strait-of-hormuz-tankers-mines-iran) and stalled US-Iran diplomacy continue to keep Gulf governments on edge.
 
