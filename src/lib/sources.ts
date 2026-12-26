@@ -140,6 +140,9 @@ const OUTLETS: Record<string, string> = {
   'ctvnews.ca': 'CTV News',
   'time.com': 'TIME',
   'jpost.com': 'The Jerusalem Post',
+  'huffpost.com': 'HuffPost',
+  'business-standard.com': 'Business Standard',
+  'yenisafak.com': 'Yeni Şafak',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
