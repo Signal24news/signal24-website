@@ -154,6 +154,10 @@ const OUTLETS: Record<string, string> = {
   'kathmandupost.com': 'The Kathmandu Post',
   'taipeitimes.com': 'Taipei Times',
   'dailyindependent.com.pk': 'Daily Independent',
+  'idf.il': 'Israel Defense Forces',
+  'koreaherald.com': 'The Korea Herald',
+  'longbridge.com': 'Longbridge',
+  'israelhayom.com': 'Israel Hayom',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
