@@ -1,6 +1,6 @@
 ---
 title: 'Gaza Israeli strikes kill nine including a child, Civil Defence says'
-scheduled: ''
+scheduled: ""
 excerpt: 'Gaza Israeli strikes killed nine Palestinians, including one child, on Saturday 26 December, according to the Palestinian Civil Defence in Gaza, and Hamas said...'
 category: middle-east
 storyType: news
@@ -27,9 +27,6 @@ signal:
   whatHappened: 'Gaza Israeli strikes killed nine Palestinians, including one child, on Saturday 26 December, according to the Palestinian Civil Defence in Gaza, and Hamas said...'
   whyItMatters: 'The development carries immediate implications for middle east policy, regional stability, and international observers.'
   whatsNext: Officials and markets are watching the next round of formal responses and implementation steps in the coming days.
-internStoryId: S24-159
-internSheetRow: 160
-internFeedback: 'Strong, well-sourced reporting on S24-159, Maira! Verified across 16 inline sources and approved for Signal 24.'
 ---
 Gaza Israeli strikes killed nine Palestinians, including one child, on Saturday 26 December, [according to the Palestinian Civil Defence in Gaza](https://www.arabnews.com/middle-east/israeli-strikes-in-gaza-kill-nine-including-child-hamas-says-official-killed-3017848), and [Hamas said one of its officials was also killed](https://www.channelnewsasia.com/world/israel-strike-gaza-kill-nine-child-6737801). The Israeli military said it [struck a senior Hamas commander in Gaza City](https://www.idf.il/en/mini-sites/idf-press-releases-israel-at-war/december-26-pr/eliminated-head-of-hamas-judea-samaria-headquarters-shakeeb-owewi/) and carried out [several strikes against militants](https://www.channelnewsasia.com/world/israel-strike-gaza-kill-nine-child-6737801).  
 
