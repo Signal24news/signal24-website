@@ -1,6 +1,6 @@
 ---
 title: "Sudan calls RSF attacks from Ethiopia a declaration of war as UN council meets"
-scheduled: "2026-12-27T03:00:00.000Z"
+scheduled: ""
 excerpt: "Sudan accused Ethiopia of a declaration of war over cross-border RSF attacks in Gedaref state and closed the Gallabat crossing, while Addis Ababa rejected responsibility ahead of an emergency UN Security Council session."
 category: world
 storyType: news

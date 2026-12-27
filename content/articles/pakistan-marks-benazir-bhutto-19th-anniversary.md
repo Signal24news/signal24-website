@@ -1,6 +1,6 @@
 ---
 title: "Pakistan marks Benazir Bhutto's 19th death anniversary under tight Larkana security"
-scheduled: "2026-12-27T04:30:00.000Z"
+scheduled: ""
 excerpt: "Pakistan observed the 19th death anniversary of former prime minister Benazir Bhutto on December 27 as President Zardari, Prime Minister Shehbaz Sharif, and Bilawal Bhutto Zardari paid tribute and Sindh deployed over 8,500 police in Larkana."
 category: world
 storyType: news
