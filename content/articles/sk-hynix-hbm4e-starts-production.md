@@ -1,6 +1,6 @@
 ---
 title: SK Hynix HBM4E Starts Production as Samsung Competition Intensifies
-scheduled: ''
+scheduled: ""
 excerpt: SK Hynix has begun mass production of 8-layer HBM4E AI memory chips ahead of schedule as competition with Samsung intensifies for data centre components.
 category: ai-tech
 storyType: news
@@ -28,9 +28,6 @@ signal:
   whatHappened: SK Hynix announced the start of mass production for its next-generation 8-layer HBM4E high-bandwidth memory chips.
   whyItMatters: The early production run allows the Nvidia supplier to provide qualification samples to global customers amid fierce competition with Samsung.
   whatsNext: 'Actual commercial volume shipments will depend on the timing of Nvidia''s Vera Rubin Ultra platform, expected in the second half of 2027.'
-internStoryId: S24-160
-internSheetRow: 161
-internFeedback: 'Fantastic work on S24-160, Andaleb! You captured all three required reporting angles cleanly, incorporated the Omdia analyst context expertly, and structured your subheadings and boxes nicely. Your links tie back correctly to the brief requirements. Keep up this high standard!'
 ---
 By Andaleb Youns, 27 Dec, 2026
 
