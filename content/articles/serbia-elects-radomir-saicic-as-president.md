@@ -1,6 +1,6 @@
 ---
 title: "Student-backed chemistry professor Radomir Saicic elected president of Serbia"
-scheduled: "2026-12-28T13:30:00.000Z"
+scheduled: ""
 excerpt: "University of Belgrade chemistry professor Radomir Saicic won Serbia's December 27 presidential election in a landslide backed by the Student List movement, sealing the end of Aleksandar Vucic's 14-year dominance."
 category: world
 storyType: news
