@@ -167,6 +167,7 @@ const OUTLETS: Record<string, string> = {
   'euronext.com': 'Euronext',
   'globalbankingandfinance.com': 'Global Banking & Finance Review',
   'chinadailyasia.com': 'China Daily Asia',
+  'businessday.co.za': 'Business Day',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };

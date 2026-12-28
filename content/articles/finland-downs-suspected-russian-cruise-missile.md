@@ -1,12 +1,12 @@
 ---
-title: "Finland says downed object likely Russian Kh-101 missile after new airspace breach"
+title: "Putin confirms Russian Kh-101 missile entered Finland after Helsinki downs object"
 scheduled: ""
-excerpt: "Finnish President Alexander Stubb said an armed object shot down by fighter jets was likely a Russian Kh-101 cruise missile, hours before Helsinki reported a second suspected Russian aircraft incursion."
+excerpt: "Russian President Vladimir Putin confirmed on December 28 that a Russian Kh-101 cruise missile crossed into Finland in an 'unintentional' technical malfunction, and also admitted a Russian An-124 plane briefly breached Finnish airspace."
 category: world
 storyType: news
 date: "2026-12-26T06:00:00.000Z"
-updated: ""
-updateNote: ""
+updated: "2026-12-28T18:59:00.000Z"
+updateNote: "Updated with Russian President Vladimir Putin's December 28 admission confirming a Russian Kh-101 cruise missile crossed into Finland due to a 'technical malfunction' and that a Russian An-124 aircraft briefly entered Finnish airspace over the Gulf of Finland."
 corrections: []
 author: Saad Ali
 image: /uploads/finland-downs-suspected-russian-cruise-missile.jpg
@@ -17,56 +17,55 @@ tags:
   - World
   - Europe
   - NATO
-  - European Union
   - Russia
   - Defence
-  - Diplomacy
 primarySources:
+  - "https://www.ctvnews.ca/world/article/putin-confirms-russian-missile-crossed-into-finland-last-week-in-unintentional-incident/"
   - "https://time.com/article/2026/12/25/finland-russia-missile/"
   - "https://www.ctvnews.ca/world/russia-ukraine-war/article/finland-reports-new-suspected-russian-plane-violation-after-protest-over-downed-missile/"
   - "https://www.timesofisrael.com/finland-says-downed-object-highly-likely-russian-cruise-missile/"
   - "https://www.jpost.com/international/article-919357"
   - "https://www.pbs.org/newshour/world/finnish-president-says-its-highly-likley-downed-object-was-a-russian-cruise-missile"
 signal:
-  whatHappened: "Finland said the object its F/A-18 jets shot down on December 23 was highly likely an armed Russian Kh-101 cruise missile, and hours later reported a new suspected airspace breach by a Russian military aircraft."
-  whyItMatters: "The December 23 shootdown is believed to be the first time Finland opened fire on a hostile target in its airspace since World War II, underscoring spillover risks along NATO's longest border with Russia."
-  whatsNext: "Finland's Border Guard is investigating both the missile trajectory and Friday evening's suspected aircraft violation near Porvoo as NATO allies pledge tighter eastern-flank air defenses."
+  whatHappened: "Russian President Vladimir Putin confirmed on December 28 that a Russian Kh-101 cruise missile entered Finland on December 23 due to a technical malfunction and admitted a Russian An-124 plane breached Finnish airspace for three minutes."
+  whyItMatters: "Putin's rare public acknowledgement follows Finland's first shootdown of a hostile target within its borders since World War II, underscoring spillover risks along NATO's eastern flank."
+  whatsNext: "Finnish President Alexander Stubb said Helsinki will soon decide on national, EU, and NATO measures while Russia pledged an investigation to prevent repeat incursions."
 ---
-Finnish President Alexander Stubb said on Friday, December 25, that an unmanned object shot down by Finnish fighter jets earlier this week was "highly likely" a Russian Kh-101 cruise missile carrying explosives, hours before Helsinki reported a separate suspected airspace violation by a Russian military plane.
+Russian President Vladimir Putin confirmed on Monday, December 28, that a Russian Kh-101 cruise missile crossed into Finnish airspace last week in what he called an "unintentional" incident caused by a "technical malfunction," following a phone call with Finnish President Alexander Stubb.
 
-Addressing a news conference in Helsinki, Stubb called the December 23 incursion "very serious and exceptional" while stressing that authorities had "no reason to believe that this was a deliberate directed act against Finland," according to [TIME](https://time.com/article/2026/12/25/finland-russia-missile/) and [CTV News / Associated Press](https://www.ctvnews.ca/world/russia-ukraine-war/article/finland-reports-new-suspected-russian-plane-violation-after-protest-over-downed-missile/).
+Speaking to reporters in Moscow after initiating the call with Stubb, Putin acknowledged the seriousness of the December 23 incursion, in which Finnish fighter jets shot down the missile over central Finland, according to [Associated Press via CTV News](https://www.ctvnews.ca/world/article/putin-confirms-russian-missile-crossed-into-finland-last-week-in-unintentional-incident/).
 
-"Russia's war of aggression against Ukraine has spilled over to our immediate neighbourhood, leading to reckless and dangerous incidents of this kind," Stubb said. "The risk of unintended escalation is real."
+"We understand our responsibility and the seriousness of this incident," Putin said, pledging that Moscow would investigate and "do everything in our power to ensure that such incidents do not happen again in the future."
+
+## Putin Admits Both Kh-101 Missile and An-124 Airspace Breaches
+
+Putin's rare public admission confirmed Stubb's December 25 assessment that the downed weapon was a Russian Kh-101 jet-powered cruise missile capable of carrying a 450-kilogram warhead. According to Finnish news agency STT cited by [CTV News](https://www.ctvnews.ca/world/article/putin-confirms-russian-missile-crossed-into-finland-last-week-in-unintentional-incident/), Stubb told reporters on Monday that Russian forces had themselves attempted to shoot down the stray missile over Lake Ladoga before it crossed the border but failed.
+
+Stubb wrote on X after the call that he told Putin the incident was "dangerous," that Russia bore responsibility, and that "Finland will shortly decide on further measures, both nationally and together with its partners and allies in the EU and NATO."
+
+Putin also admitted on Monday that a Russian An-124 military transport plane "literally for three minutes crossed into Finland's airspace over the Gulf of Finland" last week before course-correcting toward Kaliningrad after Finnish air traffic controllers alerted its crew, matching [Friday's breach report near Porvoo](https://www.jpost.com/international/article-919357). However, Putin rejected separate Polish accusations that a Russian drone crossed into Poland last week, claiming it had struck a target in Ukraine instead.
 
 ## First Hostile Interception Since World War II
 
-According to the Finnish Border Guard and Air Force Commander Major General Timo Herranen, Wednesday's airspace violation lasted about 35 minutes after St. Petersburg regional air traffic control warned Finnish counterparts that an unidentified object was heading across the border, [The Times of Israel](https://www.timesofisrael.com/finland-says-downed-object-highly-likely-russian-cruise-missile/) and [CTV News](https://www.ctvnews.ca/world/russia-ukraine-war/article/finland-reports-new-suspected-russian-plane-violation-after-protest-over-downed-missile/) reported.
+According to the Finnish Border Guard and Air Force Commander Major General Timo Herranen, the December 23 missile violation lasted about 35 minutes after St. Petersburg regional air traffic control warned Finnish counterparts that an unidentified object was heading across the border, [The Times of Israel](https://www.timesofisrael.com/finland-says-downed-object-highly-likely-russian-cruise-missile/) and [TIME](https://time.com/article/2026/12/25/finland-russia-missile/) reported.
 
-Scrambled Finnish F/A-18 Hornet jets tracked the missile and shot it down over forested countryside near Pyhajarvi, roughly 30 to 40 kilometers from the Haapajarvi defence forces ammunition depot. Herranen said the missile was heading toward the depot area and noted the interception was believed to be the first time Finland opened fire on a hostile target within its borders since World War II.
+Scrambled Finnish F/A-18 Hornet jets tracked the missile and shot it down over forested countryside near Pyhajarvi, roughly 30 to 40 kilometres from the Haapajarvi defence forces ammunition depot, in what Herranen said was believed to be the first time Finland opened fire on a hostile target within its borders since World War II. Police said the warhead did not detonate upon impact and was safely destroyed by defence forces in a controlled explosion on December 25.
 
-Police said the warhead did not detonate upon impact and was safely destroyed by defence forces in a controlled explosion on Friday evening. The incursion occurred on the same day Russia launched a [massive December 23 missile and drone barrage across Ukraine](/article/russia-strikes-ukraine-before-christmas-ceasefire), before resuming strikes on Kyiv [shortly after the Christmas truce expired](/article/russia-fires-ballistic-missiles-at-kyiv).
+The airspace breaches occurred amid intense Russian barrages across Ukraine, including [strikes ahead of the Christmas truce](/article/russia-strikes-ukraine-before-christmas-ceasefire) and [deadly post-ceasefire attacks on Kyiv and other regions](/article/russia-attacks-kill-12-ukraine-missiles).
 
-## Second Suspected Russian Breach and NATO Solidarity
+## NATO and European Solidarity
 
-Hours after Finland's Foreign Minister Elina Valtonen summoned the Russian ambassador to demand an explanation for the missile incursion, Finland's Defence Ministry reported a new suspected airspace violation on Friday evening by a Russian military aircraft over the Gulf of Finland near Porvoo, [The Jerusalem Post](https://www.jpost.com/international/article-919357) and [CTV News](https://www.ctvnews.ca/world/russia-ukraine-war/article/finland-reports-new-suspected-russian-plane-violation-after-protest-over-downed-missile/) reported.
-
-"We take the suspected territorial violation seriously and an investigation has been initiated immediately," Defence Minister Antti Hakkanen said, adding that the Finnish Border Guard was leading the inquiry.
-
-Western allies rallied behind Helsinki, which joined NATO in 2023 and shares a 1,340-kilometer (830-mile) border with Russia. NATO Secretary General Mark Rutte called the missile incursion "yet another dangerous incident resulting from Russia's war on Ukraine" and pledged full alliance solidarity along the eastern flank, while European Union foreign policy chief Kaja Kallas denounced Moscow's "reckless provocations." Britain, France, Germany, and European Council President Antonio Costa also condemned the breach.
-
-Kremlin spokesman Dmitry Peskov told AFP earlier this week he would not comment on the downed object "until a proper investigation has been conducted," and Moscow issued no immediate response on Friday to either the summoned ambassador or the Porvoo aircraft report.
+Western allies rallied behind Helsinki, which joined NATO in 2023 and shares a 1,340-kilometre (830-mile) border with Russia. NATO Secretary General Mark Rutte called the missile incursion "yet another dangerous incident resulting from Russia's war on Ukraine" and pledged alliance solidarity along the eastern flank, while European Union foreign policy chief Kaja Kallas, Britain, France, Germany, and European Council President Antonio Costa condemned the violation, [CTV News](https://www.ctvnews.ca/world/russia-ukraine-war/article/finland-reports-new-suspected-russian-plane-violation-after-protest-over-downed-missile/) reported.
 
 ## What we know and what we do not know
 
 **What is confirmed**
 
-* Finnish F/A-18 Hornet jets shot down an unmanned object over central Finland on December 23 after a roughly 35-minute airspace violation; President Alexander Stubb said December 25 it was "highly likely" an explosive-laden Russian Kh-101 cruise missile.
-* Finnish defence forces destroyed the unexploded warhead in a controlled detonation on December 25, and Foreign Minister Elina Valtonen summoned Russia's ambassador.
-* Later on December 25, Finland's Defence Ministry reported a separate suspected airspace violation by a Russian military aircraft over the Gulf of Finland near Porvoo.
-* NATO Secretary General Mark Rutte, EU leaders, Britain, France, and Germany condemned the violation and expressed support for Finland.
+* Russian President Vladimir Putin confirmed on December 28 that a Russian Kh-101 cruise missile crossed into Finland on December 23 due to a "technical malfunction" and admitted a Russian An-124 aircraft entered Finnish airspace for three minutes over the Gulf of Finland.
+* Finnish F/A-18 Hornet jets shot down the Kh-101 missile over central Finland on December 23, and Finnish defence forces destroyed the unexploded warhead on December 25.
+* Finnish President Alexander Stubb said Helsinki will soon announce national, EU, and NATO follow-up measures after speaking by phone with Putin.
 
 **What is not confirmed**
 
-* Finnish investigators have not yet issued a final technical report confirming how the suspected Kh-101 missile strayed off course into Finnish airspace.
-* Authorities have not yet published the exact duration, aircraft type, or flight path of Friday evening's suspected Russian military aircraft violation near Porvoo.
-* Russia has not issued an official explanation for either incident.
+* The specific national, EU, or NATO response measures Finland plans to announce following Putin's admission.
+* Independent technical findings from either Finland's Border Guard or Moscow's promised investigation detailing what caused the Kh-101 guidance failure.
