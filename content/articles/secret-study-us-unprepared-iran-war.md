@@ -1,6 +1,6 @@
 ---
 title: "Secret Air Force study finds major failures left US military unprepared for Iran war"
-scheduled: "2026-12-28T03:00:00.000Z"
+scheduled: ""
 excerpt: "A secret RAND study commissioned by the U.S. Air Force found major planning, communications, and munitions failures in the first 40 days of the Iran war, warning rebuilding stocks for a China conflict could take up to 10 years."
 category: world
 storyType: news
