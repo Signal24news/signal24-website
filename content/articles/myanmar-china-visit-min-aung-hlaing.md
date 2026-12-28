@@ -1,6 +1,6 @@
 ---
 title: 'Myanmar China visit: Min Aung Hlaing arrives in Guilin for Mekong summit'
-scheduled: ''
+scheduled: ""
 excerpt: 'Myanmar leader Min Aung Hlaing arrived in China for the Lancang-Mekong Cooperation Leaders Meeting, marking his second visit to the country this year.'
 category: world
 storyType: news
@@ -26,9 +26,6 @@ signal:
   whatHappened: 'Myanmar leader Min Aung Hlaing arrived in Guilin, China, on Sunday to attend the fifth Lancang-Mekong Cooperation Leaders Meeting.'
   whyItMatters: The regional summit provides a rare multilateral platform for Min Aung Hlaing amid his international isolation and ahead of a planned domestic peace conference.
   whatsNext: 'The summit runs until December 29, with ongoing bilateral talks and discussions expected among participating regional leaders.'
-internStoryId: S24-161
-internSheetRow: 162
-internFeedback: 'Fantastic work on S24-161, Maira! You captured all the brief requirements precisely, integrated the required internal links smoothly, and maintained a tight, objective AP style throughout. Your handling of the sourcing and the ''What we know and what we do not know'' box is spot on. Ready for publication.'
 ---
 Myanmar China visit: President Min Aung Hlaing [arrived in the southern Chinese city of Guilin on Sunday 27 December](https://elevenmyanmar.com/news/president-min-aung-hlaing-arrives-in-china-for-mekong-lancang-cooperation-summit) to attend the fifth Lancang-Mekong Cooperation Leaders' Meeting, [his second trip to China since he became president this year](https://www.reuters.com/world/china/myanmars-military-backed-leader-visit-china-ahead-peace-conference-2026-12-26/). The visit [runs until 29 December](https://www.reuters.com/world/china/myanmars-military-backed-leader-visit-china-ahead-peace-conference-2026-12-26/), and [his government says it includes talks with Chinese officials](https://www.reuters.com/world/china/myanmars-military-backed-leader-visit-china-ahead-peace-conference-2026-12-26/). 
 
