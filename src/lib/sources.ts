@@ -168,6 +168,7 @@ const OUTLETS: Record<string, string> = {
   'globalbankingandfinance.com': 'Global Banking & Finance Review',
   'chinadailyasia.com': 'China Daily Asia',
   'businessday.co.za': 'Business Day',
+  'gestionderiesgos.gob.ec': 'Ecuador National Secretariat for Risk Management',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };

@@ -46,6 +46,7 @@ export const CONTROLLED_TAGS = [
   'Malaysia',
   'Myanmar',
   'Cuba',
+  'Ecuador',
   'Southeast Asia',
   'Persian Gulf',
   'Strait of Hormuz',
