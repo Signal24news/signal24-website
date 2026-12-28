@@ -1,12 +1,12 @@
 ---
-title: "Russian attacks kill 12 across Ukraine as Kyiv fires domestic ballistic missiles at Russia"
+title: "Russian strikes kill 13 in Ukraine as Kyiv fires domestic ballistic missiles at Russia"
 scheduled: ""
-excerpt: "Russian strikes killed at least 12 people across Ukraine on December 27 after the Christmas truce expired, as Moldova reported a drone crash and President Zelenskyy said Kyiv struck a Russian plant with exclusively domestic ballistic missiles."
+excerpt: "Russian strikes killed at least 13 people across Ukraine on December 27 after the Christmas truce expired, as Moldova reported a drone crash and President Zelenskyy said Kyiv struck a Russian plant with exclusively domestic ballistic missiles."
 category: world
 storyType: news
 date: "2026-12-27T19:40:00.000Z"
-updated: ""
-updateNote: ""
+updated: "2026-12-28T08:45:00.000Z"
+updateNote: "Updated nationwide death toll from the December 27 Russian strikes to at least 13 across Ukraine, reflecting updated Al Jazeera and Ukrainian regional tallies."
 corrections: []
 author: Saad Ali
 image: /uploads/russia-attacks-kill-12-ukraine-missiles.jpg
@@ -23,11 +23,11 @@ primarySources:
   - "https://www.pbs.org/newshour/world/russian-attacks-kill-12-in-ukraine-as-european-nations-report-drone-crashes-and-incursions"
   - "https://www.aljazeera.com/news/2026/12/27/russian-attacks-kill-at-least-12-across-ukraine"
 signal:
-  whatHappened: "Russian drone and aerial strikes killed at least 12 people across Ukraine on December 27 while Kyiv announced its first strike inside Russia using exclusively Ukrainian-built ballistic missiles."
+  whatHappened: "Russian drone and aerial strikes killed at least 13 people across Ukraine on December 27 while Kyiv announced its first strike inside Russia using exclusively Ukrainian-built ballistic missiles."
   whyItMatters: "The escalation underscores heavy civilian tolls and spillover drone incursions into Moldova, Poland, and Finland just days after the 48-hour Christmas ceasefire ended and ahead of planned New Year pauses."
   whatsNext: "Both sides face renewed pressure ahead of scheduled White House-brokered holiday truces set for December 31 to January 2 and January 6 to January 8."
 ---
-Russian drone and aerial bomb attacks killed at least 12 people across Ukraine on Sunday, December 27, Ukrainian officials said, days after a 48-hour Christmas truce expired, as neighbouring European nations reported fresh drone incursions and Kyiv announced its first operational strike inside Russia using exclusively Ukrainian-made ballistic missiles.
+Russian drone and aerial bomb attacks killed at least 13 people across Ukraine on Sunday, December 27, according to updated regional counts, days after a 48-hour Christmas truce expired, as neighbouring European nations reported fresh drone incursions and Kyiv announced its first operational strike inside Russia using exclusively Ukrainian-made ballistic missiles.
 
 Four people were killed in the front-line Donetsk region, where strikes partially destroyed two high-rise apartment buildings and damaged 10 others, regional governor Vadym Filashkin said, according to [Associated Press via PBS NewsHour](https://www.pbs.org/newshour/world/russian-attacks-kill-12-in-ukraine-as-european-nations-report-drone-crashes-and-incursions) and [Al Jazeera](https://www.aljazeera.com/news/2026/12/27/russian-attacks-kill-at-least-12-across-ukraine). Another four people died and at least three were injured in northeastern Kharkiv region, governor Oleh Syniehubov reported.
 
@@ -57,7 +57,7 @@ Despite the surge in aerial attacks, Russian President Vladimir Putin told Russi
 
 **What is confirmed**
 
-* Ukrainian regional and city officials confirmed at least 12 people were killed across Donetsk, Kharkiv, Kyiv, Poltava, Mykolaiv, Zaporizhzhia, and Ivano-Frankivsk regions on December 27.
+* Ukrainian regional and city officials confirmed at least 13 people were killed across Donetsk, Kharkiv, Kyiv, Poltava, Mykolaiv, Zaporizhzhia, and Ivano-Frankivsk regions on December 27.
 * President Volodymyr Zelenskyy stated Ukraine struck the Elektrodetal factory in Russia's Bryansk region using exclusively Ukrainian missile and ballistic systems, while Bryansk Governor Egor Kovalchuk confirmed four people were wounded.
 * Moldovan police confirmed a drone resembling a Geran-type aircraft crashed in northern Moldova on December 27 amid three reported airspace violations.
 
