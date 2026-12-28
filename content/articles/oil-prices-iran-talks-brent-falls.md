@@ -1,6 +1,6 @@
 ---
 title: 'Oil Prices Iran Talks: Brent Falls as US Seeks Direct Negotiations with Tehran'
-scheduled: ''
+scheduled: ""
 excerpt: 'Oil prices fell as Washington proposed direct talks with Tehran to avert conflict, though Iran insists on strict conditions before negotiations resume.'
 category: middle-east
 storyType: news
@@ -29,9 +29,6 @@ signal:
   whatHappened: Crude oil prices fell as US Vice President JD Vance proposed direct talks with Iran to break a diplomatic stalemate and prevent renewed conflict.
   whyItMatters: 'Tehran has not accepted the offer and insists seven conditions must be met, including lifting naval blockades and unfreezing assets.'
   whatsNext: Traders are monitoring whether Tehran will officially respond to Washington's proposal or if supply disruption fears will persist in the Strait of Hormuz.
-internStoryId: S24-165
-internSheetRow: 166
-internFeedback: 'Excellent work on S24-165, Andaleb! You followed the brief meticulously, including rechecking updated market prices as instructed and smoothly integrating both required internal links. I have made a few light edits to clean up tracking parameters in your source links, fix minor quote punctuation, and add standard H2 subheadings for structure. Great desk work.'
 ---
 Oil prices Iran talks developments influenced crude markets on Monday, December 28, as Washington's reported proposal for direct negotiations with Tehran raised hopes of easing tensions in the Middle East. In the latest [Reuters](https://www.reuters.com/business/energy/oil-falls-us-push-direct-talks-with-iran-reduces-middle-east-tensions-2026-12-28/) update available, Brent crude futures stood at $90.59 a barrel, while US West Texas Intermediate (WTI) traded at $80.97, reflecting a decline in Brent and limited movement in WTI.
 
