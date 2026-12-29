@@ -181,6 +181,8 @@ const OUTLETS: Record<string, string> = {
   'aninews.in': 'ANI News',
   'ndtv.com': 'NDTV Sports',
   'goal.com': 'Goal.com',
+  'internazionale.it': 'Internazionale / Reuters',
+  'goachronicle.com': 'Goa Chronicle',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
