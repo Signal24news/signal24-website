@@ -10,13 +10,15 @@ updateNote: ''
 corrections: []
 author: Maira Maqsood
 image: /uploads/china-ai-law-explained-what-the-81-article-draft-would-regulate.jpg
-imageAlt: 'The Great Hall of the People, Beijing, where the National People''s Congress meets, 2023.. Photo: N509FZ / Wikimedia Commons (CC BY-SA 4.0)'
+imageAlt: 'The Great Hall of the People, Beijing, where the National People''s Congress meets, 2023. Photo: N509FZ / Wikimedia Commons (CC BY-SA 4.0)'
 featured: false
 breaking: false
 tags:
   - AI & Tech
   - China
   - Artificial Intelligence
+  - Regulation
+  - AI Safety
 primarySources:
   - 'https://www.reuters.com/technology/china-submits-draft-ai-bill-top-legislature-first-review-xinhua-reports-2026-12-28/'
   - 'https://www.investing.com/news/stock-market-news/china-submits-draft-ai-law-to-top-legislature-for-first-review-xinhua-reports-5104269'
@@ -66,6 +68,6 @@ Under China's [Legislation Law](http://en.npc.gov.cn.cdurl.cn/2023-03/13/c_93867
 * When it will receive further readings, or be adopted. A first review is not passage into law.  
 * Any official comment beyond Xinhua's summary.
 
-For more AI and tech news, see our report on [SK Hynix starting production of HBM4E](https://signal24.info/article/sk-hynix-hbm4e-starts-production).
+For more AI and tech news, see our report on [SK Hynix starting production of HBM4E](/article/sk-hynix-hbm4e-starts-production).
 
 Read our earlier report on [Trump says he will sign US AI chip export bill as Beijing threatens retaliation](/article/trump-says-he-will-sign-bill).

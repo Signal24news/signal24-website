@@ -1,6 +1,6 @@
 ---
 title: "Japan executes two death-row inmates, including 2016 care-home attacker Satoshi Uematsu"
-scheduled: "2026-12-29T03:00:00.000Z"
+scheduled: ""
 excerpt: "Japan hanged two death-row prisoners on December 28, including Satoshi Uematsu, convicted of killing 19 people in a 2016 Sagamihara care-home stabbing rampage, leaving 97 inmates on death row."
 category: world
 storyType: news
