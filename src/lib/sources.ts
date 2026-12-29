@@ -177,6 +177,10 @@ const OUTLETS: Record<string, string> = {
   'enghunan.gov.cn': 'Hunan Government Portal / Xinhua',
   'cqrd.gov.cn': 'Chongqing NPC Portal',
   'chaincatcher.com': 'ChainCatcher',
+  'thedailystar.net': 'The Daily Star',
+  'aninews.in': 'ANI News',
+  'ndtv.com': 'NDTV Sports',
+  'goal.com': 'Goal.com',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
