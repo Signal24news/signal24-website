@@ -1,6 +1,6 @@
 ---
 title: 'China AI law explained: what the 81-article draft would regulate'
-scheduled: ''
+scheduled: ""
 excerpt: 'China has submitted its draft 81-article Artificial Intelligence Law for a first review, outlining tiered oversight and key safety provisions.'
 category: ai-tech
 storyType: explainer
@@ -27,9 +27,6 @@ signal:
   whatHappened: China submitted its draft Artificial Intelligence Law to the NPC Standing Committee for a first review.
   whyItMatters: 'It marks Beijing''s first comprehensive, foundational legislative framework for governing artificial intelligence.'
   whatsNext: The draft will undergo further legislative deliberations before any final passage into law.
-internStoryId: S24-166
-internSheetRow: 167
-internFeedback: 'Fantastic work on S24-166, Maira! You hit every single brief requirement precisely, including the vital ''what we do not know'' box and clean attribution to Xinhua via Reuters. Your inline linking is exceptionally thorough and your explainer structure is clean. Approved and ready for publishing.'
 ---
 China AI law: China has submitted its first comprehensive draft [Artificial Intelligence Law](https://www.reuters.com/technology/china-submits-draft-ai-bill-top-legislature-first-review-xinhua-reports-2026-12-28/) to the country's top legislature for an initial review, [state news agency Xinhua reported](https://www.investing.com/news/stock-market-news/china-submits-draft-ai-law-to-top-legislature-for-first-review-xinhua-reports-5104269) on Monday 28 December. The draft has [six chapters and 81 articles](http://www.enghunan.gov.cn/hneng/News/Text_News/202612/t20261229_34137102.html). A first review is an early step, not passage into law, and the [full text has not been made public](https://www.tomshardware.com/tech-industry/artificial-intelligence/china-calls-for-international-cooperation-in-new-all-encompassing-ai-bill-draft-guardrails-have-been-in-development-since-2017). 
 
