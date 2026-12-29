@@ -1,10 +1,10 @@
 ---
 title: 'China to lower import tariffs on 936 goods from January 2027'
-scheduled: "2026-12-29T12:00:00.000Z"
+scheduled: ""
 excerpt: "Beijing will apply lower interim import duties to 936 products starting January 1, 2027, cutting costs on fuel-cell parts, minerals, and medicines while restoring standard rates on selected domestic goods."
 category: business
 storyType: news
-date: '2026-12-29T12:00:00.000Z'
+date: "2026-12-29T12:00:00.000Z"
 updated: ''
 updateNote: ''
 corrections: []
