@@ -1,6 +1,6 @@
 ---
 title: 'Malaysia Anwar Ahmad Zahid Deputy PM: Anwar Removes Zahid from Deputy PM Position'
-scheduled: ''
+scheduled: ""
 excerpt: 'Malaysian PM Anwar Ibrahim dropped Ahmad Zahid as deputy prime minister on Tuesday, offering him a new cabinet role and leaving Fadillah Yusof as sole DPM.'
 category: world
 storyType: news
@@ -27,9 +27,6 @@ signal:
   whatHappened: Malaysian Prime Minister Anwar Ibrahim removed Ahmad Zahid Hamidi as deputy prime minister and offered him a new ministerial role.
   whyItMatters: The move stabilizes Anwar's unity government following Barisan Nasional's brief withdrawal threat while reducing Zahid's direct executive leverage.
   whatsNext: Zahid has until December 31 to accept the new cabinet position and take a fresh oath of office.
-internStoryId: S24-167
-internSheetRow: 168
-internFeedback: 'Fantastic work on S24-167, Andaleb! You captured all complex political angles accurately, followed the brief''s precise instructions regarding deadlines, quotes, and background context, and integrated your required internal links naturally. Your sourcing is rock solid. Keep up this high standard of reporting!'
 ---
 By Andaleb Youns, 29 Dec, 2026
 
