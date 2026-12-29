@@ -12,7 +12,7 @@ author: Saad Ali
 image: /uploads/south-korea-expands-naval-mission-hormuz.jpg
 imageAlt: 'Republic of Korea Navy destroyer ROKS Munmu the Great underway at sea (file photo). Photo: Rebecca J. Moat, U.S. Navy / Wikimedia Commons (Public domain)'
 featured: true
-breaking: true
+breaking: false
 tags:
   - Middle East
   - South Korea

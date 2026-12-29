@@ -183,6 +183,11 @@ const OUTLETS: Record<string, string> = {
   'goal.com': 'Goal.com',
   'internazionale.it': 'Internazionale / Reuters',
   'goachronicle.com': 'Goa Chronicle',
+  'trtworld.com': 'TRT World',
+  'itv.com': 'ITV News',
+  'sabcnews.com': 'SABC News',
+  'kremlin.ru': 'The Kremlin',
+  'japantimes.co.jp': 'The Japan Times',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
