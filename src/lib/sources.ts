@@ -188,6 +188,12 @@ const OUTLETS: Record<string, string> = {
   'sabcnews.com': 'SABC News',
   'kremlin.ru': 'The Kremlin',
   'japantimes.co.jp': 'The Japan Times',
+  'i24news.tv': 'i24NEWS',
+  'israelnationalnews.com': 'Israel National News',
+  'energynewsbeat.co': 'Energy News Beat',
+  'political.org': 'Political.org',
+  'casrai.org': 'CASRAI',
+  'engadget.com': 'Engadget',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };

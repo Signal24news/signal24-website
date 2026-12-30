@@ -12,7 +12,7 @@ author: Saad Ali
 image: /uploads/russia-ukraine-swap-700-more-prisoners.jpg
 imageAlt: 'Maidan Nezalezhnosti (Independence Square) in Kyiv, Ukraine (file photo). Photo: Ralf Roletschek / Wikimedia Commons (GFDL 1.2)'
 featured: true
-breaking: true
+breaking: false
 tags:
   - World
   - Russia
