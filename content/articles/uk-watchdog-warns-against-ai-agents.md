@@ -1,10 +1,10 @@
 ---
 title: 'UK financial watchdog warns consumers against sharing bank logins with AI agents'
-scheduled: "2026-12-30T03:00:00.000Z"
+scheduled: ""
 excerpt: "Britain's Financial Conduct Authority urged users not to hand banking passwords to personal AI bots as survey data shows nearly a third of young UK adults are already using AI agents."
 category: ai-tech
 storyType: news
-date: '2026-12-30T03:00:00.000Z'
+date: "2026-12-30T03:00:00.000Z"
 updated: ''
 updateNote: ''
 corrections: []
