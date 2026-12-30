@@ -1,6 +1,6 @@
 ---
 title: 'Strait of Hormuz tankers struck Oman: two hit by unknown projectiles, one injured'
-scheduled: ''
+scheduled: ""
 excerpt: 'Two tankers transiting the Strait of Hormuz were struck by unknown projectiles near Oman on Monday 28 December, and one crew member was injured, the UK Maritime...'
 category: middle-east
 storyType: news
@@ -28,9 +28,6 @@ signal:
   whatHappened: 'Two tankers transiting the Strait of Hormuz were struck by unknown projectiles near Oman on Monday 28 December, and one crew member was injured, the UK Maritime...'
   whyItMatters: 'The development carries immediate implications for middle east policy, regional stability, and international observers.'
   whatsNext: Officials and markets are watching the next round of formal responses and implementation steps in the coming days.
-internStoryId: S24-168
-internSheetRow: 169
-internFeedback: 'Strong, well-sourced reporting on S24-168, Maira! Verified across 17 inline sources and approved for Signal 24.'
 ---
 Two tankers transiting the Strait of Hormuz were [struck by unknown projectiles near Oman](https://www.reuters.com/world/middle-east/two-tankers-struck-by-projectiles-near-oman-while-transiting-hormuz-ukmto-says-2026-12-28/) on Monday 28 December, and one crew member was [injured](https://www.ukmto.org/-/media/ukmto/products/20261228-ukmto_warning_275-26.pdf), the UK Maritime Trade Operations agency (UKMTO) said. The agency has [not identified the vessels or said who was responsible](https://gulfnews.com/world/mena/two-tankers-struck-off-oman-in-single-day-as-hormuz-tensions-escalate-1.500798892). A [third tanker](https://www.ukmto.org/-/media/ukmto/products/20261229-ukmto_warning_278-26.pdf), also on an outbound transit, was later reported hit the same day, causing a fire that was put out, with no casualties reported.
 
