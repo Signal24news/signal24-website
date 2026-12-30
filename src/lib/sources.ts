@@ -194,6 +194,12 @@ const OUTLETS: Record<string, string> = {
   'political.org': 'Political.org',
   'casrai.org': 'CASRAI',
   'engadget.com': 'Engadget',
+  'marketscreener.com': 'MarketScreener',
+  'news.az': 'News.Az',
+  'bnnbloomberg.ca': 'BNN Bloomberg / Reuters',
+  'mettisglobal.news': 'Mettis Global',
+  'ncronline.org': 'National Catholic Reporter',
+  'biz.chosun.com': 'Chosunbiz',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };

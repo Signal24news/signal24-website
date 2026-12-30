@@ -12,7 +12,7 @@ author: Saad Ali
 image: /uploads/israel-intel-warned-trump-iran-drones.jpg
 imageAlt: 'The Mar-a-Lago estate in Palm Beach, Florida, United States (file photo). Photo: Jud McCranie / Wikimedia Commons (CC BY-SA 4.0)'
 featured: true
-breaking: true
+breaking: false
 tags:
   - World
   - United States

@@ -10,19 +10,18 @@ updateNote: ''
 corrections: []
 author: Maira Maqsood
 image: /uploads/pakistan-to-cut-industrial-electricity-tariff-to-rs25-20-per-uni.jpg
-imageAlt: 'Pakistani Prime Minister Shehbaz Sharif, 2025.. Photo: khamenei.ir / Wikimedia Commons (CC BY 4.0)'
+imageAlt: 'Pakistani Prime Minister Shehbaz Sharif, 2025. Photo: khamenei.ir / Wikimedia Commons (CC BY 4.0)'
 featured: false
 breaking: false
 tags:
   - Pakistan
   - Business
-  - Iran
-  - Strait of Hormuz
+  - Energy
 primarySources:
   - 'https://tribune.com.pk/story/2648003/all-industries-to-get-electricity-at-rs252-per-unit-from-january-pm-shehbaz'
   - 'https://www.dawn.com/news/2054565'
   - 'https://www.dawn.com/news/2054726'
-  - 'https://x.com/kschehzad/status/2137936491800396156?referrer=grok-com'
+  - 'https://x.com/kschehzad/status/2137936491800396156'
   - 'https://www.geo.tv/latest/696898-pm-shehbaz-addresses-ceremony-to-launch-special-electricity-tariff-package-for-industries'
 signal:
   whatHappened: Prime Minister Shehbaz Sharif announced a reduced industrial electricity tariff of Rs25.20 per unit starting January 2027.
@@ -34,7 +33,7 @@ Prime Minister Shehbaz Sharif announced on Tuesday 29 December that all industri
 ## What was announced
 Shehbaz said the rate would stay in place for [many years](https://www.dawn.com/news/2054726) and could be cut further. He said it would apply [from Karachi to Peshawar](https://tribune.com.pk/story/2648003/all-industries-to-get-electricity-at-rs252-per-unit-from-january-pm-shehbaz). He described it as a response to a long-standing demand from industrialists and exporters.
 
-Khurram Schehzad, an adviser to the finance minister, said the special tariff [would be valid up to 2031](https://x.com/kschehzad/status/2137936491800396156?referrer=grok-com). The prime minister's remarks, as reported, did not give an end date.
+Khurram Schehzad, an adviser to the finance minister, said the special tariff [would be valid up to 2031](https://x.com/kschehzad/status/2137936491800396156). The prime minister's remarks, as reported, did not give an end date.
 
 The prime minister asked factories to [add shifts](https://www.dawn.com/news/2054726): those on one shift should move to two, and those on two to three. Today, your electricity bills will decrease; tomorrow, we should see an increase in employment in your factories, he said.
 
@@ -48,7 +47,7 @@ Shehbaz said exports hit a [record $18.85 billion](https://tribune.com.pk/story/
 
 Industry groups welcomed the cut. Federation of Pakistan Chambers of Commerce and Industry president-elect S.M. Tanveer called it a [pivotal moment](https://www.dawn.com/news/2054726) for manufacturing. Sheikh Umer Rehan, president of the Korangi Association of Trade and Industry, said the Rs25.20 rate should be confirmed as [all-inclusive](https://www.dawn.com/news/2054726). [Geo News](https://www.geo.tv/latest/696898-pm-shehbaz-addresses-ceremony-to-launch-special-electricity-tariff-package-for-industries) covered the ceremony as it happened.
 
-For more coverage, see our [Business](https://signal24.info/category/business) section and the story on [Why the shipping crisis because of strait of Hormuz matters for Pakistan](https://signal24.info/article/strait-of-hormuz-oil-prices-why).
+For more coverage, see our [Business](/category/business) section and the story on [why the Strait of Hormuz shipping crisis matters for oil prices and Pakistan](/article/strait-of-hormuz-oil-prices-why).
 
 ## What we know and what we do not know
 **What is confirmed**

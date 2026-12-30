@@ -1,12 +1,12 @@
 ---
-title: 'Russia and Ukraine set to swap 700 prisoners each in Belarus as strikes kill three'
+title: 'Russia and Ukraine swap 350 prisoners each as Trump announces 702-for-702 exchange'
 scheduled: ""
-excerpt: "Moscow and Kyiv confirmed a 700-for-700 prisoner exchange in Belarus on December 30 and 31, even as Russian attacks killed three in Zaporizhzhia and Poland confirmed a Russian drone crash."
+excerpt: "Moscow and Kyiv exchanged 350 prisoners of war from each side on Wednesday ahead of a planned New Year truce, as US President Donald Trump said a phone call with Vladimir Putin cleared a 702-for-702 swap for Thursday."
 category: world
 storyType: news
 date: '2026-12-29T19:15:00.000Z'
-updated: ''
-updateNote: ''
+updated: '2026-12-30T19:35:00.000Z'
+updateNote: 'Updated December 30 with the completion of Wednesday 350-for-350 prisoner handover confirmed by Volodymyr Zelenskyy and Russia Defense Ministry, plus Donald Trump announcing a phone call with Vladimir Putin and a 702-for-702 swap planned for Thursday.'
 corrections: []
 author: Saad Ali
 image: /uploads/russia-ukraine-swap-700-more-prisoners.jpg
@@ -20,15 +20,20 @@ tags:
   - Belarus
   - Prisoner Exchange
 primarySources:
+  - 'https://www.cbc.ca/news/world/russia-ukraine-attacks-truce-prisoner-exchange-9.7476964'
   - 'https://www.pbs.org/newshour/world/russia-and-ukraine-set-to-swap-700-more-pows-this-week'
   - 'https://www.ctvnews.ca/world/russia-ukraine-war/article/russia-and-ukraine-set-to-swap-700-pows-as-kyiv-braces-for-a-major-missile-strike/'
   - 'https://www.trtworld.com/article/62a8fe8c7ef4'
 signal:
-  whatHappened: "Russian and Ukrainian negotiators confirmed they will exchange 700 prisoners of war from each side in Belarus on December 30 and 31, completing a month-long total of more than 3,400 captives."
-  whyItMatters: "The swap marks the final phase of the war's largest prisoner exchange ahead of a planned New Year ceasefire, even as deadly strikes hit Zaporizhzhia and Poland confirmed a Russian warhead-carrying drone crashed on its soil."
-  whatsNext: "The two-day Belarus exchange begins Wednesday ahead of a planned holiday truce from Thursday through January 2, while President Volodymyr Zelenskyy warned Moscow is preparing another major missile barrage."
+  whatHappened: "Russia and Ukraine swapped 350 prisoners of war from each side on Wednesday, while Donald Trump said after a phone call with Vladimir Putin that another 702 captives per side will be exchanged Thursday."
+  whyItMatters: "The two-day handover completes the largest prisoner exchange of the nearly five-year war ahead of a New Year truce, even as deadly strikes hit Zaporizhzhia and Poland confirmed a Russian drone crash."
+  whatsNext: "A planned New Year ceasefire is set to begin Thursday through January 2 alongside the final Belarus prisoner handover, while Kyiv remains on alert for potential Russian missile barrages."
 ---
-Russia and Ukraine are set to exchange 700 prisoners of war from each side this week in Belarus, officials in Moscow and Kyiv confirmed on Tuesday, even as deadly Russian strikes hit southeastern Ukraine and President Volodymyr Zelenskyy warned of another large-scale missile barrage ahead of a planned New Year truce, [the Associated Press reported via PBS NewsHour](https://www.pbs.org/newshour/world/russia-and-ukraine-set-to-swap-700-more-pows-this-week).
+Russia and Ukraine exchanged 350 prisoners of war from each side on Wednesday in the opening phase of a two-day Belarus handover, while US President Donald Trump announced after speaking by phone with Russian President Vladimir Putin that another 702 prisoners from each side would be swapped on Thursday ahead of a planned New Year truce, [Reuters reported via CBC News](https://www.cbc.ca/news/world/russia-ukraine-attacks-truce-prisoner-exchange-9.7476964).
+
+Ukrainian President Volodymyr Zelenskyy confirmed on X that 350 Ukrainian personnel had returned home and thanked the United States for mediating the agreement, while Russia's Defense Ministry said its 350 returned service members were receiving medical care in Belarus before traveling back to Russia. Neither Kyiv nor Moscow immediately commented on Trump's revised 702-for-702 figure for Thursday's second stage.
+
+Earlier on Tuesday, officials in Moscow and Kyiv had confirmed plans for the final December swap even as deadly Russian strikes hit southeastern Ukraine and Zelenskyy warned of another large-scale missile barrage, [the Associated Press reported via PBS NewsHour](https://www.pbs.org/newshour/world/russia-and-ukraine-set-to-swap-700-more-pows-this-week).
 
 Davyd Arakhamia, parliamentary leader of Ukraine's governing party, said each side would release 700 captives beginning Wednesday. Russia's chief negotiator, Vladimir Medinsky, confirmed the two-day handover schedule for December 30 and 31, noting on Telegram that logistics and negotiating the lists with Kyiv were difficult, [CTV News reported](https://www.ctvnews.ca/world/russia-ukraine-war/article/russia-and-ukraine-set-to-swap-700-pows-as-kyiv-braces-for-a-major-missile-strike/). Russian lawmaker Shamsail Saraliev similarly confirmed that both delegations agreed on the "700 for 700" lists, according to [TRT World](https://www.trtworld.com/article/62a8fe8c7ef4).
 
