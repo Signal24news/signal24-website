@@ -1,6 +1,6 @@
 ---
 title: Pakistan to cut industrial electricity tariff to Rs25.20 per unit from January
-scheduled: ''
+scheduled: ""
 excerpt: Pakistan announces a major industrial electricity tariff cut to Rs25.20 per unit starting January 2027 to boost manufacturing and exports.
 category: business
 storyType: news
@@ -28,9 +28,6 @@ signal:
   whatHappened: Prime Minister Shehbaz Sharif announced a reduced industrial electricity tariff of Rs25.20 per unit starting January 2027.
   whyItMatters: 'The sweeping power relief aims to lower production costs, enhance export competitiveness, and drive factory growth.'
   whatsNext: Industrial sectors await formal regulatory notifications and clarification on all-inclusive tax structures.
-internStoryId: S24-171
-internSheetRow: 172
-internFeedback: 'Fantastic work on S24-171, Maira! You hit every single brief requirement cleanly, integrated our required internal links smoothly, and captured all nuanced source details like the trade group reactions and export figures. Your What We Know / What We Do Not Know box is exceptionally well-researched.'
 ---
 Prime Minister Shehbaz Sharif announced on Tuesday 29 December that all industries in Pakistan will be [charged Rs25.20 per unit for electricity from January](https://tribune.com.pk/story/2648003/all-industries-to-get-electricity-at-rs252-per-unit-from-january-pm-shehbaz), down from the current Rs36.82. He spoke at a ceremony in Islamabad launching a special tariff package for industries. He said the rate applies to large, medium, small and exporting industries alike, and that it is [nearly 50% lower](https://www.dawn.com/news/2054565) than the Rs49.19 charged in 2024.
 
