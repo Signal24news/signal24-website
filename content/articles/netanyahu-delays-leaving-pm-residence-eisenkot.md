@@ -1,10 +1,10 @@
 ---
 title: 'Netanyahu delays leaving official PM residence as Eisenkot waits in hotel'
-scheduled: "2026-12-30T12:30:00.000Z"
+scheduled: ""
 excerpt: "Former Israeli Prime Minister Benjamin Netanyahu has refused to vacate the state-owned Jerusalem apartment used as the PM's residence by January 10, citing delayed Shin Bet security work at his private home."
 category: middle-east
 storyType: news
-date: '2026-12-30T12:30:00.000Z'
+date: "2026-12-30T12:30:00.000Z"
 updated: ''
 updateNote: ''
 corrections: []
