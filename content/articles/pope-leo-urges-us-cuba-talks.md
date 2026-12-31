@@ -1,10 +1,10 @@
 ---
 title: 'Pope Leo XIV urges urgent US-Cuba talks and respect for sovereignty after strikes'
-scheduled: "2026-12-31T03:00:00.000Z"
+scheduled: ""
 excerpt: "In the Vatican's first public response to US airstrikes on Havana, Pope Leo XIV called for urgent dialogue and respect for Cuban sovereignty as Washington and Havana clashed over whether talks exist."
 category: world
 storyType: news
-date: '2026-12-31T03:00:00.000Z'
+date: "2026-12-31T03:00:00.000Z"
 updated: ''
 updateNote: ''
 corrections: []
