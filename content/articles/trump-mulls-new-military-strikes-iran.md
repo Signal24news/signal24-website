@@ -12,7 +12,7 @@ author: Saad Ali
 image: /uploads/trump-mulls-new-military-strikes-iran.jpg
 imageAlt: 'Aerial view of the Pentagon in Arlington, Virginia (file photo). Photo: Air Force Staff Sgt. Brittany A. Chase / US Department of Defense / Wikimedia Commons (Public Domain)'
 featured: true
-breaking: true
+breaking: false
 tags:
   - World
   - United States

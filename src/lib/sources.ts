@@ -202,6 +202,8 @@ const OUTLETS: Record<string, string> = {
   'biz.chosun.com': 'Chosunbiz',
   'aawsat.com': 'Asharq Al-Awsat',
   'nukta.com': 'Nukta',
+  'mofa.gov.ae': 'UAE Ministry of Foreign Affairs',
+  'tempo.co': 'Tempo',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };

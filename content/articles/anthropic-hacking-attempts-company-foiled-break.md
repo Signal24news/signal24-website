@@ -1,5 +1,5 @@
 ---
-title: 'Anthropic hacking attempts: company foiled break-ins similar to Google Gemini code theft'
+title: 'Anthropic foiled hacking attempts similar to Google Gemini model code theft'
 scheduled: ""
 excerpt: 'Anthropic foiled hacking attempts similar to the Google Gemini model code theft, while investigators work to determine whether the incidents are linked.'
 category: ai-tech
@@ -10,12 +10,13 @@ updateNote: ''
 corrections: []
 author: Maira Maqsood
 image: /uploads/anthropic-hacking-attempts-company-foiled-break-ins-similar-to-g.jpg
-imageAlt: 'Dario Amodei, Anthropic CEO, 2023.. Photo: TechCrunch / Wikimedia Commons (CC BY 2.0)'
+imageAlt: 'Dario Amodei, Anthropic CEO, at TechCrunch Disrupt in 2023 (file photo). Photo: TechCrunch / Wikimedia Commons (CC BY 2.0)'
 featured: false
 breaking: false
 tags:
   - Anthropic
   - Google
+  - Artificial Intelligence
   - Cybersecurity
   - AI & Tech
 primarySources:
@@ -49,7 +50,7 @@ It could not be established whether the same actor was behind the Google intrusi
 ## Why model code is targeted
 Advanced AI technology is a [prime espionage target](https://www.reuters.com/technology/google-says-attacker-stole-code-two-gemini-ai-models-testing-environment-breach-2026-12-29/), and AI companies have been [boosting spending on security and counterintelligence](https://www.reuters.com/technology/google-says-attacker-stole-code-two-gemini-ai-models-testing-environment-breach-2026-12-29/). Model weights are especially prized, because they are the end product of expensive training. Experts said the [severity of Google's breach depends on what was taken](https://www.reuters.com/technology/google-says-attacker-stole-code-two-gemini-ai-models-testing-environment-breach-2026-12-29/). If [model code](https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/) means the software that runs a trained model, one said, it is less worrying, but if it means weights, that is a different level of concern. Experts also said news of [further breaches or break-in attempts at AI companies](https://www.reuters.com/business/media-telecom/anthropic-saw-unsuccessful-hacking-attempts-around-same-time-google-ai-breach-2026-12-30/) was a matter of time.
 
-Governments are also moving on AI oversight. China's first comprehensive draft law is [under first review](https://signal24.info/article/china-ai-law-explained-what), and Amodei is among five chief executives [due to testify to US lawmakers](https://signal24.info/article/us-congress-summons-five-ai-ceos) on 9 February.
+Governments are also moving on AI oversight. China's first comprehensive draft law is [under first review](/article/china-ai-law-explained-what), and Amodei is among five chief executives [due to testify to US lawmakers](/article/us-congress-summons-five-ai-ceos) on 9 February.
 
 ## What we know and what we do not know
 
