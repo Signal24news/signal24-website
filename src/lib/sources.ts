@@ -200,6 +200,8 @@ const OUTLETS: Record<string, string> = {
   'mettisglobal.news': 'Mettis Global',
   'ncronline.org': 'National Catholic Reporter',
   'biz.chosun.com': 'Chosunbiz',
+  'aawsat.com': 'Asharq Al-Awsat',
+  'nukta.com': 'Nukta',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };

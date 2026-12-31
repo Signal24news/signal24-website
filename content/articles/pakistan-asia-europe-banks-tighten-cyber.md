@@ -12,7 +12,7 @@ author: Saad Ali
 image: /uploads/pakistan-asia-europe-banks-tighten-cyber.jpg
 imageAlt: 'Banks and financial offices along I.I. Chundrigar Road in Karachi, Pakistan (file photo). Photo: A.Savin / Wikimedia Commons (Free Art License)'
 featured: true
-breaking: true
+breaking: false
 tags:
   - Business
   - Pakistan
