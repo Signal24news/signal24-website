@@ -1,6 +1,6 @@
 ---
 title: 'Anthropic hacking attempts: company foiled break-ins similar to Google Gemini code theft'
-scheduled: ''
+scheduled: ""
 excerpt: 'Anthropic foiled hacking attempts similar to the Google Gemini model code theft, while investigators work to determine whether the incidents are linked.'
 category: ai-tech
 storyType: news
@@ -28,9 +28,6 @@ signal:
   whatHappened: Anthropic detected and foiled hacking attempts targeting its systems around the same time Google suffered a breach involving Gemini model code.
   whyItMatters: 'Advanced AI model code has become a prime espionage target for malicious actors, prompting heightened security across Silicon Valley.'
   whatsNext: Law enforcement agencies and corporate investigators continue to probe whether the incidents share a common threat actor.
-internStoryId: S24-173
-internSheetRow: 174
-internFeedback: 'Fantastic work on S24-173, Maira! You hit every single angle from the brief precisely, integrated both required internal links naturally, and captured the nuance of Anthropic''s unconfirmed source attribution versus Google''s SEC disclosure. Your ''What we know and what we do not know'' box is clean and comprehensive. Ready for publication.'
 ---
 Anthropic hacking attempts similar to the Google Gemini breach were detected and foiled, a source familiar with the matter [said](https://www.reuters.com/business/media-telecom/anthropic-saw-unsuccessful-hacking-attempts-around-same-time-google-ai-breach-2026-12-30/) on Wednesday 30 December. The source added that Anthropic has no indication anything was stolen.
 
