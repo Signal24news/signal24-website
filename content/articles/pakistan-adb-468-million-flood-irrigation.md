@@ -1,10 +1,10 @@
 ---
 title: 'Pakistan and ADB sign $468 million loans for Punjab and KP flood protection'
-scheduled: "2027-01-01T03:00:00.000Z"
+scheduled: ''
 excerpt: 'Pakistan and the Asian Development Bank signed $468 million in concessional loans to upgrade flood protection in southern Punjab and modernize irrigation canals in Khyber Pakhtunkhwa for roughly 728,000 people.'
 category: business
 storyType: news
-date: '2027-01-01T03:00:00.000Z'
+date: '2027-01-01T08:42:00.000Z'
 updated: ''
 updateNote: ''
 corrections: []

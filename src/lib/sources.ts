@@ -204,6 +204,7 @@ const OUTLETS: Record<string, string> = {
   'nukta.com': 'Nukta',
   'mofa.gov.ae': 'UAE Ministry of Foreign Affairs',
   'tempo.co': 'Tempo',
+  'newarab.com': 'The New Arab',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };

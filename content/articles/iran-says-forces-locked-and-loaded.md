@@ -12,7 +12,7 @@ author: Saad Ali
 image: /uploads/iran-says-forces-locked-and-loaded.jpg
 imageAlt: 'Iranian Foreign Minister Abbas Araghchi speaks at a Chatham House event in London (file photo). Photo: Chatham House / Wikimedia Commons (CC BY 2.0)'
 featured: true
-breaking: true
+breaking: false
 tags:
   - Middle East
   - Iran
