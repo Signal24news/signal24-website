@@ -12,7 +12,7 @@ author: Saad Ali
 image: /uploads/trump-says-nothing-imminent-on-iran.jpg
 imageAlt: 'Exterior of the Mar-a-Lago estate in Palm Beach, Florida (file photo). Photo: Jud McCranie / Wikimedia Commons (CC BY-SA 4.0)'
 featured: true
-breaking: true
+breaking: false
 tags:
   - World
   - United States

@@ -205,6 +205,9 @@ const OUTLETS: Record<string, string> = {
   'mofa.gov.ae': 'UAE Ministry of Foreign Affairs',
   'tempo.co': 'Tempo',
   'newarab.com': 'The New Arab',
+  'airandspaceforces.com': 'Air & Space Forces Magazine',
+  'businesstimes.com.sg': 'The Business Times',
+  'indianexpress.com': 'The Indian Express',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };
