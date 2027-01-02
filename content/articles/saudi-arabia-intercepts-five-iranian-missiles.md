@@ -1,6 +1,6 @@
 ---
 title: Saudi Arabia Intercepts Five Iranian Missiles and Issues Retaliation Warning
-scheduled: ''
+scheduled: ""
 excerpt: 'Saudi Arabia''s defence ministry said it intercepted five ballistic missiles launched from Iran toward Al Kharj, warning it reserves the right to respond.'
 category: middle-east
 storyType: news
@@ -29,9 +29,6 @@ signal:
   whatHappened: Saudi Arabia's air defences intercepted and destroyed five ballistic missiles launched from Iran toward the Al Kharj governorate.
   whyItMatters: 'Al Kharj hosts a military base with US troops, and the attack marks a dangerous spillover of renewed US, Israeli, and Iranian hostilities.'
   whatsNext: Observers are watching for any potential Saudi military response or further escalations across regional energy and security installations.
-internStoryId: S24-176
-internSheetRow: 177
-internFeedback: 'Great work on this dispatch, Andaleb. Your source attribution is thorough, all required brief angles are covered, and you successfully integrated the mandated internal links. The writing is clean and adheres strictly to Signal 24 standards.'
 ---
 Saudi Arabia’s defence ministry said on Saturday, January 2, 2027, that its air defences intercepted and destroyed five ballistic missiles launched from Iranian territory towards Al Kharj Governorate, southeast of the capital Riyadh, and warned that the kingdom reserves the right to respond at the appropriate time and place, [Reuters](https://www.reuters.com/world/middle-east/saudi-arabia-says-it-intercepts-five-missiles-launched-iran-reserves-right-2027-01-02/) reported.
 
