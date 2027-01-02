@@ -1,10 +1,10 @@
 ---
 title: 'Wars, AI cyberattacks, and US-China chip curbs top investors'' 2027 risk list'
-scheduled: "2027-01-02T03:00:00.000Z"
+scheduled: ""
 excerpt: 'Global investors entering 2027 warn that AI-driven cyberattacks, Middle East war escalation, and tightening US-China tech curbs could trigger sharper market shocks while inflation limits central bank relief.'
 category: business
 storyType: news
-date: '2027-01-02T03:00:00.000Z'
+date: "2027-01-02T03:00:00.000Z"
 updated: ''
 updateNote: ''
 corrections: []
