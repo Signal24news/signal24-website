@@ -208,6 +208,10 @@ const OUTLETS: Record<string, string> = {
   'airandspaceforces.com': 'Air & Space Forces Magazine',
   'businesstimes.com.sg': 'The Business Times',
   'indianexpress.com': 'The Indian Express',
+  'khaleejtimes.com': 'Khaleej Times',
+  'wenewsenglish.com': 'WE News English',
+  'gmanetwork.com': 'GMA News',
+  'wunc.org': 'WUNC / NPR',
   'wikipedia.org': 'Wikipedia',
   'wikimedia.org': 'Wikimedia Commons',
 };

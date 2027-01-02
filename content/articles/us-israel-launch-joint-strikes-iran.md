@@ -12,7 +12,7 @@ author: Saad Ali
 image: /uploads/us-israel-launch-joint-strikes-iran.jpg
 imageAlt: 'Technicians inspect a US Air Force GBU-43/B Massive Ordnance Air Blast (MOAB) munition prototype (file photo). Photo: US Air Force / Wikimedia Commons (Public Domain)'
 featured: true
-breaking: true
+breaking: false
 tags:
   - Middle East
   - Iran
